@@ -5297,7 +5297,7 @@
    "dst": "pyali.metadata.identity_from_dir_name",
    "dst_module": "pyali.metadata",
    "lazy": true,
-   "line": 263,
+   "line": 264,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5306,7 +5306,7 @@
    "dst": "pyali.pipeline.process_fov",
    "dst_module": "pyali.pipeline",
    "lazy": false,
-   "line": 271,
+   "line": 272,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5315,7 +5315,7 @@
    "dst": "scripts.find_video_dims.detect_pixels_per_frame",
    "dst_module": "scripts.find_video_dims",
    "lazy": false,
-   "line": 213,
+   "line": 214,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5324,7 +5324,7 @@
    "dst": "scripts.find_video_dims.recover_dims",
    "dst_module": "scripts.find_video_dims",
    "lazy": false,
-   "line": 216,
+   "line": 217,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5333,7 +5333,7 @@
    "dst": "scripts.run_pyali._clamp_ranges",
    "dst_module": "scripts.run_pyali",
    "lazy": false,
-   "line": 251,
+   "line": 252,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5342,7 +5342,7 @@
    "dst": "scripts.run_pyali.apply_overrides",
    "dst_module": "scripts.run_pyali",
    "lazy": false,
-   "line": 231,
+   "line": 232,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5351,7 +5351,7 @@
    "dst": "scripts.run_pyali.detect_bit_depth",
    "dst_module": "scripts.run_pyali",
    "lazy": false,
-   "line": 200,
+   "line": 201,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -8771,28 +8771,28 @@
   {
    "dst": "pyali.metadata",
    "lazy": true,
-   "line": 262,
+   "line": 263,
    "name": "pyali.metadata.identity_from_dir_name",
    "src": "scripts.run_pyali"
   },
   {
    "dst": "pyali.params",
    "lazy": false,
-   "line": 30,
+   "line": 31,
    "name": "pyali.params.Params",
    "src": "scripts.run_pyali"
   },
   {
    "dst": "pyali.pipeline",
    "lazy": false,
-   "line": 31,
+   "line": 32,
    "name": "pyali.pipeline.process_fov",
    "src": "scripts.run_pyali"
   },
   {
    "dst": "scripts.find_video_dims",
    "lazy": false,
-   "line": 29,
+   "line": 30,
    "name": "scripts.find_video_dims",
    "src": "scripts.run_pyali"
   },
@@ -9949,7 +9949,7 @@
    "file": "frames1.bin",
    "func": "scripts.run_pyali.main",
    "kind": "read",
-   "line": 200,
+   "line": 201,
    "loc": "summary",
    "module": "scripts.run_pyali"
   },
@@ -18430,30 +18430,30 @@
    "defs": [
     {
      "doc": "Return ``\"uint8\"`` or ``\"uint16\"`` from a byte-plane adjacency test.",
-     "end": 84,
+     "end": 85,
      "kind": "function",
-     "line": 51,
+     "line": 52,
      "name": "detect_bit_depth"
     },
     {
      "doc": "Apply ``NAME=VALUE`` overrides (``--set``) to a ``Params`` object; returns ``{name: value}``.",
-     "end": 127,
+     "end": 128,
      "kind": "function",
-     "line": 87,
+     "line": 88,
      "name": "apply_overrides"
     },
     {
      "doc": "Clamp 1-indexed inclusive frame ranges to [1, T]; drop empties. Returns (ranges, changed).",
-     "end": 141,
+     "end": 142,
      "kind": "function",
-     "line": 130,
+     "line": 131,
      "name": "_clamp_ranges"
     },
     {
      "doc": "",
-     "end": 277,
+     "end": 278,
      "kind": "function",
-     "line": 144,
+     "line": 145,
      "name": "main"
     }
    ],
@@ -18462,61 +18462,61 @@
    "imports": [
     {
      "lazy": false,
-     "line": 20,
+     "line": 21,
      "target": "argparse"
     },
     {
      "lazy": false,
-     "line": 21,
+     "line": 22,
      "target": "os"
     },
     {
      "lazy": false,
-     "line": 22,
+     "line": 23,
      "target": "sys"
     },
     {
      "lazy": false,
-     "line": 29,
+     "line": 30,
      "target": "scripts.find_video_dims"
     },
     {
      "lazy": false,
-     "line": 30,
+     "line": 31,
      "target": "pyali.params.Params"
     },
     {
      "lazy": false,
-     "line": 31,
+     "line": 32,
      "target": "pyali.pipeline.process_fov"
     },
     {
      "lazy": true,
-     "line": 62,
+     "line": 63,
      "target": "numpy"
     },
     {
      "lazy": true,
-     "line": 95,
+     "line": 96,
      "target": "dataclasses"
     },
     {
      "lazy": true,
-     "line": 96,
+     "line": 97,
      "target": "typing"
     },
     {
      "lazy": true,
-     "line": 262,
+     "line": 263,
      "target": "pyali.metadata.identity_from_dir_name"
     },
     {
      "lazy": true,
-     "line": 266,
+     "line": 267,
      "target": "dataclasses"
     }
    ],
-   "loc": 282,
+   "loc": 283,
    "path": "scripts/run_pyali.py"
   },
   "scripts.snr_aggregate": {
