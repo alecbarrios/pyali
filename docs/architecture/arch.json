@@ -4637,6 +4637,51 @@
   },
   {
    "defined": true,
+   "dst": "scripts.inventory_outputs.add_columns",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 226,
+   "src": "scripts.inventory_outputs.main",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.check",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 230,
+   "src": "scripts.inventory_outputs.main",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.s3_listing",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 206,
+   "src": "scripts.inventory_outputs.main",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.sh",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 199,
+   "src": "scripts.inventory_outputs.main",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.sh",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 58,
+   "src": "scripts.inventory_outputs.s3_listing",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
    "dst": "pyali.metrics.highpass",
    "dst_module": "pyali.metrics",
    "lazy": true,
@@ -9818,6 +9863,22 @@
    "module": "scripts.experiments.f1.f1_trace_spikes"
   },
   {
+   "file": "focus_report.csv",
+   "func": "scripts.inventory_outputs.main",
+   "kind": "read",
+   "line": 218,
+   "loc": "summary",
+   "module": "scripts.inventory_outputs"
+  },
+  {
+   "file": "inventory_in.csv",
+   "func": "scripts.inventory_outputs.main",
+   "kind": "read",
+   "line": 200,
+   "loc": "summary",
+   "module": "scripts.inventory_outputs"
+  },
+  {
    "file": "*.csv",
    "func": "scripts.qc_compare.run",
    "kind": "write",
@@ -10816,6 +10877,30 @@
    ],
    "returns": [],
    "write": []
+  },
+  "scripts.inventory_outputs.add_columns": {
+   "read": [],
+   "returns": [
+    "cells.csv",
+    "cells.parquet",
+    "fov_metadata.json",
+    "frames1.bin",
+    "frames1_dropped_frames.txt",
+    "output_data.mat",
+    "spikes.parquet"
+   ],
+   "write": []
+  },
+  "scripts.inventory_outputs.main": {
+   "read": [
+    "argv"
+   ],
+   "returns": [
+    "inventory_in.csv"
+   ],
+   "write": [
+    "argv"
+   ]
   },
   "scripts.qc_compare.main": {
    "read": [
@@ -17559,6 +17644,91 @@
    ],
    "loc": 184,
    "path": "scripts/find_video_dims.py"
+  },
+  "scripts.inventory_outputs": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 52,
+     "kind": "function",
+     "line": 48,
+     "name": "sh"
+    },
+    {
+     "doc": "``{key: bytes}`` for every object under an ``s3://bucket/prefix/`` (keys without the bucket).",
+     "end": 62,
+     "kind": "function",
+     "line": 55,
+     "name": "s3_listing"
+    },
+    {
+     "doc": "The inventory with ``NEW_COLS`` appended (and ``focus`` filled). All inputs are plain",
+     "end": 122,
+     "kind": "function",
+     "line": 65,
+     "name": "add_columns"
+    },
+    {
+     "doc": "Print the summary; return the number of failed checks.",
+     "end": 176,
+     "kind": "function",
+     "line": 125,
+     "name": "check"
+    },
+    {
+     "doc": "",
+     "end": 232,
+     "kind": "function",
+     "line": 179,
+     "name": "main"
+    }
+   ],
+   "doc": "Add the raw-file paths and the pyali raw-run outputs to the 443screen2 inventory.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 29,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 30,
+     "target": "glob"
+    },
+    {
+     "lazy": false,
+     "line": 31,
+     "target": "json"
+    },
+    {
+     "lazy": false,
+     "line": 32,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 33,
+     "target": "subprocess"
+    },
+    {
+     "lazy": false,
+     "line": 34,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 35,
+     "target": "tempfile"
+    },
+    {
+     "lazy": true,
+     "line": 188,
+     "target": "pandas"
+    }
+   ],
+   "loc": 237,
+   "path": "scripts/inventory_outputs.py"
   },
   "scripts.qc_compare": {
    "defs": [
