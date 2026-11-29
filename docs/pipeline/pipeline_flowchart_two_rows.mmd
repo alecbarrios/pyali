@@ -1,0 +1,33 @@
+flowchart TB
+  subgraph R1[" "]
+    direction LR
+    A["<b>Raw movie</b><br/>800 × 800 px<br/>8,389 frames<br/>800 Hz, 8-bit"]
+    B["<b>Reference image</b><br/>mean of 300 frames<br/>minus illumination<br/>background"]
+    C["<b>Segmentation</b><br/>noise-calibrated<br/>threshold AND<br/>soma watershed<br/><i>1,100 regions</i>"]
+    D["<b>Movie correction</b><br/>time-varying<br/>background and<br/>rigid motion"]
+    E["<b>Spike detection</b><br/>per region:<br/>median-filtered trace,<br/>4 × noise"]
+    A --> B --> C --> E
+    A --> D --> E
+  end
+  subgraph R2[" "]
+    direction LR
+    F["<b>Spike localization</b><br/>SVD denoise,<br/>sub-pixel<br/>centre of mass<br/><i>34,000 spikes</i>"]
+    G["<b>Spike assignment</b><br/>whole field:<br/>merge duplicates,<br/>cluster positions<br/><i>one cluster = one cell</i>"]
+    H["<b>Footprints</b><br/>spike-triggered<br/>average,<br/>13 × 13 px per cell"]
+    I["<b>Unmixing</b><br/>joint least squares<br/>on the corrected<br/>movie<br/><i>1,200 cell traces</i>"]
+    J["<b>Outputs and QC</b><br/>traces, footprints,<br/>spikes, focus score"]
+    F --> G --> H --> I --> J
+  end
+  R1 --> R2
+  classDef io fill:#f3f4f6,stroke:#4b5563,color:#111827,stroke-width:1.5px
+  classDef spatial fill:#dbeafe,stroke:#1d4ed8,color:#111827,stroke-width:1.5px
+  classDef temporal fill:#fef3c7,stroke:#b45309,color:#111827,stroke-width:1.5px
+  classDef spike fill:#dcfce7,stroke:#15803d,color:#111827,stroke-width:1.5px
+  classDef key fill:#bbf7d0,stroke:#166534,color:#111827,stroke-width:4px
+  class A,J io
+  class B,C spatial
+  class D temporal
+  class E,F,H,I spike
+  class G key
+  style R1 fill:none,stroke:none
+  style R2 fill:none,stroke:none
