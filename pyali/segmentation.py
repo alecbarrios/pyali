@@ -6,8 +6,9 @@ Two masks, ANDed:
   pixels >= background + 3 sigma that are 8-connected to a seed >= background + 6 sigma, where
   background and sigma are measured per field (histogram mode, left-side MAD). Calibrated to the
   field's noise, so an empty field yields nothing.
-* :func:`soma_watershed_mask` -- *how many somata, cut where*: the top 5% of a soma-scale
-  top-hat image, partitioned by a watershed from its local peaks with the ridge lines removed.
+* :func:`soma_watershed_mask` -- *how many somata, cut where*: the top 10% of a soma-scale
+  top-hat image (``Params.ws_percentile = 90``; Mini ALI V2.2 uses the top 5%), partitioned by
+  a watershed from its local peaks with the ridge lines removed.
 
 Then connected-component region properties, with no further filtering (soma cores are small).
 scikit-image / scipy are imported lazily so the module imports without them.
@@ -78,14 +79,15 @@ def hysteresis_mask(ref_corrected, mask=None, smooth_sigma=2.0, high_sigma=6.0, 
 # Soma watershed mask (Mini ALI main script, "watershed of neuron soma")
 # --------------------------------------------------------------------------- #
 def soma_watershed_mask(ref_raw, tophat_radius=3, background_radius=50, bg_sigma=20.0,
-                        percentile=95.0, close_radius=2, h=0.03):
+                        percentile=90.0, close_radius=2, h=0.03):
     """Soma-scale mask split into one basin per local peak.
 
     On the raw mean reference: Gaussian sigma 1; top-hat with the MATLAB ``N=4`` octagon of
     ``tophat_radius`` (keeps structures narrower than the element, i.e. somata); minus the
     Gaussian(``bg_sigma``) of its ``background_radius`` octagon opening; min-max scaled; the top
-    ``100 - percentile`` percent of pixels (MATLAB ``prctile``), area-open 8, closed with the
-    exact ``close_radius`` disk. Markers are the h-maxima (``h``) over the whole image; the
+    ``100 - percentile`` percent of pixels (MATLAB ``prctile``; Mini ALI V2.2 uses 95), area-open
+    8, closed with the exact ``close_radius`` disk. Markers are the h-maxima (``h``) over the
+    whole image; the
     watershed floods from every marker over a flat surface across the whole frame (the original
     ``imimposemin`` with -inf collapses the distance transform, so split lines fall midway
     between markers), ridge lines are removed, pixels outside the mask are cleared, area-open 2.

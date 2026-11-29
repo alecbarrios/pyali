@@ -60,7 +60,8 @@ adjacent pixels, and bit depth comes from a byte-plane test.
     level and noise σ. Keep pixels above background + 3σ that connect to a pixel above
     background + 6σ.
   - Soma mask: a soma-scale top-hat of the mean image, its top 5% of pixels, cut between
-    neighbouring peaks by a watershed.
+    neighbouring peaks by a watershed. (The raw run used the top 5%. The default for later
+    runs is the top 10%, `ws_percentile=90`; see the FAQ, section 3.)
 - *Region filter.* A region whose bounding box covers more than 1% of the frame is dropped (the
   dark band between wells).
 

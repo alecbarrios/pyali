@@ -202,9 +202,9 @@ def test_hysteresis_respects_mask_and_min_area_and_empty_input():
 # soma_watershed_mask
 # --------------------------------------------------------------------------- #
 def _populated_field(H, W, seed, extra=()):
-    """A field dense enough that the mask's fixed top-5% budget is spent on real somata: a grid
-    of bright blobs (plus ``extra`` (row, col, amp) blobs) over faint noise. On a nearly empty
-    field the 5% cut would be filled by noise pixels instead; that is the documented behaviour
+    """A field dense enough that the mask's fixed top-percentage budget is spent on real somata: a
+    grid of bright blobs (plus ``extra`` (row, col, amp) blobs) over faint noise. On a nearly empty
+    field the cut would be filled by noise pixels instead; that is the documented behaviour
     of this mask (the hysteresis AND removes them), not something to test here."""
     img = 100.0 + 0.05 * _noise_field(H, W, bg=0.0, sigma=1.0, seed=seed)
     centres = [(r, c) for r in range(15, H - 10, 24) for c in range(15, W - 10, 24)]
@@ -235,16 +235,21 @@ def test_soma_watershed_one_component_per_soma_and_degenerate_inputs():
     from pyali.segmentation import soma_watershed_mask
     H = W = 160
     img, centres = _populated_field(H, W, seed=5)
-    BW = soma_watershed_mask(img, background_radius=20, bg_sigma=8.0)
+    BW = soma_watershed_mask(img, background_radius=20, bg_sigma=8.0)                    # default: top 10%
     assert all(BW[r, c] for r, c in centres)
     assert _components(BW) == len(centres)                           # no noise components, no splits
-    assert BW.sum() <= 0.06 * H * W                                  # the 5% area rule bounds the mask
+    assert BW.sum() <= 0.15 * H * W                                  # the area rule bounds the mask (+ closing)
+    BW5 = soma_watershed_mask(img, background_radius=20, bg_sigma=8.0, percentile=95.0)  # Mini ALI: top 5%
+    assert all(BW5[r, c] for r, c in centres) and _components(BW5) == len(centres)
+    assert BW5.sum() <= 0.06 * H * W
+    assert not (BW5 & ~BW).any()                                     # the top 5% lies inside the top 10%
     assert soma_watershed_mask(np.full((40, 40), 3.0), background_radius=10).sum() == 0   # constant
 
 
 def test_soma_watershed_faint_peak_below_the_cut_is_not_foreground():
     """A faint peak is an h-maxima marker only if it stands >= h above its surround, and even a
-    marker claims no pixels unless they pass the top-5% cut: a faint blob yields no component."""
+    marker claims no pixels unless they pass the top-percentage cut: a faint blob yields no
+    component."""
     from pyali.segmentation import soma_watershed_mask
     H = W = 160
     img, centres = _populated_field(H, W, seed=6, extra=[(123, 123, 0.3)])      # faint vs 50

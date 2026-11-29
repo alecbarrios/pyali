@@ -26,10 +26,10 @@ PROD = ("/home/jovyan/spatial-technology-platform/AB/pyali/443screen2/analysis_o
         "plate_3/raw/Well_C3")
 BURSTS = (43, 22, 60, 57, 48, 28)
 SETTINGS = {
-    "S95": {},                                   # production values: must reproduce the run
+    "S95": {"ws_percentile": 95},                # production values: must reproduce the run
     "S90": {"ws_percentile": 90},
     "S85": {"ws_percentile": 85},
-    "I8": {"min_peak_interval": 8},
+    "I8": {"ws_percentile": 95, "min_peak_interval": 8},
 }
 
 

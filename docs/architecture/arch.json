@@ -3605,7 +3605,7 @@
    "dst": "pyali.segmentation._regionprops",
    "dst_module": "pyali.segmentation",
    "lazy": false,
-   "line": 156,
+   "line": 158,
    "src": "pyali.segmentation.cell_segmentation",
    "src_module": "pyali.segmentation"
   },
@@ -3614,7 +3614,7 @@
    "dst": "pyali.segmentation.hysteresis_mask",
    "dst_module": "pyali.segmentation",
    "lazy": false,
-   "line": 151,
+   "line": 153,
    "src": "pyali.segmentation.cell_segmentation",
    "src_module": "pyali.segmentation"
   },
@@ -3623,7 +3623,7 @@
    "dst": "pyali.segmentation.soma_watershed_mask",
    "dst_module": "pyali.segmentation",
    "lazy": false,
-   "line": 153,
+   "line": 155,
    "src": "pyali.segmentation.cell_segmentation",
    "src_module": "pyali.segmentation"
   },
@@ -3632,7 +3632,7 @@
    "dst": "pyali.preprocess.gaussian_matlab",
    "dst_module": "pyali.preprocess",
    "lazy": false,
-   "line": 45,
+   "line": 46,
    "src": "pyali.segmentation.hysteresis_mask",
    "src_module": "pyali.segmentation"
   },
@@ -3641,7 +3641,7 @@
    "dst": "pyali.preprocess.gaussian_matlab",
    "dst_module": "pyali.preprocess",
    "lazy": false,
-   "line": 98,
+   "line": 100,
    "src": "pyali.segmentation.soma_watershed_mask",
    "src_module": "pyali.segmentation"
   },
@@ -3650,7 +3650,7 @@
    "dst": "pyali.utils.matlab_disk",
    "dst_module": "pyali.utils",
    "lazy": true,
-   "line": 110,
+   "line": 112,
    "src": "pyali.segmentation.soma_watershed_mask",
    "src_module": "pyali.segmentation"
   },
@@ -8274,14 +8274,14 @@
   {
    "dst": "pyali.preprocess",
    "lazy": false,
-   "line": 20,
+   "line": 21,
    "name": "pyali.preprocess.gaussian_matlab",
    "src": "pyali.segmentation"
   },
   {
    "dst": "pyali.utils",
    "lazy": true,
-   "line": 96,
+   "line": 98,
    "name": "pyali.utils.matlab_disk",
    "src": "pyali.segmentation"
   },
@@ -13841,44 +13841,44 @@
    "defs": [
     {
      "doc": "",
-     "end": 187,
+     "end": 192,
      "kind": "class",
      "line": 13,
      "name": "Params"
     },
     {
      "doc": "Baseline frames as a 0-indexed concatenated array (from ``std_ranges``).",
-     "end": 112,
+     "end": 114,
      "kind": "function",
-     "line": 109,
+     "line": 111,
      "name": "Params.std_frames_index"
     },
     {
      "doc": "Legacy **6GP002** batch: 312x1200, 16-bit, ~6389 frames. These are the dataclass",
-     "end": 121,
+     "end": 123,
      "kind": "function",
-     "line": 118,
+     "line": 120,
      "name": "Params.profile_6GP002"
     },
     {
      "doc": "**6GP002** 8-bit variant (the 20260401 ``*_8bit_*`` runs): 1080x1080, 6399 frames.",
-     "end": 133,
+     "end": 135,
      "kind": "function",
-     "line": 124,
+     "line": 126,
      "name": "Params.profile_6GP002_8bit"
     },
     {
      "doc": "**443screen1** batch (20260611/12; the directories name it ``443GP`` \u2014 same batch):",
-     "end": 152,
+     "end": 154,
      "kind": "function",
-     "line": 136,
+     "line": 138,
      "name": "Params.profile_443screen1"
     },
     {
      "doc": "**443screen2** batch: 800x800, 8-bit, fps=800, 8399 frames (~10.5 s), blue-stimulus.",
-     "end": 187,
+     "end": 192,
      "kind": "function",
-     "line": 155,
+     "line": 157,
      "name": "Params.profile_443screen2"
     }
    ],
@@ -13902,11 +13902,11 @@
     },
     {
      "lazy": true,
-     "line": 111,
+     "line": 113,
      "target": "numpy"
     }
    ],
-   "loc": 188,
+   "loc": 193,
    "path": "pyali/params.py"
   },
   "pyali.pipeline": {
@@ -15754,37 +15754,37 @@
    "defs": [
     {
      "doc": "Foreground = pixels at least ``low_sigma`` background noise units above the background",
-     "end": 74,
+     "end": 75,
      "kind": "function",
-     "line": 28,
+     "line": 29,
      "name": "hysteresis_mask"
     },
     {
      "doc": "Soma-scale mask split into one basin per local peak.",
-     "end": 118,
+     "end": 120,
      "kind": "function",
-     "line": 80,
+     "line": 81,
      "name": "soma_watershed_mask"
     },
     {
      "doc": "Segment cells: ``hysteresis_mask(ref_corrected) & soma_watershed_mask(ref_raw)``.",
-     "end": 159,
+     "end": 161,
      "kind": "function",
-     "line": 124,
+     "line": 126,
      "name": "cell_segmentation"
     },
     {
      "doc": "Drop regions whose **bounding box** covers more than ``max_bbox_frac`` of the frame.",
-     "end": 203,
+     "end": 205,
      "kind": "function",
-     "line": 162,
+     "line": 164,
      "name": "drop_oversized_regions"
     },
     {
      "doc": "Connected-component region properties with column-major pixel ordering.",
-     "end": 230,
+     "end": 232,
      "kind": "function",
-     "line": 206,
+     "line": 208,
      "name": "_regionprops"
     }
    ],
@@ -15793,61 +15793,61 @@
    "imports": [
     {
      "lazy": false,
-     "line": 18,
+     "line": 19,
      "target": "numpy"
     },
     {
      "lazy": false,
-     "line": 20,
+     "line": 21,
      "target": "pyali.preprocess.gaussian_matlab"
     },
     {
      "lazy": true,
-     "line": 41,
-     "target": "skimage.morphology.remove_small_objects"
-    },
-    {
-     "lazy": true,
      "line": 42,
-     "target": "scipy.ndimage"
-    },
-    {
-     "lazy": true,
-     "line": 93,
-     "target": "scipy.ndimage"
-    },
-    {
-     "lazy": true,
-     "line": 94,
-     "target": "skimage.morphology.h_maxima"
-    },
-    {
-     "lazy": true,
-     "line": 94,
      "target": "skimage.morphology.remove_small_objects"
+    },
+    {
+     "lazy": true,
+     "line": 43,
+     "target": "scipy.ndimage"
     },
     {
      "lazy": true,
      "line": 95,
-     "target": "skimage.segmentation.watershed"
+     "target": "scipy.ndimage"
     },
     {
      "lazy": true,
      "line": 96,
+     "target": "skimage.morphology.h_maxima"
+    },
+    {
+     "lazy": true,
+     "line": 96,
+     "target": "skimage.morphology.remove_small_objects"
+    },
+    {
+     "lazy": true,
+     "line": 97,
+     "target": "skimage.segmentation.watershed"
+    },
+    {
+     "lazy": true,
+     "line": 98,
      "target": "pyali.utils.matlab_disk"
     },
     {
      "lazy": true,
-     "line": 213,
+     "line": 215,
      "target": "skimage.measure.label"
     },
     {
      "lazy": true,
-     "line": 213,
+     "line": 215,
      "target": "skimage.measure.regionprops"
     }
    ],
-   "loc": 231,
+   "loc": 233,
    "path": "pyali/segmentation.py"
   },
   "pyali.telemetry": {
