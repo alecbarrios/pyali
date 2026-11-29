@@ -16,6 +16,7 @@ Usage:
     python scripts/run_pyali.py /path/to/fov_dir --figures
     python scripts/run_pyali.py /path/to/fov_dir --figures --out /path/to/analysis
     python scripts/run_pyali.py /path/to/fov_dir --nrow 312 --ncol 1200
+    python scripts/run_pyali.py /path/to/fov_dir --profile 443screen2 --set ws_percentile=90
 """
 import argparse
 import os
@@ -84,6 +85,49 @@ def detect_bit_depth(bin_path, n_bytes=1 << 22):
     return depth
 
 
+def apply_overrides(p, items):
+    """Apply ``NAME=VALUE`` overrides (``--set``) to a ``Params`` object; returns ``{name: value}``.
+
+    The value is converted to the type of the dataclass field: ``int``, ``float``, ``str``,
+    ``bool`` (``true``/``false``/``1``/``0``), and ``none`` for an ``Optional`` field. Unknown
+    names, list/tuple fields and values that do not convert raise ``ValueError``, so a typo cannot
+    silently run with the default.
+    """
+    import dataclasses
+    import typing
+    fields = {f.name: f.type for f in dataclasses.fields(p)}
+    done = {}
+    for item in items or ():
+        name, sep, raw = item.partition("=")
+        name, raw = name.strip(), raw.strip()
+        if not sep or not name or raw == "":
+            raise ValueError(f"--set expects NAME=VALUE, got {item!r}")
+        if name not in fields:
+            raise ValueError(f"--set: unknown parameter {name!r}")
+        t = fields[name]
+        optional = typing.get_origin(t) is typing.Union and type(None) in typing.get_args(t)
+        if optional:
+            t = next(a for a in typing.get_args(t) if a is not type(None))
+        if raw.lower() == "none":
+            if not optional:
+                raise ValueError(f"--set: {name} cannot be none")
+            value = None
+        elif t is bool:
+            if raw.lower() not in ("true", "false", "1", "0"):
+                raise ValueError(f"--set: {name} expects true or false, got {raw!r}")
+            value = raw.lower() in ("true", "1")
+        elif t in (int, float, str):
+            try:
+                value = t(raw)
+            except ValueError:
+                raise ValueError(f"--set: {name} expects {t.__name__}, got {raw!r}") from None
+        else:
+            raise ValueError(f"--set: {name} is not a scalar parameter and cannot be set here")
+        setattr(p, name, value)
+        done[name] = value
+    return done
+
+
 def _clamp_ranges(ranges, T):
     """Clamp 1-indexed inclusive frame ranges to [1, T]; drop empties. Returns (ranges, changed)."""
     out, changed = [], False
@@ -139,6 +183,9 @@ def main(argv=None):
     ap.add_argument("--max-region-bbox-frac", type=float, default=None,
                     help="reject segmentation regions whose bounding box exceeds this fraction "
                          "of the frame (default 0.01; pass 0 to disable the guard)")
+    ap.add_argument("--set", dest="overrides", action="append", default=[], metavar="NAME=VALUE",
+                    help="override one Params field after the profile is applied, e.g. "
+                         "--set ws_percentile=90 (repeatable; recorded in fov_metadata.json params)")
     a = ap.parse_args(argv)
 
     bin_path = os.path.join(a.fov_dir, "frames1.bin")
@@ -181,6 +228,12 @@ def main(argv=None):
     p = _PROFILES[name](**overrides)
     if a.max_region_bbox_frac is not None:
         p.max_region_bbox_frac = a.max_region_bbox_frac or None
+    try:
+        overridden = apply_overrides(p, a.overrides)
+    except ValueError as e:
+        ap.error(str(e))
+    if overridden:
+        print(f"[pyali] parameter overrides (--set): {overridden}")
     p.region_workers = a.workers if a.workers is not None else \
         int(os.environ.get("OMP_NUM_THREADS") or 0)          # 0 -> all CPUs
     print(f"[pyali] profile {name}: {p.nrow}x{p.ncol} {p.read_dtype} (corrected on read), "
