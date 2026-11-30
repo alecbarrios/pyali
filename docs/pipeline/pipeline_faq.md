@@ -49,6 +49,10 @@ Code: `segmentation.hysteresis_mask(reference_corrected, smooth_sigma=2, high_si
 
 Code: `segmentation.soma_watershed_mask(reference_raw, tophat_radius=3, background_radius=50, bg_sigma=20, percentile=95, close_radius=2, h=0.03)`.
 
+The values and numbers in this section are those of the 443screen2 raw run (`percentile=95`,
+the top 5%). **The default is now `ws_percentile=90`, the top 10%**, for runs made after cycle
+F1; `--set ws_percentile=95` reproduces the raw run.
+
 - **Soma scale.** The top-hat element is a 7 px octagon. The regions that result are soma cores,
   median about 26 px in area (about 5–6 px across).
 - **Top-hat is not a percentile ranking.** It is `image − opening(image, 7 px octagon)`: what
@@ -69,8 +73,11 @@ Code: `segmentation.soma_watershed_mask(reference_raw, tophat_radius=3, backgrou
   - In the run the soma mask is the limiting mask: 194,000 px pass the signal threshold but only
     29,100 px end up in regions. That does not show cells are missed (the signal mask also covers
     neurites and halos), and the run cannot tell how many are.
-  - Test: re-segment a few fields with `ws_percentile` at 90 and 85 and count the added spiking
-    cells.
+  - Tested in cycle F1 on six fields of plate 3 well C3 (`scripts/experiments/f1/`). The top 10%
+    gave 48–69% more cells. Cells with at least five spikes of 5σ or more rose by 13–28% on
+    sharp fields and 7–9% on soft ones, where most added cells are noise, so a per-cell quality
+    filter is needed downstream. The top 15% added fewer active cells per added cell and made
+    the trace solve poorly conditioned on soft fields. The default was changed to the top 10%.
 
 ## 4. Region and bounding box
 

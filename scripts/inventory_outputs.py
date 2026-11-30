@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Add the raw-file paths and the pyali raw-run outputs to the 443screen2 inventory.
+
+    python scripts/inventory_outputs.py \\
+        --inventory s3://<bucket>/AB/pyali/443screen2/analysis_outputs/inventory/inventory_443screen2.csv \\
+        --out-root  s3://<bucket>/AB/pyali/443screen2/analysis_outputs \\
+        --out /tmp/inv/inventory_443screen2.csv
+
+The inventory (``build_inventory.py``) lists the raw folders only. This script keeps every
+existing column and row as it is and appends, per row:
+
+* ``raw_s3_dir, raw_frames_bin, raw_dropped_frames_txt, raw_output_data_mat`` -- the raw folder
+  and its files as ``s3://`` paths (a file column is blank where the object does not exist);
+* ``fov, fov_index, fov_id`` -- the identity written in the outputs, from each well's
+  ``_runs/<run_id>/fov_index.csv`` (``fov`` is the burst number; ``fov_index`` counts every row
+  of the well, excluded ones too);
+* ``pyali_status`` (``done`` / ``not run (excluded)`` / ``MISSING`` / ``INCOMPLETE``),
+  ``out_s3_dir`` and one column per output file (``out_cells_parquet`` ...), for
+  ``<out-root>/plate_<N>/raw/Well_<well>/<fov_name>/``;
+* ``pyali_git, profile, ws_percentile, n_frames_analyzed, n_cells`` from ``fov_metadata.json``;
+* ``focus_well_median, suspect_defocus`` from ``_runs/focus_report.csv``, which also fills the
+  inventory's own ``focus`` column.
+
+Everything is read from S3 listings and the run's own records (``aws s3 ls`` / ``aws s3 cp``),
+so each path written is one that exists. Columns this script owns are recomputed, so it can be
+re-run on its own output. It writes ``--out`` and uploads nothing: check the printed summary,
+then copy the file to S3 yourself. Exit status 1 when a check fails.
+"""
+import argparse
+import glob
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+RAW_FILES = (("raw_frames_bin", "frames1.bin"), ("raw_dropped_frames_txt", "frames1_dropped_frames.txt"),
+             ("raw_output_data_mat", "output_data.mat"))
+OUT_FILES = (("out_cells_parquet", "cells.parquet"), ("out_cells_csv", "cells.csv"),
+             ("out_spikes_parquet", "spikes.parquet"), ("out_signals_h5", "signals.h5"),
+             ("out_fov_metadata_json", "fov_metadata.json"))
+META_COLS = ("pyali_git", "profile", "ws_percentile", "n_frames_analyzed", "n_cells")
+NEW_COLS = (["raw_s3_dir"] + [c for c, _ in RAW_FILES] + ["fov", "fov_index", "fov_id", "pyali_status", "out_s3_dir"]
+            + [c for c, _ in OUT_FILES] + list(META_COLS) + ["focus_well_median", "suspect_defocus"])
+VARIANT = "raw"
+
+
+def sh(cmd):
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+    if r.returncode != 0:
+        raise SystemExit(f"{' '.join(cmd)}\n{r.stderr}")
+    return r.stdout
+
+
+def s3_listing(prefix):
+    """``{key: bytes}`` for every object under an ``s3://bucket/prefix/`` (keys without the bucket)."""
+    out = {}
+    for line in sh(["aws", "s3", "ls", "--recursive", prefix.rstrip("/") + "/"]).splitlines():
+        parts = line.split(None, 3)
+        if len(parts) == 4:
+            out[parts[3]] = int(parts[2])
+    return out
+
+
+def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, out_key):
+    """The inventory with ``NEW_COLS`` appended (and ``focus`` filled). All inputs are plain
+    data, so this is testable without S3.
+
+    ``inv``: the inventory, every column a string. ``raw`` / ``outs``: ``{key: bytes}`` listings.
+    ``fov_index``: the wells' ``fov_index.csv`` rows with a ``run_id`` column. ``meta``:
+    ``{(plate, well, fov_name): fov_metadata dict}``. ``focus``: the plates' ``focus_report.csv``
+    rows with a ``plate`` column. ``out_key``: key prefix of the outputs root, ending in ``/``."""
+    bk = f"s3://{bucket}/"
+    orig_cols = [c for c in inv.columns if c not in NEW_COLS]
+    m = inv[orig_cols].copy()
+    if not m.src_dir.str.startswith(mount_prefix).all():
+        raise SystemExit(f"every src_dir must start with {mount_prefix}")
+    key = m.src_dir.str.replace(mount_prefix, "", regex=False)
+    m["raw_s3_dir"] = bk + key + "/"
+    for col, f in RAW_FILES:
+        m[col] = [bk + k + "/" + f if (k + "/" + f) in raw else "" for k in key]
+
+    # Identity. A well can hold two rows with the same folder name (a nested duplicate copy of
+    # an acquisition); they are told apart by ``include`` and then by order, since ``fov_index``
+    # follows the inventory's row order within the well.
+    keys = ["run_id", "fov_name", "include"]
+    fi = fov_index[keys + ["fov", "fov_index", "fov_id"]].copy()
+    fi = fi.assign(_i=fi.fov_index.astype(int)).sort_values(["run_id", "_i"]).drop(columns=["_i"]).reset_index(drop=True)
+    fi["_n"] = fi.groupby(keys).cumcount()
+    m["_n"] = m.groupby(keys).cumcount()
+    n = len(m)
+    m = m.merge(fi, on=keys + ["_n"], how="left", validate="1:1").fillna("").drop(columns=["_n"])
+    assert len(m) == n
+
+    rows = []
+    for r in m.itertuples():
+        md = meta.get((r.plate, r.well, r.fov_name)) if r.include == "True" else None
+        d = {c: "" for c in ["out_s3_dir"] + [c for c, _ in OUT_FILES] + list(META_COLS)}
+        if md is None:
+            d["pyali_status"] = "not run (excluded)" if r.include != "True" else "MISSING"
+        else:
+            od = f"{out_key}plate_{r.plate}/{VARIANT}/Well_{r.well}/{r.fov_name}/"
+            complete = all(outs.get(od + f, 0) > 0 for _, f in OUT_FILES)
+            d["pyali_status"] = "done" if complete else "INCOMPLETE"
+            d["out_s3_dir"] = bk + od
+            for col, f in OUT_FILES:
+                d[col] = bk + od + f if (od + f) in outs else ""
+            d["pyali_git"], d["profile"] = md["pyali_git"], md["profile"]
+            d["ws_percentile"] = "%g" % md["params"]["ws_percentile"]
+            d["n_frames_analyzed"], d["n_cells"] = str(md["n_frames_analyzed"]), str(md["n_cells"])
+        rows.append(d)
+    for c in rows[0]:
+        m[c] = [d[c] for d in rows]
+
+    fr = focus.rename(columns={"focus": "_focus", "well_median": "focus_well_median"})
+    fr = fr[["plate", "well", "fov_name", "_focus", "focus_well_median", "suspect_defocus"]]
+    m = m.merge(fr, on=["plate", "well", "fov_name"], how="left", validate="m:1").fillna("")
+    assert len(m) == n
+    for c in ("_focus", "focus_well_median", "suspect_defocus"):
+        m.loc[m.include != "True", c] = ""
+    m["focus"] = m["_focus"]
+    return m[orig_cols + NEW_COLS]
+
+
+def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key):
+    """Print the summary; return the number of failed checks."""
+    bk = f"s3://{bucket}/"
+    bad = 0
+
+    def line(text, ok=True):
+        nonlocal bad
+        bad += not ok
+        print(("  " if ok else "  FAILED: ") + text)
+
+    orig = [c for c in inv.columns if c not in NEW_COLS]
+    changed = {c: int((master[c].values != inv[c].values).sum()) for c in orig}
+    changed = {c: n for c, n in changed.items() if n}
+    line(f"rows {len(master)}, columns {len(master.columns)}; existing columns changed: {changed or 'none'}",
+         len(master) == len(inv) and set(changed) <= {"focus"})
+    st = master.pyali_status.value_counts().to_dict()
+    line(f"pyali_status: {st}", not ({"MISSING", "INCOMPLETE"} & set(st)))
+    inc = master.include == "True"
+    line(f"included rows done: {int((inc & (master.pyali_status == 'done')).sum())} of {int(inc.sum())}; "
+         f"excluded rows with outputs: {int((~inc & (master.out_s3_dir != '')).sum())}",
+         bool(((master.pyali_status == "done") == inc).all()))
+    known = {bk + k for k in raw} | {bk + k for k in outs}
+    cols = [c for c, _ in RAW_FILES] + [c for c, _ in OUT_FILES]
+    vals = [v for c in cols for v in master[c] if v]
+    missing = sum(v not in known for v in vals)
+    line(f"file paths written: {len(vals)}; not on S3: {missing}", missing == 0)
+    well_objs = {bk + k for k in outs if f"/{VARIANT}/Well_" in k}
+    listed = set(master[[c for c, _ in OUT_FILES]].values.ravel())
+    line(f"output objects under plate_*/{VARIANT}/Well_*: {len(well_objs)}; in the inventory: {len(well_objs & listed)}",
+         well_objs <= listed)
+    frames = {bk + k for k in raw if k.endswith("/frames1.bin")}
+    line(f"frames1.bin objects in the listed day folders: {len(frames)}; in the inventory: "
+         f"{len(frames & set(master.raw_frames_bin))}", frames <= set(master.raw_frames_bin))
+    sizes = [str(raw.get(u[len(bk):], -1)) for u in master.raw_frames_bin]
+    n_ok = sum(a == b for a, b in zip(sizes, master.bin_bytes))
+    line(f"bin_bytes equals the S3 size: {n_ok} of {len(master)}", n_ok == len(master))
+    done = master[master.pyali_status == "done"]
+    n_ok = 0
+    for r in done.itertuples():
+        md = meta[(r.plate, r.well, r.fov_name)]
+        ident = md["identity"]
+        n_ok += (os.path.basename(md["fov_dir"].rstrip("/")) == r.fov_name
+                 and md["fov_dir"].endswith(r.src_dir[len(mount_prefix):].split("/", 1)[1])
+                 and (str(ident["plate"]), ident["well"], str(ident["fov"]), str(ident["fov_index"]), ident["batch"])
+                 == (r.plate, r.well, r.fov, r.fov_index, r.batch))
+    line(f"metadata source folder and identity match the row: {n_ok} of {len(done)}", n_ok == len(done))
+    line(f"commit: {done.pyali_git.str[:7].value_counts().to_dict()}; ws_percentile: "
+         f"{done.ws_percentile.value_counts().to_dict()}; frames analysed: {done.n_frames_analyzed.value_counts().to_dict()}")
+    line(f"fov equals burst: {int((done.fov == done.burst).sum())} of {len(done)}; fov_id unique: "
+         f"{done.fov_id.nunique() == len(done)}", bool((done.fov == done.burst).all()) and done.fov_id.nunique() == len(done))
+    line(f"focus filled: {int((master.focus != '').sum())}; suspect_defocus: {master.suspect_defocus.value_counts().to_dict()}")
+    return bad
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--inventory", required=True, help="the inventory CSV (local path or s3:// URI)")
+    ap.add_argument("--out-root", required=True, help="s3:// URI of analysis_outputs (holds plate_<N>/raw/)")
+    ap.add_argument("--out", required=True, help="local path of the CSV to write")
+    ap.add_argument("--mount-prefix", default="/home/jovyan/spatial-technology-platform/",
+                    help="the local mount prefix that src_dir values start with; it stands for s3://<bucket>/")
+    ap.add_argument("--work", default=None, help="folder for downloaded records (default: a temporary one)")
+    a = ap.parse_args(argv)
+    import pandas as pd
+
+    if not a.out_root.startswith("s3://"):
+        ap.error("--out-root must be an s3:// URI")
+    bucket, _, out_key = a.out_root[5:].rstrip("/").partition("/")
+    out_key += "/"
+    work = a.work or tempfile.mkdtemp(prefix="inventory_outputs_")
+    os.makedirs(work, exist_ok=True)
+    inv_path = a.inventory
+    if inv_path.startswith("s3://"):
+        inv_path = os.path.join(work, "inventory_in.csv")
+        sh(["aws", "s3", "cp", a.inventory, inv_path, "--only-show-errors"])
+    inv = pd.read_csv(inv_path, dtype=str, keep_default_na=False)
+
+    key = inv.src_dir.str.replace(a.mount_prefix, "", regex=False)
+    day_prefixes = sorted({"/".join(k.split("/")[:2]) for k in key})          # e.g. AB/20260715
+    raw = {}
+    for p in day_prefixes:
+        raw.update(s3_listing(f"s3://{bucket}/{p}"))
+    plates = sorted(p for p in inv.plate.unique() if p not in ("", "0"))
+    outs, fi, fr, meta = {}, [], [], {}
+    for p in plates:
+        src = f"{a.out_root.rstrip('/')}/plate_{p}/{VARIANT}"
+        outs.update(s3_listing(src))
+        dest = os.path.join(work, f"plate_{p}")
+        sh(["aws", "s3", "cp", src + "/", dest, "--recursive", "--only-show-errors", "--exclude", "*",
+            "--include", "Well_*/*/fov_metadata.json", "--include", "_runs/focus_report.csv",
+            "--include", "_runs/*/fov_index.csv"])
+        for f in glob.glob(os.path.join(dest, "_runs", "*", "fov_index.csv")):
+            fi.append(pd.read_csv(f, dtype=str, keep_default_na=False).assign(run_id=os.path.basename(os.path.dirname(f))))
+        fr.append(pd.read_csv(os.path.join(dest, "_runs", "focus_report.csv"), dtype=str, keep_default_na=False).assign(plate=p))
+        for f in glob.glob(os.path.join(dest, "Well_*", "*", "fov_metadata.json")):
+            well, name = f.split(os.sep)[-3][5:], f.split(os.sep)[-2]
+            with open(f) as fh:
+                meta[(p, well, name)] = json.load(fh)
+    print(f"[inventory] {len(inv)} rows, plates {plates}; {len(raw)} raw objects, {len(outs)} output objects, "
+          f"{len(meta)} metadata files")
+
+    master = add_columns(inv, raw, outs, pd.concat(fi), meta, pd.concat(fr), bucket, a.mount_prefix, out_key)
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    master.to_csv(a.out, index=False, lineterminator="\n")
+    back = pd.read_csv(a.out, dtype=str, keep_default_na=False)
+    bad = check(inv, back, raw, outs, meta, bucket, a.mount_prefix, out_key)
+    print(f"[inventory] wrote {a.out}" + (f"; {bad} check(s) FAILED" if bad else "; all checks passed"))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

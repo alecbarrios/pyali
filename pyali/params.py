@@ -58,7 +58,9 @@ class Params:
     seg_min_area: int = 15                   # px; the hysteresis mask's floor only (nothing after the AND)
     ws_tophat_radius: int = 3                # soma-scale top-hat (MATLAB N=4 octagon)
     ws_bg_sigma: float = 20.0                # Gaussian on the top-hat's large opening
-    ws_percentile: float = 95.0              # the top 5% of the soma image is the watershed mask
+    ws_percentile: float = 90.0              # the top 10% of the soma image is the watershed mask
+                                             #   (Mini ALI V2.2 and the 443screen2 raw run used
+                                             #   95, the top 5%; changed after cycle F1)
     ws_close_radius: int = 2                 # exact-disk closing of that mask
     ws_h: float = 0.03                       # h-maxima depth for the watershed markers
     max_region_bbox_frac: Optional[float] = 0.01   # reject regions whose BOUNDING BOX exceeds this
@@ -170,7 +172,10 @@ class Params:
             the detection signal (~3.2 sigma). The earlier 3.0 x stimulus-off std override and
             the 8-frame per-pixel detection trace (which attenuated 2-4 frame spikes) are gone.
           * segmentation follows Mini ALI V2.2 (hysteresis 6/3 sigma on the background-corrected
-            reference, AND a soma watershed; dataclass defaults); clustering params are kept at
+            reference, AND a soma watershed; dataclass defaults), except that the soma mask keeps
+            the top 10% (``ws_percentile=90``) instead of Mini ALI's top 5%. The 443screen2 raw
+            run (commit 89212e0) used 95; ``--set ws_percentile=95`` reproduces it. Clustering
+            params are kept at
             the 6GP002-tuned defaults and should be re-checked on real 443screen2 FOVs.
           * ``min_peak_interval=25``, ``com_radius=6.0`` and ``com_n_pixels=25`` (dataclass
             defaults) follow Mini ALI V2.2: the largest AP within a 25-frame window is kept, and

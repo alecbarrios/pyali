@@ -178,20 +178,33 @@ def test_constant_movie_reaches_the_zero_cell_path(tmp_path):
     assert r.attrs["n_frames"] == T and r.attrs["n_ap_detected"] == 0
 
 
+# (ws_percentile, shot noise) -> (max regions, max total px, max region px) on the 96x96 blank
+# movie, seed 1. Measured over seeds 1-5 with noise: top 5% leaves 2-7 regions (7-20 px in all,
+# largest 5-8 px); top 10%, the default since cycle F1, leaves 13-17 (57-91 px, largest 8-15 px).
+_BLANK_RESIDUE = {(95.0, True): (3, 12, 7), (95.0, False): (3, 12, 7),
+                  (90.0, True): (20, 100, 19), (90.0, False): (3, 12, 7)}
+
+
+@pytest.mark.parametrize("ws_percentile", [95.0, 90.0])
 @pytest.mark.parametrize("noise", [True, False])
-def test_drifting_blank_movie_has_no_soma_sized_region(tmp_path, noise):
-    """A blank movie with a smooth gradient and bleaching (with or without shot noise) yields no
-    soma-sized region. The hysteresis threshold is calibrated to the field's own noise and the
-    large-scale background removes the gradient; what survives is a few pixels of watershed
-    residue, because the soma mask's fixed top-5% rule is never empty and nothing is filtered
-    after the AND (a minimum area there deleted real somata on real fields). The real dark crop
-    outside the well yields exactly zero pixels (tests/test_real_fov.py)."""
+def test_drifting_blank_movie_leaves_only_small_residue(tmp_path, noise, ws_percentile):
+    """A blank movie with a smooth gradient and bleaching (with or without shot noise) yields only
+    watershed residue. The hysteresis threshold is calibrated to the field's own noise and the
+    large-scale background removes the gradient; what survives is there because the soma mask's
+    fixed top-percentage rule is never empty and nothing is filtered after the AND (a minimum
+    area there deleted real somata on real fields). At Mini ALI's top 5% the residue is a few
+    pixels. At the default top 10% it is larger with shot noise (see ``_BLANK_RESIDUE``): about
+    15 regions, the largest as big as a small soma core, so an empty noisy field is no longer
+    nearly region-free. The real dark crop outside the well yields exactly zero pixels at the
+    top 5% (tests/test_real_fov.py)."""
     data = make_movie(seed=1, blank=True, noise=noise, drift=True)
+    data["params"].ws_percentile = ws_percentile
     write_fov(tmp_path, data["movie"])
     out = run(tmp_path, data["params"])
     areas = sorted(int(r["Area"]) for r in out["regions"])
-    assert len(out["regions"]) <= 3 and sum(areas) <= 12, f"blank movie regions with areas {areas}"
-    assert all(a < 8 for a in areas), f"soma-sized region on a blank movie: areas {areas}"
+    n_max, total_max, area_max = _BLANK_RESIDUE[(ws_percentile, noise)]
+    assert len(areas) <= n_max and sum(areas) <= total_max, f"blank movie regions with areas {areas}"
+    assert all(a <= area_max for a in areas), f"large region on a blank movie: areas {areas}"
 
 
 def _planted_found(out, truth, tol=2.0):

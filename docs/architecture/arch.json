@@ -3605,7 +3605,7 @@
    "dst": "pyali.segmentation._regionprops",
    "dst_module": "pyali.segmentation",
    "lazy": false,
-   "line": 156,
+   "line": 158,
    "src": "pyali.segmentation.cell_segmentation",
    "src_module": "pyali.segmentation"
   },
@@ -3614,7 +3614,7 @@
    "dst": "pyali.segmentation.hysteresis_mask",
    "dst_module": "pyali.segmentation",
    "lazy": false,
-   "line": 151,
+   "line": 153,
    "src": "pyali.segmentation.cell_segmentation",
    "src_module": "pyali.segmentation"
   },
@@ -3623,7 +3623,7 @@
    "dst": "pyali.segmentation.soma_watershed_mask",
    "dst_module": "pyali.segmentation",
    "lazy": false,
-   "line": 153,
+   "line": 155,
    "src": "pyali.segmentation.cell_segmentation",
    "src_module": "pyali.segmentation"
   },
@@ -3632,7 +3632,7 @@
    "dst": "pyali.preprocess.gaussian_matlab",
    "dst_module": "pyali.preprocess",
    "lazy": false,
-   "line": 45,
+   "line": 46,
    "src": "pyali.segmentation.hysteresis_mask",
    "src_module": "pyali.segmentation"
   },
@@ -3641,7 +3641,7 @@
    "dst": "pyali.preprocess.gaussian_matlab",
    "dst_module": "pyali.preprocess",
    "lazy": false,
-   "line": 98,
+   "line": 100,
    "src": "pyali.segmentation.soma_watershed_mask",
    "src_module": "pyali.segmentation"
   },
@@ -3650,7 +3650,7 @@
    "dst": "pyali.utils.matlab_disk",
    "dst_module": "pyali.utils",
    "lazy": true,
-   "line": 110,
+   "line": 112,
    "src": "pyali.segmentation.soma_watershed_mask",
    "src_module": "pyali.segmentation"
   },
@@ -4268,6 +4268,294 @@
   },
   {
    "defined": true,
+   "dst": "scripts.experiments.f1.f1_grid.command",
+   "dst_module": "scripts.experiments.f1.f1_grid",
+   "lazy": false,
+   "line": 86,
+   "src": "scripts.experiments.f1.f1_grid.main",
+   "src_module": "scripts.experiments.f1.f1_grid"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_grid.production_dir",
+   "dst_module": "scripts.experiments.f1.f1_grid",
+   "lazy": false,
+   "line": 83,
+   "src": "scripts.experiments.f1.f1_grid.main",
+   "src_module": "scripts.experiments.f1.f1_grid"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.results.load_results",
+   "dst_module": "pyali.results",
+   "lazy": false,
+   "line": 163,
+   "src": "scripts.experiments.f1.f1_seg_report.identical",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.results.load_results",
+   "dst_module": "pyali.results",
+   "lazy": false,
+   "line": 233,
+   "src": "scripts.experiments.f1.f1_seg_report.main",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_grid.production_dir",
+   "dst_module": "scripts.experiments.f1.f1_grid",
+   "lazy": false,
+   "line": 226,
+   "src": "scripts.experiments.f1.f1_seg_report.main",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_seg_report.identical",
+   "dst_module": "scripts.experiments.f1.f1_seg_report",
+   "lazy": false,
+   "line": 239,
+   "src": "scripts.experiments.f1.f1_seg_report.main",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_seg_report.mask_figure",
+   "dst_module": "scripts.experiments.f1.f1_seg_report",
+   "lazy": false,
+   "line": 247,
+   "src": "scripts.experiments.f1.f1_seg_report.main",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_seg_report.meta",
+   "dst_module": "scripts.experiments.f1.f1_seg_report",
+   "lazy": false,
+   "line": 233,
+   "src": "scripts.experiments.f1.f1_seg_report.main",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_seg_report.pick_cells",
+   "dst_module": "scripts.experiments.f1.f1_seg_report",
+   "lazy": false,
+   "line": 241,
+   "src": "scripts.experiments.f1.f1_seg_report.main",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_seg_report.summarize",
+   "dst_module": "scripts.experiments.f1.f1_seg_report",
+   "lazy": false,
+   "line": 234,
+   "src": "scripts.experiments.f1.f1_seg_report.main",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.metrics.per_cell_snr",
+   "dst_module": "pyali.metrics",
+   "lazy": false,
+   "line": 94,
+   "src": "scripts.experiments.f1.f1_seg_report.summarize",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.e1.e1_ab.match_cells",
+   "dst_module": "scripts.experiments.e1.e1_ab",
+   "lazy": false,
+   "line": 120,
+   "src": "scripts.experiments.f1.f1_seg_report.summarize",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_seg_report.med",
+   "dst_module": "scripts.experiments.f1.f1_seg_report",
+   "lazy": false,
+   "line": 103,
+   "src": "scripts.experiments.f1.f1_seg_report.summarize",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_seg_report.nearest_dist",
+   "dst_module": "scripts.experiments.f1.f1_seg_report",
+   "lazy": false,
+   "line": 128,
+   "src": "scripts.experiments.f1.f1_seg_report.summarize",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_seg_report.region_areas",
+   "dst_module": "scripts.experiments.f1.f1_seg_report",
+   "lazy": false,
+   "line": 97,
+   "src": "scripts.experiments.f1.f1_seg_report.summarize",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_seg_report.synchrony",
+   "dst_module": "scripts.experiments.f1.f1_seg_report",
+   "lazy": false,
+   "line": 96,
+   "src": "scripts.experiments.f1.f1_seg_report.summarize",
+   "src_module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.extract.detect_peaks",
+   "dst_module": "pyali.extract",
+   "lazy": false,
+   "line": 81,
+   "src": "scripts.experiments.f1.f1_trace_figure.main",
+   "src_module": "scripts.experiments.f1.f1_trace_figure"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.results.load_results",
+   "dst_module": "pyali.results",
+   "lazy": false,
+   "line": 75,
+   "src": "scripts.experiments.f1.f1_trace_figure.main",
+   "src_module": "scripts.experiments.f1.f1_trace_figure"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_trace_figure.choose",
+   "dst_module": "scripts.experiments.f1.f1_trace_figure",
+   "lazy": false,
+   "line": 78,
+   "src": "scripts.experiments.f1.f1_trace_figure.main",
+   "src_module": "scripts.experiments.f1.f1_trace_figure"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_trace_figure.window",
+   "dst_module": "scripts.experiments.f1.f1_trace_figure",
+   "lazy": false,
+   "line": 86,
+   "src": "scripts.experiments.f1.f1_trace_figure.main",
+   "src_module": "scripts.experiments.f1.f1_trace_figure"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.extract.detect_peaks",
+   "dst_module": "pyali.extract",
+   "lazy": false,
+   "line": 89,
+   "src": "scripts.experiments.f1.f1_trace_spikes.analyze_cell",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_trace_spikes.keep_mask",
+   "dst_module": "scripts.experiments.f1.f1_trace_spikes",
+   "lazy": false,
+   "line": 101,
+   "src": "scripts.experiments.f1.f1_trace_spikes.analyze_cell",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_trace_spikes.nearest_gap",
+   "dst_module": "scripts.experiments.f1.f1_trace_spikes",
+   "lazy": false,
+   "line": 103,
+   "src": "scripts.experiments.f1.f1_trace_spikes.analyze_cell",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.extract.dedup_close_peaks",
+   "dst_module": "pyali.extract",
+   "lazy": false,
+   "line": 70,
+   "src": "scripts.experiments.f1.f1_trace_spikes.keep_mask",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_trace_spikes.fmt_tables",
+   "dst_module": "scripts.experiments.f1.f1_trace_spikes",
+   "lazy": false,
+   "line": 365,
+   "src": "scripts.experiments.f1.f1_trace_spikes.main",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_trace_spikes.jsonable",
+   "dst_module": "scripts.experiments.f1.f1_trace_spikes",
+   "lazy": false,
+   "line": 384,
+   "src": "scripts.experiments.f1.f1_trace_spikes.main",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_trace_spikes.merge",
+   "dst_module": "scripts.experiments.f1.f1_trace_spikes",
+   "lazy": false,
+   "line": 362,
+   "src": "scripts.experiments.f1.f1_trace_spikes.main",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.params.Params",
+   "dst_module": "pyali.params",
+   "lazy": false,
+   "line": 209,
+   "src": "scripts.experiments.f1.f1_trace_spikes.run_field",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.results.load_results",
+   "dst_module": "pyali.results",
+   "lazy": false,
+   "line": 207,
+   "src": "scripts.experiments.f1.f1_trace_spikes.run_field",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_trace_spikes.analyze_cell",
+   "dst_module": "scripts.experiments.f1.f1_trace_spikes",
+   "lazy": false,
+   "line": 233,
+   "src": "scripts.experiments.f1.f1_trace_spikes.run_field",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_trace_spikes.table_counts",
+   "dst_module": "scripts.experiments.f1.f1_trace_spikes",
+   "lazy": false,
+   "line": 251,
+   "src": "scripts.experiments.f1.f1_trace_spikes.run_field",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.f1.f1_trace_spikes.gap_bin",
+   "dst_module": "scripts.experiments.f1.f1_trace_spikes",
+   "lazy": false,
+   "line": 162,
+   "src": "scripts.experiments.f1.f1_trace_spikes.table_counts",
+   "src_module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "defined": true,
    "dst": "scripts.find_video_dims._divisors",
    "dst_module": "scripts.find_video_dims",
    "lazy": false,
@@ -4346,6 +4634,51 @@
    "line": 143,
    "src": "scripts.find_video_dims.recover_dims",
    "src_module": "scripts.find_video_dims"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.add_columns",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 226,
+   "src": "scripts.inventory_outputs.main",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.check",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 230,
+   "src": "scripts.inventory_outputs.main",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.s3_listing",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 206,
+   "src": "scripts.inventory_outputs.main",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.sh",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 199,
+   "src": "scripts.inventory_outputs.main",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.sh",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 58,
+   "src": "scripts.inventory_outputs.s3_listing",
+   "src_module": "scripts.inventory_outputs"
   },
   {
    "defined": true,
@@ -5009,7 +5342,7 @@
    "dst": "pyali.metadata.identity_from_dir_name",
    "dst_module": "pyali.metadata",
    "lazy": true,
-   "line": 211,
+   "line": 264,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5018,7 +5351,7 @@
    "dst": "pyali.pipeline.process_fov",
    "dst_module": "pyali.pipeline",
    "lazy": false,
-   "line": 219,
+   "line": 272,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5027,7 +5360,7 @@
    "dst": "scripts.find_video_dims.detect_pixels_per_frame",
    "dst_module": "scripts.find_video_dims",
    "lazy": false,
-   "line": 167,
+   "line": 214,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5036,7 +5369,7 @@
    "dst": "scripts.find_video_dims.recover_dims",
    "dst_module": "scripts.find_video_dims",
    "lazy": false,
-   "line": 170,
+   "line": 217,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5045,7 +5378,16 @@
    "dst": "scripts.run_pyali._clamp_ranges",
    "dst_module": "scripts.run_pyali",
    "lazy": false,
-   "line": 199,
+   "line": 252,
+   "src": "scripts.run_pyali.main",
+   "src_module": "scripts.run_pyali"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_pyali.apply_overrides",
+   "dst_module": "scripts.run_pyali",
+   "lazy": false,
+   "line": 232,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -5054,7 +5396,7 @@
    "dst": "scripts.run_pyali.detect_bit_depth",
    "dst_module": "scripts.run_pyali",
    "lazy": false,
-   "line": 154,
+   "line": 201,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -7977,14 +8319,14 @@
   {
    "dst": "pyali.preprocess",
    "lazy": false,
-   "line": 20,
+   "line": 21,
    "name": "pyali.preprocess.gaussian_matlab",
    "src": "pyali.segmentation"
   },
   {
    "dst": "pyali.utils",
    "lazy": true,
-   "line": 96,
+   "line": 98,
    "name": "pyali.utils.matlab_disk",
    "src": "pyali.segmentation"
   },
@@ -8207,6 +8549,76 @@
   },
   {
    "dst": "pyali.metrics",
+   "lazy": false,
+   "line": 30,
+   "name": "pyali.metrics.per_cell_snr",
+   "src": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "dst": "pyali.results",
+   "lazy": false,
+   "line": 29,
+   "name": "pyali.results.load_results",
+   "src": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "dst": "scripts.experiments.e1.e1_ab",
+   "lazy": false,
+   "line": 31,
+   "name": "scripts.experiments.e1.e1_ab.match_cells",
+   "src": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "dst": "scripts.experiments.f1.f1_grid",
+   "lazy": false,
+   "line": 32,
+   "name": "scripts.experiments.f1.f1_grid.production_dir",
+   "src": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "dst": "pyali.extract",
+   "lazy": false,
+   "line": 22,
+   "name": "pyali.extract.detect_peaks",
+   "src": "scripts.experiments.f1.f1_trace_figure"
+  },
+  {
+   "dst": "pyali.results",
+   "lazy": false,
+   "line": 23,
+   "name": "pyali.results.load_results",
+   "src": "scripts.experiments.f1.f1_trace_figure"
+  },
+  {
+   "dst": "pyali.extract",
+   "lazy": false,
+   "line": 42,
+   "name": "pyali.extract.dedup_close_peaks",
+   "src": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "dst": "pyali.extract",
+   "lazy": false,
+   "line": 42,
+   "name": "pyali.extract.detect_peaks",
+   "src": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "dst": "pyali.params",
+   "lazy": false,
+   "line": 43,
+   "name": "pyali.params.Params",
+   "src": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "dst": "pyali.results",
+   "lazy": false,
+   "line": 44,
+   "name": "pyali.results.load_results",
+   "src": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "dst": "pyali.metrics",
    "lazy": true,
    "line": 52,
    "name": "pyali.metrics.highpass",
@@ -8404,28 +8816,28 @@
   {
    "dst": "pyali.metadata",
    "lazy": true,
-   "line": 210,
+   "line": 263,
    "name": "pyali.metadata.identity_from_dir_name",
    "src": "scripts.run_pyali"
   },
   {
    "dst": "pyali.params",
    "lazy": false,
-   "line": 30,
+   "line": 31,
    "name": "pyali.params.Params",
    "src": "scripts.run_pyali"
   },
   {
    "dst": "pyali.pipeline",
    "lazy": false,
-   "line": 31,
+   "line": 32,
    "name": "pyali.pipeline.process_fov",
    "src": "scripts.run_pyali"
   },
   {
    "dst": "scripts.find_video_dims",
    "lazy": false,
-   "line": 29,
+   "line": 30,
    "name": "scripts.find_video_dims",
    "src": "scripts.run_pyali"
   },
@@ -9379,6 +9791,94 @@
    "module": "scripts.experiments.e1.e1_table"
   },
   {
+   "file": "fov_metadata.json",
+   "func": "scripts.experiments.f1.f1_grid.main",
+   "kind": "read",
+   "line": 84,
+   "loc": "summary",
+   "module": "scripts.experiments.f1.f1_grid"
+  },
+  {
+   "file": "fov_metadata.json",
+   "func": "scripts.experiments.f1.f1_seg_report.meta",
+   "kind": "read",
+   "line": 38,
+   "loc": "summary",
+   "module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "file": "*.png",
+   "func": "scripts.experiments.f1.f1_seg_report.main",
+   "kind": "write",
+   "line": 247,
+   "loc": "summary",
+   "module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "file": "*.txt",
+   "func": "scripts.experiments.f1.f1_seg_report.main",
+   "kind": "write",
+   "line": 242,
+   "loc": "summary",
+   "module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "file": "seg_report.json",
+   "func": "scripts.experiments.f1.f1_seg_report.main",
+   "kind": "write",
+   "line": 249,
+   "loc": "summary",
+   "module": "scripts.experiments.f1.f1_seg_report"
+  },
+  {
+   "file": "*.parquet",
+   "func": "scripts.experiments.f1.f1_trace_figure.main",
+   "kind": "read",
+   "line": 76,
+   "loc": "summary",
+   "module": "scripts.experiments.f1.f1_trace_figure"
+  },
+  {
+   "file": "fov_metadata.json",
+   "func": "scripts.experiments.f1.f1_trace_spikes.run_field",
+   "kind": "read",
+   "line": 208,
+   "loc": "per FOV",
+   "module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "file": "*.parquet",
+   "func": "scripts.experiments.f1.f1_trace_spikes.run_field",
+   "kind": "write",
+   "line": 244,
+   "loc": "per FOV",
+   "module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "file": "trace_spikes_tables.json",
+   "func": "scripts.experiments.f1.f1_trace_spikes.main",
+   "kind": "write",
+   "line": 389,
+   "loc": "summary",
+   "module": "scripts.experiments.f1.f1_trace_spikes"
+  },
+  {
+   "file": "focus_report.csv",
+   "func": "scripts.inventory_outputs.main",
+   "kind": "read",
+   "line": 218,
+   "loc": "summary",
+   "module": "scripts.inventory_outputs"
+  },
+  {
+   "file": "inventory_in.csv",
+   "func": "scripts.inventory_outputs.main",
+   "kind": "read",
+   "line": 200,
+   "loc": "summary",
+   "module": "scripts.inventory_outputs"
+  },
+  {
    "file": "*.csv",
    "func": "scripts.qc_compare.run",
    "kind": "write",
@@ -9510,7 +10010,7 @@
    "file": "frames1.bin",
    "func": "scripts.run_pyali.main",
    "kind": "read",
-   "line": 154,
+   "line": 201,
    "loc": "summary",
    "module": "scripts.run_pyali"
   },
@@ -10282,6 +10782,67 @@
    "returns": [],
    "write": []
   },
+  "scripts.experiments.f1.f1_seg_report.identical": {
+   "read": [
+    "a_dir",
+    "b_dir"
+   ],
+   "returns": [
+    "cells.parquet",
+    "spikes.parquet"
+   ],
+   "write": []
+  },
+  "scripts.experiments.f1.f1_seg_report.main": {
+   "read": [
+    "argv"
+   ],
+   "returns": [],
+   "write": [
+    "argv"
+   ]
+  },
+  "scripts.experiments.f1.f1_seg_report.mask_figure": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "out_png"
+   ]
+  },
+  "scripts.experiments.f1.f1_seg_report.meta": {
+   "read": [
+    "d"
+   ],
+   "returns": [
+    "fov_metadata.json"
+   ],
+   "write": []
+  },
+  "scripts.experiments.f1.f1_trace_figure.main": {
+   "read": [
+    "argv"
+   ],
+   "returns": [],
+   "write": [
+    "argv"
+   ]
+  },
+  "scripts.experiments.f1.f1_trace_spikes.main": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "argv"
+   ]
+  },
+  "scripts.experiments.f1.f1_trace_spikes.run_field": {
+   "read": [],
+   "returns": [
+    "cells.parquet",
+    "fov_metadata.json",
+    "spikes.parquet"
+   ],
+   "write": []
+  },
   "scripts.find_video_dims._scan_sidecar": {
    "read": [
     "bin_path"
@@ -10316,6 +10877,30 @@
    ],
    "returns": [],
    "write": []
+  },
+  "scripts.inventory_outputs.add_columns": {
+   "read": [],
+   "returns": [
+    "cells.csv",
+    "cells.parquet",
+    "fov_metadata.json",
+    "frames1.bin",
+    "frames1_dropped_frames.txt",
+    "output_data.mat",
+    "spikes.parquet"
+   ],
+   "write": []
+  },
+  "scripts.inventory_outputs.main": {
+   "read": [
+    "argv"
+   ],
+   "returns": [
+    "inventory_in.csv"
+   ],
+   "write": [
+    "argv"
+   ]
   },
   "scripts.qc_compare.main": {
    "read": [
@@ -13341,44 +13926,44 @@
    "defs": [
     {
      "doc": "",
-     "end": 187,
+     "end": 192,
      "kind": "class",
      "line": 13,
      "name": "Params"
     },
     {
      "doc": "Baseline frames as a 0-indexed concatenated array (from ``std_ranges``).",
-     "end": 112,
+     "end": 114,
      "kind": "function",
-     "line": 109,
+     "line": 111,
      "name": "Params.std_frames_index"
     },
     {
      "doc": "Legacy **6GP002** batch: 312x1200, 16-bit, ~6389 frames. These are the dataclass",
-     "end": 121,
+     "end": 123,
      "kind": "function",
-     "line": 118,
+     "line": 120,
      "name": "Params.profile_6GP002"
     },
     {
      "doc": "**6GP002** 8-bit variant (the 20260401 ``*_8bit_*`` runs): 1080x1080, 6399 frames.",
-     "end": 133,
+     "end": 135,
      "kind": "function",
-     "line": 124,
+     "line": 126,
      "name": "Params.profile_6GP002_8bit"
     },
     {
      "doc": "**443screen1** batch (20260611/12; the directories name it ``443GP`` \u2014 same batch):",
-     "end": 152,
+     "end": 154,
      "kind": "function",
-     "line": 136,
+     "line": 138,
      "name": "Params.profile_443screen1"
     },
     {
      "doc": "**443screen2** batch: 800x800, 8-bit, fps=800, 8399 frames (~10.5 s), blue-stimulus.",
-     "end": 187,
+     "end": 192,
      "kind": "function",
-     "line": 155,
+     "line": 157,
      "name": "Params.profile_443screen2"
     }
    ],
@@ -13402,11 +13987,11 @@
     },
     {
      "lazy": true,
-     "line": 111,
+     "line": 113,
      "target": "numpy"
     }
    ],
-   "loc": 188,
+   "loc": 193,
    "path": "pyali/params.py"
   },
   "pyali.pipeline": {
@@ -15254,37 +15839,37 @@
    "defs": [
     {
      "doc": "Foreground = pixels at least ``low_sigma`` background noise units above the background",
-     "end": 74,
+     "end": 75,
      "kind": "function",
-     "line": 28,
+     "line": 29,
      "name": "hysteresis_mask"
     },
     {
      "doc": "Soma-scale mask split into one basin per local peak.",
-     "end": 118,
+     "end": 120,
      "kind": "function",
-     "line": 80,
+     "line": 81,
      "name": "soma_watershed_mask"
     },
     {
      "doc": "Segment cells: ``hysteresis_mask(ref_corrected) & soma_watershed_mask(ref_raw)``.",
-     "end": 159,
+     "end": 161,
      "kind": "function",
-     "line": 124,
+     "line": 126,
      "name": "cell_segmentation"
     },
     {
      "doc": "Drop regions whose **bounding box** covers more than ``max_bbox_frac`` of the frame.",
-     "end": 203,
+     "end": 205,
      "kind": "function",
-     "line": 162,
+     "line": 164,
      "name": "drop_oversized_regions"
     },
     {
      "doc": "Connected-component region properties with column-major pixel ordering.",
-     "end": 230,
+     "end": 232,
      "kind": "function",
-     "line": 206,
+     "line": 208,
      "name": "_regionprops"
     }
    ],
@@ -15293,61 +15878,61 @@
    "imports": [
     {
      "lazy": false,
-     "line": 18,
+     "line": 19,
      "target": "numpy"
     },
     {
      "lazy": false,
-     "line": 20,
+     "line": 21,
      "target": "pyali.preprocess.gaussian_matlab"
     },
     {
      "lazy": true,
-     "line": 41,
-     "target": "skimage.morphology.remove_small_objects"
-    },
-    {
-     "lazy": true,
      "line": 42,
-     "target": "scipy.ndimage"
-    },
-    {
-     "lazy": true,
-     "line": 93,
-     "target": "scipy.ndimage"
-    },
-    {
-     "lazy": true,
-     "line": 94,
-     "target": "skimage.morphology.h_maxima"
-    },
-    {
-     "lazy": true,
-     "line": 94,
      "target": "skimage.morphology.remove_small_objects"
+    },
+    {
+     "lazy": true,
+     "line": 43,
+     "target": "scipy.ndimage"
     },
     {
      "lazy": true,
      "line": 95,
-     "target": "skimage.segmentation.watershed"
+     "target": "scipy.ndimage"
     },
     {
      "lazy": true,
      "line": 96,
+     "target": "skimage.morphology.h_maxima"
+    },
+    {
+     "lazy": true,
+     "line": 96,
+     "target": "skimage.morphology.remove_small_objects"
+    },
+    {
+     "lazy": true,
+     "line": 97,
+     "target": "skimage.segmentation.watershed"
+    },
+    {
+     "lazy": true,
+     "line": 98,
      "target": "pyali.utils.matlab_disk"
     },
     {
      "lazy": true,
-     "line": 213,
+     "line": 215,
      "target": "skimage.measure.label"
     },
     {
      "lazy": true,
-     "line": 213,
+     "line": 215,
      "target": "skimage.measure.regionprops"
     }
    ],
-   "loc": 231,
+   "loc": 233,
    "path": "pyali/segmentation.py"
   },
   "pyali.telemetry": {
@@ -16490,6 +17075,485 @@
    "loc": 85,
    "path": "scripts/experiments/e1/e1_table.py"
   },
+  "scripts.experiments.f1.f1_grid": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 40,
+     "kind": "function",
+     "line": 36,
+     "name": "production_dir"
+    },
+    {
+     "doc": "",
+     "end": 52,
+     "kind": "function",
+     "line": 43,
+     "name": "command"
+    },
+    {
+     "doc": "",
+     "end": 67,
+     "kind": "function",
+     "line": 55,
+     "name": "run_one"
+    },
+    {
+     "doc": "",
+     "end": 95,
+     "kind": "function",
+     "line": 70,
+     "name": "main"
+    }
+   ],
+   "doc": "Cycle F1: run ``run_pyali.py`` on a few fields under several parameter settings.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 12,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 13,
+     "target": "glob"
+    },
+    {
+     "lazy": false,
+     "line": 14,
+     "target": "json"
+    },
+    {
+     "lazy": false,
+     "line": 15,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 16,
+     "target": "re"
+    },
+    {
+     "lazy": false,
+     "line": 17,
+     "target": "subprocess"
+    },
+    {
+     "lazy": false,
+     "line": 18,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 19,
+     "target": "time"
+    },
+    {
+     "lazy": false,
+     "line": 20,
+     "target": "concurrent.futures.ThreadPoolExecutor"
+    }
+   ],
+   "loc": 100,
+   "path": "scripts/experiments/f1/f1_grid.py"
+  },
+  "scripts.experiments.f1.f1_seg_report": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 38,
+     "kind": "function",
+     "line": 37,
+     "name": "meta"
+    },
+    {
+     "doc": "",
+     "end": 44,
+     "kind": "function",
+     "line": 41,
+     "name": "region_areas"
+    },
+    {
+     "doc": "Distance from each cell of ``ca`` to the nearest cell of ``cb``.",
+     "end": 53,
+     "kind": "function",
+     "line": 47,
+     "name": "nearest_dist"
+    },
+    {
+     "doc": "Per cell: the largest share of its spikes that fall within one frame of a spike of one",
+     "end": 81,
+     "kind": "function",
+     "line": 56,
+     "name": "synchrony"
+    },
+    {
+     "doc": "",
+     "end": 87,
+     "kind": "function",
+     "line": 84,
+     "name": "med"
+    },
+    {
+     "doc": "One (field, setting) row; ``base`` is the S95 summary dict (or None for S95 itself).",
+     "end": 159,
+     "kind": "function",
+     "line": 90,
+     "name": "summarize"
+    },
+    {
+     "doc": "",
+     "end": 167,
+     "kind": "function",
+     "line": 162,
+     "name": "identical"
+    },
+    {
+     "doc": "Mask outlines of each soma-mask setting on the segmentation's own reference image.",
+     "end": 199,
+     "kind": "function",
+     "line": 170,
+     "name": "mask_figure"
+    },
+    {
+     "doc": "``n`` cell ids from ``rows``, spread over the strong-spike count (not cherry-picked).",
+     "end": 209,
+     "kind": "function",
+     "line": 202,
+     "name": "pick_cells"
+    },
+    {
+     "doc": "",
+     "end": 301,
+     "kind": "function",
+     "line": 212,
+     "name": "main"
+    }
+   ],
+   "doc": "Cycle F1, test 1: compare the soma-mask settings (and the interval check) with production.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 17,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 18,
+     "target": "glob"
+    },
+    {
+     "lazy": false,
+     "line": 19,
+     "target": "json"
+    },
+    {
+     "lazy": false,
+     "line": 20,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 21,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 23,
+     "target": "numpy"
+    },
+    {
+     "lazy": false,
+     "line": 29,
+     "target": "pyali.results.load_results"
+    },
+    {
+     "lazy": false,
+     "line": 30,
+     "target": "pyali.metrics.per_cell_snr"
+    },
+    {
+     "lazy": false,
+     "line": 31,
+     "target": "scripts.experiments.e1.e1_ab.match_cells"
+    },
+    {
+     "lazy": false,
+     "line": 32,
+     "target": "scripts.experiments.f1.f1_grid.production_dir"
+    },
+    {
+     "lazy": true,
+     "line": 42,
+     "target": "scipy.ndimage"
+    },
+    {
+     "lazy": true,
+     "line": 49,
+     "target": "scipy.spatial.cKDTree"
+    },
+    {
+     "lazy": true,
+     "line": 63,
+     "target": "scipy.spatial.cKDTree"
+    },
+    {
+     "lazy": true,
+     "line": 172,
+     "target": "matplotlib"
+    },
+    {
+     "lazy": true,
+     "line": 174,
+     "target": "matplotlib.pyplot"
+    },
+    {
+     "lazy": true,
+     "line": 175,
+     "target": "matplotlib.lines.Line2D"
+    }
+   ],
+   "loc": 306,
+   "path": "scripts/experiments/f1/f1_seg_report.py"
+  },
+  "scripts.experiments.f1.f1_trace_figure": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 44,
+     "kind": "function",
+     "line": 34,
+     "name": "choose"
+    },
+    {
+     "doc": "Start frame of the WIN-frame window with the most dropped peaks (kept peaks break ties).",
+     "end": 56,
+     "kind": "function",
+     "line": 47,
+     "name": "window"
+    },
+    {
+     "doc": "",
+     "end": 123,
+     "kind": "function",
+     "line": 59,
+     "name": "main"
+    }
+   ],
+   "doc": "Cycle F1, test 2 figure: example cell traces with the peaks the 25-frame rule keeps and drops.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 12,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 13,
+     "target": "glob"
+    },
+    {
+     "lazy": false,
+     "line": 14,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 15,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 17,
+     "target": "numpy"
+    },
+    {
+     "lazy": false,
+     "line": 18,
+     "target": "pandas"
+    },
+    {
+     "lazy": false,
+     "line": 22,
+     "target": "pyali.extract.detect_peaks"
+    },
+    {
+     "lazy": false,
+     "line": 23,
+     "target": "pyali.results.load_results"
+    },
+    {
+     "lazy": true,
+     "line": 66,
+     "target": "matplotlib"
+    },
+    {
+     "lazy": true,
+     "line": 68,
+     "target": "matplotlib.pyplot"
+    },
+    {
+     "lazy": true,
+     "line": 69,
+     "target": "matplotlib.lines.Line2D"
+    }
+   ],
+   "loc": 128,
+   "path": "scripts/experiments/f1/f1_trace_figure.py"
+  },
+  "scripts.experiments.f1.f1_trace_spikes": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 62,
+     "kind": "function",
+     "line": 58,
+     "name": "gap_bin"
+    },
+    {
+     "doc": "Which peaks ``dedup_close_peaks`` keeps (the pipeline's rule, unchanged).",
+     "end": 70,
+     "kind": "function",
+     "line": 65,
+     "name": "keep_mask"
+    },
+    {
+     "doc": "|frame - nearest ref frame| and that ref's index (gap = a large number when ref is empty).",
+     "end": 84,
+     "kind": "function",
+     "line": 73,
+     "name": "nearest_gap"
+    },
+    {
+     "doc": "Per-peak table and counts for one cell trace (spikes positive).",
+     "end": 137,
+     "kind": "function",
+     "line": 87,
+     "name": "analyze_cell"
+    },
+    {
+     "doc": "Aggregate the per-cell results of one field into the count tables.",
+     "end": 201,
+     "kind": "function",
+     "line": 140,
+     "name": "table_counts"
+    },
+    {
+     "doc": "",
+     "end": 253,
+     "kind": "function",
+     "line": 204,
+     "name": "run_field"
+    },
+    {
+     "doc": "Sum count tables over fields.",
+     "end": 270,
+     "kind": "function",
+     "line": 256,
+     "name": "merge"
+    },
+    {
+     "doc": "",
+     "end": 329,
+     "kind": "function",
+     "line": 273,
+     "name": "fmt_tables"
+    },
+    {
+     "doc": "",
+     "end": 334,
+     "kind": "function",
+     "line": 332,
+     "name": "jsonable"
+    },
+    {
+     "doc": "",
+     "end": 391,
+     "kind": "function",
+     "line": 337,
+     "name": "main"
+    }
+   ],
+   "doc": "Cycle F1, test 2: spike detection on the cell traces a run already wrote (no movie, no re-run).",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 29,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 30,
+     "target": "glob"
+    },
+    {
+     "lazy": false,
+     "line": 31,
+     "target": "json"
+    },
+    {
+     "lazy": false,
+     "line": 32,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 33,
+     "target": "re"
+    },
+    {
+     "lazy": false,
+     "line": 34,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 35,
+     "target": "concurrent.futures.ProcessPoolExecutor"
+    },
+    {
+     "lazy": false,
+     "line": 37,
+     "target": "numpy"
+    },
+    {
+     "lazy": false,
+     "line": 38,
+     "target": "pandas"
+    },
+    {
+     "lazy": false,
+     "line": 42,
+     "target": "pyali.extract.detect_peaks"
+    },
+    {
+     "lazy": false,
+     "line": 42,
+     "target": "pyali.extract.dedup_close_peaks"
+    },
+    {
+     "lazy": false,
+     "line": 43,
+     "target": "pyali.params.Params"
+    },
+    {
+     "lazy": false,
+     "line": 44,
+     "target": "pyali.results.load_results"
+    },
+    {
+     "lazy": true,
+     "line": 222,
+     "target": "scipy.spatial.cKDTree"
+    }
+   ],
+   "loc": 396,
+   "path": "scripts/experiments/f1/f1_trace_spikes.py"
+  },
   "scripts.find_video_dims": {
    "defs": [
     {
@@ -16580,6 +17644,91 @@
    ],
    "loc": 184,
    "path": "scripts/find_video_dims.py"
+  },
+  "scripts.inventory_outputs": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 52,
+     "kind": "function",
+     "line": 48,
+     "name": "sh"
+    },
+    {
+     "doc": "``{key: bytes}`` for every object under an ``s3://bucket/prefix/`` (keys without the bucket).",
+     "end": 62,
+     "kind": "function",
+     "line": 55,
+     "name": "s3_listing"
+    },
+    {
+     "doc": "The inventory with ``NEW_COLS`` appended (and ``focus`` filled). All inputs are plain",
+     "end": 122,
+     "kind": "function",
+     "line": 65,
+     "name": "add_columns"
+    },
+    {
+     "doc": "Print the summary; return the number of failed checks.",
+     "end": 176,
+     "kind": "function",
+     "line": 125,
+     "name": "check"
+    },
+    {
+     "doc": "",
+     "end": 232,
+     "kind": "function",
+     "line": 179,
+     "name": "main"
+    }
+   ],
+   "doc": "Add the raw-file paths and the pyali raw-run outputs to the 443screen2 inventory.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 29,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 30,
+     "target": "glob"
+    },
+    {
+     "lazy": false,
+     "line": 31,
+     "target": "json"
+    },
+    {
+     "lazy": false,
+     "line": 32,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 33,
+     "target": "subprocess"
+    },
+    {
+     "lazy": false,
+     "line": 34,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 35,
+     "target": "tempfile"
+    },
+    {
+     "lazy": true,
+     "line": 188,
+     "target": "pandas"
+    }
+   ],
+   "loc": 237,
+   "path": "scripts/inventory_outputs.py"
   },
   "scripts.qc_compare": {
    "defs": [
@@ -17451,23 +18600,30 @@
    "defs": [
     {
      "doc": "Return ``\"uint8\"`` or ``\"uint16\"`` from a byte-plane adjacency test.",
-     "end": 84,
+     "end": 85,
      "kind": "function",
-     "line": 51,
+     "line": 52,
      "name": "detect_bit_depth"
     },
     {
-     "doc": "Clamp 1-indexed inclusive frame ranges to [1, T]; drop empties. Returns (ranges, changed).",
-     "end": 98,
+     "doc": "Apply ``NAME=VALUE`` overrides (``--set``) to a ``Params`` object; returns ``{name: value}``.",
+     "end": 128,
      "kind": "function",
-     "line": 87,
+     "line": 88,
+     "name": "apply_overrides"
+    },
+    {
+     "doc": "Clamp 1-indexed inclusive frame ranges to [1, T]; drop empties. Returns (ranges, changed).",
+     "end": 142,
+     "kind": "function",
+     "line": 131,
      "name": "_clamp_ranges"
     },
     {
      "doc": "",
-     "end": 225,
+     "end": 278,
      "kind": "function",
-     "line": 101,
+     "line": 145,
      "name": "main"
     }
    ],
@@ -17476,51 +18632,61 @@
    "imports": [
     {
      "lazy": false,
-     "line": 20,
+     "line": 21,
      "target": "argparse"
     },
     {
      "lazy": false,
-     "line": 21,
+     "line": 22,
      "target": "os"
     },
     {
      "lazy": false,
-     "line": 22,
+     "line": 23,
      "target": "sys"
     },
     {
      "lazy": false,
-     "line": 29,
+     "line": 30,
      "target": "scripts.find_video_dims"
     },
     {
      "lazy": false,
-     "line": 30,
+     "line": 31,
      "target": "pyali.params.Params"
     },
     {
      "lazy": false,
-     "line": 31,
+     "line": 32,
      "target": "pyali.pipeline.process_fov"
     },
     {
      "lazy": true,
-     "line": 62,
+     "line": 63,
      "target": "numpy"
     },
     {
      "lazy": true,
-     "line": 210,
+     "line": 96,
+     "target": "dataclasses"
+    },
+    {
+     "lazy": true,
+     "line": 97,
+     "target": "typing"
+    },
+    {
+     "lazy": true,
+     "line": 263,
      "target": "pyali.metadata.identity_from_dir_name"
     },
     {
      "lazy": true,
-     "line": 214,
+     "line": 267,
      "target": "dataclasses"
     }
    ],
-   "loc": 230,
+   "loc": 283,
    "path": "scripts/run_pyali.py"
   },
   "scripts.snr_aggregate": {
@@ -19054,6 +20220,15 @@
    "whiten_isolated_only",
    "whiten_ridge",
    "whiten_traces"
+  ],
+  "scripts.experiments.f1.f1_trace_spikes.analyze_cell": [
+   "detect_edge_frames",
+   "detect_median_window",
+   "min_peak_interval",
+   "threshold_factor"
+  ],
+  "scripts.experiments.f1.f1_trace_spikes.run_field": [
+   "detect_edge_frames"
   ],
   "scripts.run_pyali.main": [
    "bkg_ranges",
