@@ -38,7 +38,8 @@ def exp_correct(raw, baseline_frames, cfg):
     info = dict(fail=np.zeros(n_cells, bool), rmse=np.full(n_cells, np.nan),
                 relative_rmse=np.full(n_cells, np.nan), model_used=np.array([""] * n_cells, dtype=object),
                 used_fallback=np.zeros(n_cells, bool), fail_reason=np.array([""] * n_cells, dtype=object),
-                max_corrected_fold=np.full(n_cells, np.nan))
+                max_corrected_fold=np.full(n_cells, np.nan),
+                fit_params=np.full((n_cells, 4), np.nan))        # [a, b, c, d] of the accepted fit (exp1: c, d NaN)
     corrected = np.full(raw.shape, np.nan, dtype=np.float32)
 
     raw64 = raw.astype(np.float64)
@@ -92,6 +93,7 @@ def exp_correct(raw, baseline_frames, cfg):
         ok, reason, m = accept(fitted_all[k], center[i], scale[i])
         if ok:
             chosen[i] = (fitted_all[k], sse[k], n_par, cfg.exp_model, False, m)
+            info["fit_params"][i, :n_par] = P[k]
         elif cfg.exp_use_exp1_fallback and cfg.exp_model == "exp2":
             need_fallback.append((i, reason))
         else:
@@ -104,6 +106,7 @@ def exp_correct(raw, baseline_frames, cfg):
             ok, reason1, m = accept(fitted1[k], center[i], scale[i])
             if ok:
                 chosen[i] = (fitted1[k], sse1[k], 2, "exp1", True, m)
+                info["fit_params"][i, :2] = P1[k]
             else:
                 fail(i, f"exp2: {reason2} | exp1: {reason1}")
 

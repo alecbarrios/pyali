@@ -197,7 +197,7 @@ def detect_firing_pauses(spike_frames, fps, n_neighbor, min_gap_ms, ratio_thresh
 # --------------------------------------------------------------------------- #
 # main
 # --------------------------------------------------------------------------- #
-def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg):
+def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_conv=False):
     """Detect spikes and compute every per-cell feature for one field.
 
     Parameters are the normalized traces, their low- and high-pass parts
@@ -212,6 +212,9 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg):
     ``waveforms`` float32 ``(n_spikes, pre + post + 1)`` peak-aligned normalized traces;
     ``qc``        per-cell flags and counts (``feature_qc`` of the package);
     ``pause_epochs`` / ``pause_events``  lists of row dicts with the cell's row index.
+
+    With ``keep_conv`` the dict also has ``conv``, the matched-filtered trace the detector
+    thresholds (float32 ``(N, T)``); its noise is ``qc['detection_noise_std']``.
     """
     X = np.asarray(traces_nm)
     n_cells, n_frames = X.shape
@@ -565,6 +568,9 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg):
         v = np.concatenate(sp_fields[kf]) if sp_fields[kf] else np.zeros(0)
         spikes_out[kf] = v.astype(np.int16) if kf in _INT16_FIELDS else v.astype(np.float32)
     waveforms = np.vstack(waves_out) if n_total else np.zeros((0, wave_len), np.float32)
-    return dict(columns=cols, added_columns=added, count_columns=[f"AP_count_bin_{b + 1:03d}" for b in range(n_bins)] + ["AP_n_spikes"],
-                valid_cell=valid_cell, spikes=spikes_out, waveforms=waveforms, qc=qc,
-                pause_epochs=pause_epochs, pause_events=pause_events)
+    out = dict(columns=cols, added_columns=added, count_columns=[f"AP_count_bin_{b + 1:03d}" for b in range(n_bins)] + ["AP_n_spikes"],
+               valid_cell=valid_cell, spikes=spikes_out, waveforms=waveforms, qc=qc,
+               pause_epochs=pause_epochs, pause_events=pause_events)
+    if keep_conv:
+        out["conv"] = conv
+    return out

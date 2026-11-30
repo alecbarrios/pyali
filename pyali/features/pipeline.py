@@ -40,12 +40,17 @@ def read_fov(results_dir):
     return cells, traces, meta
 
 
-def featurize_traces(cells, traces, protocol, cfg=None):
+def featurize_traces(cells, traces, protocol, cfg=None, keep_intermediates=False):
     """Run the per-cell stage on one field's traces. Returns a dict of tables and arrays:
 
     ``features``, ``cells_analysis``, ``spike_events``, ``pause_cell_epochs``, ``pause_events``
     (DataFrames), ``waveforms`` (float32, one row per spike event), ``normalized`` (float32
     ``(N, T)``) and ``summary`` (counts and QC totals for the run record).
+
+    With ``keep_intermediates`` the dict also has ``intermediates``: what the detector saw and
+    the outputs do not store (``lowpass``, ``highpass``, ``kernel``, ``kernel_source``,
+    ``field_kernel``, ``conv`` = matched-filtered trace, ``detection_noise``, ``exp_fit_params``,
+    ``drift_slope_per_sec``, ``drift_intercept``). The tables and arrays are the same either way.
     """
     cfg = cfg or FeatureConfig()
     # One BLAS thread: the exponential fit's matrix products round differently with the thread
@@ -53,12 +58,12 @@ def featurize_traces(cells, traces, protocol, cfg=None):
     try:
         from threadpoolctl import threadpool_limits
     except ImportError:                                                           # pragma: no cover
-        return _featurize_traces(cells, traces, protocol, cfg)
+        return _featurize_traces(cells, traces, protocol, cfg, keep_intermediates)
     with threadpool_limits(limits=1):
-        return _featurize_traces(cells, traces, protocol, cfg)
+        return _featurize_traces(cells, traces, protocol, cfg, keep_intermediates)
 
 
-def _featurize_traces(cells, traces, protocol, cfg):
+def _featurize_traces(cells, traces, protocol, cfg, keep_intermediates=False):
     import pandas as pd
     n_cells, n_frames = traces.shape
     if n_frames != protocol.n_frames:
@@ -75,7 +80,7 @@ def _featurize_traces(cells, traces, protocol, cfg):
     snr = pp.snr_qc(nm, low, high, bf, cfg)                                       # E:625
     valid_pre = ~exp_info["fail"] & ~norm_info["fail"] & ~drift_info["fail"] & ~snr["abnormal"]   # E:661
     kernel, sta = sta_kernel(high, bf, valid_pre, cfg)                            # E:673
-    fx = extract_features(nm, low, high, kernel, protocol, cfg)                   # E:693
+    fx = extract_features(nm, low, high, kernel, protocol, cfg, keep_conv=keep_intermediates)   # E:693
     fq = fx["qc"]
 
     # ---- cells_analysis (E:731-869, save_spike_tables_v26.m:53-55) ---- #
@@ -99,6 +104,7 @@ def _featurize_traces(cells, traces, protocol, cfg):
     ca["STA_valid_spike_count"] = sta["valid_spike_count"].astype(np.uint16)
     ca["STA_onset_available"] = sta["onset_available"]
     ca["STA_onset_used_fallback"] = sta["onset_used_fallback"]
+    ca["kernel_source"] = np.asarray(sta["kernel_source"], dtype=object)         # not in the package
     ca["individual_onset_fail_count"] = fq["individual_onset_fail_count"].astype(np.uint16)
     ca["AHP_truncated_by_next_spike_count"] = fq["AHP_truncated_by_next_spike_count"].astype(np.uint16)
     ca["AHP_unavailable_close_spike_count"] = fq["AHP_unavailable_close_spike_count"].astype(np.uint16)
@@ -164,14 +170,22 @@ def _featurize_traces(cells, traces, protocol, cfg):
         n_normalization_fail=int(norm_info["fail"].sum()), n_residual_drift_fail=int(drift_info["fail"].sum()),
         n_abnormal_snr=int(snr["abnormal"].sum()), n_low_step_snr=int(snr["fail_low_step"].sum()),
         n_low_spike_snr=int(snr["fail_low_spike"].sum()), n_kernel_available=int(sta["kernel_available"].sum()),
+        n_kernel_field_median=int((sta["kernel_source"] == "field_median").sum()), profile=cfg.profile,
         n_no_detected_spike=int(fq["no_spike"].sum()), n_mixed_trace=int(fq["close_spikes"].sum()),
         n_analysis_fail=int(fq["invalid_input"].sum()),
         exp_fail_reasons={str(k): int(v) for k, v in zip(*np.unique(exp_info["fail_reason"][exp_info["fail"]], return_counts=True))})
-    return dict(features=features, cells_analysis=ca, spike_events=spike_events, pause_cell_epochs=pe,
-                pause_events=pv, waveforms=fx["waveforms"], normalized=nm, summary=summary)
+    out = dict(features=features, cells_analysis=ca, spike_events=spike_events, pause_cell_epochs=pe,
+               pause_events=pv, waveforms=fx["waveforms"], normalized=nm, summary=summary)
+    if keep_intermediates:
+        out["intermediates"] = dict(
+            lowpass=low, highpass=high, kernel=kernel, kernel_source=np.asarray(sta["kernel_source"], dtype=object),
+            field_kernel=sta["field_kernel"], conv=fx["conv"], detection_noise=fq["detection_noise_std"],
+            exp_fit_params=exp_info["fit_params"], drift_slope_per_sec=drift_info["slope_per_sec"],
+            drift_intercept=drift_info["intercept"], valid_cell=valid_cell)
+    return out
 
 
-def featurize_fov(results_dir, output_data_mat, cfg=None, protocol_hook=None):
+def featurize_fov(results_dir, output_data_mat, cfg=None, protocol_hook=None, keep_intermediates=False):
     """Featurize one pyali output folder with the stimulus recorded in ``output_data_mat``.
 
     ``protocol_hook`` (optional) maps the field's protocol to the one to analyse with; it exists
@@ -184,7 +198,7 @@ def featurize_fov(results_dir, output_data_mat, cfg=None, protocol_hook=None):
     protocol = build_protocol(stim, meta)
     if protocol_hook is not None:
         protocol = protocol_hook(protocol)
-    out = featurize_traces(cells, traces, protocol, cfg)
+    out = featurize_traces(cells, traces, protocol, cfg, keep_intermediates)
     out["protocol"], out["fov_metadata"] = protocol, meta
     out["summary"]["seconds"] = round(time.time() - t0, 1)
     return out

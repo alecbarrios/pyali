@@ -35,8 +35,9 @@ WELL_FILES = ("features.parquet", "cells_analysis.parquet", "spike_events.parque
 DONE = "fov_done.json"
 
 
-def save_fov(out, folder, fov_name):
-    """Write one field's tables and arrays to ``folder`` (scratch); ``fov_done.json`` is written last."""
+def save_fov(out, folder, fov_name, settings=None):
+    """Write one field's tables and arrays to ``folder`` (scratch); ``fov_done.json`` is written
+    last and records ``settings`` (the :class:`FeatureConfig` dict the field was made with)."""
     import pandas as pd
     os.makedirs(folder, exist_ok=True)
     for k in FOV_TABLES:
@@ -51,14 +52,22 @@ def save_fov(out, folder, fov_name):
                 baseline_windows=[[int(b[0]), int(b[-1])] for b in p.baseline_periods],
                 full_scale_v=p.full_scale_v, protocol_source=p.source,
                 stimulus_signature=[list(x) for x in p.signature()],
-                pyali_git_extraction=out["fov_metadata"].get("pyali_git"))
+                pyali_git_extraction=out["fov_metadata"].get("pyali_git"), settings=settings)
     with open(os.path.join(folder, DONE), "w") as fh:
         json.dump(done, fh, indent=1)
     return done
 
 
-def fov_is_done(folder):
-    return os.path.isfile(os.path.join(folder, DONE))
+def fov_is_done(folder, settings=None):
+    """True when the field's scratch folder is complete and, if ``settings`` is given, was made
+    with exactly those settings (a scratch folder is never reused across profiles)."""
+    path = os.path.join(folder, DONE)
+    if not os.path.isfile(path):
+        return False
+    if settings is None:
+        return True
+    with open(path) as fh:
+        return json.load(fh).get("settings") == json.loads(json.dumps(settings))
 
 
 def write_well(fov_folders, well_dir, metadata):
