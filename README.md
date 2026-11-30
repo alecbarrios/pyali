@@ -4,26 +4,37 @@ A voltage-imaging waveform-extraction pipeline. Given a raw movie of a field of 
 
 1. builds a raw-unit mean reference and removes its illumination-scale background (mask-aware
    opening + normalized Gaussian), plus a correlation-weighted reference for QC,
-2. subtracts a non-uniform, time-varying background and corrects rigid motion,
+2. estimates a non-uniform, time-varying background and a rigid motion shift, applied wherever
+   pixels are read (the corrected movie is never materialized),
 3. segments cells: a noise-calibrated hysteresis mask (seeds at background + 6 sigma grown to
    + 3 sigma, both measured per field) ANDed with a soma watershed that splits touching somata,
 4. detects action potentials per region: a 32-frame median of the region's raw trace gives the
    detection signal, thresholded at 4 x its mean absolute deviation (about 3.2 sigma), keeping
    the largest peak within any 25-frame window,
-5. extracts per-cell spatial footprints (center-of-mass + clustering), and
-6. recovers per-cell temporal traces via the spatial pseudoinverse.
+5. localizes each spike to sub-pixel precision (rank-10 SVD of the region's spike frames, then an
+   intensity^2-weighted centre of mass),
+6. assigns spikes to cells across the whole field: same-frame spikes within 8 px are merged, and
+   the survivors are clustered on a spike-density map (one cluster = one cell),
+7. builds one footprint per cluster from that cluster's own spike frames (13 x 13 px), with a
+   max-projection fallback for regions that have no cluster, and
+8. recovers per-cell temporal traces by a joint least-squares solve over all footprints.
 
-Arrays are row-major C-order; movies are `[T, H, W]` float64.
+A plain-language description, a one-slide flowchart and answers to common questions are in
+[`docs/pipeline/`](docs/pipeline/pipeline_overview.md).
+
+Arrays are row-major C-order; movies are `[T, H, W]` and stay in their acquisition dtype (uint8
+or uint16).
 
 ## Install
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python3.9 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Dependencies: numpy, scipy, scikit-image, scikit-learn, h5py, matplotlib, and (for the
-interactive figure) plotly.
+`requirements.txt` is fully pinned for Python 3.9.7. The extraction itself uses numpy, scipy,
+scikit-image, h5py, pandas, pyarrow and threadpoolctl (installed with scikit-learn); matplotlib and
+plotly are for the figures.
 
 ## Analyze a movie
 
@@ -43,12 +54,15 @@ the only writer and loader of these files):
   `<experiment>_P<plate:02d>_<well>_F<fov:03d>`, `fov_index` (position in a corpus run; 0 when
   unknown), `local_cell_id` (1..N), `trace_row` (0-based row in `signals.h5`), `x_px`/`y_px`
   (footprint centre, 1-indexed), `region_id` (segmentation region), `n_spikes` (APs assigned
-  to the cell), `source` (`spiking` for a clustered footprint; `no_ap` / `no_com` / `all_noise`
-  for a region that fell back to one footprint because no AP was detected / no centroid
-  survived the mask / every centroid was DBSCAN noise), `weighted_brightness` (footprint-
-  weighted mean of the brightness reference; NaN when the cell has no positive weight)
+  to the cell), `source` (`spiking` for a spike-cluster footprint; `no_ap` / `no_com` /
+  `unclustered` for a region that fell back to one max-projection footprint because no AP was
+  detected / no centroid survived the mask / none of its spikes reached a cluster),
+  `weighted_brightness` (footprint-weighted mean of the brightness reference; NaN when the cell
+  has no positive weight)
 - `spikes.parquet` — one row per localized AP: `region_id`, `frame` (0-based), `row`/`col`
-  (centre of mass, 1-indexed), `amplitude`, `cell_row` (-1 = not assigned to a cell)
+  (centre of mass, 1-indexed), `amplitude`, `cell_row` (-1 = not assigned to a cell), `peak_df`
+  (coarse amplitude used to resolve same-frame duplicates), `kept` (survived the same-frame
+  merge), `cluster` (spike-density cluster, 0 = none)
 - `signals.h5` — `/traces/raw` float32 `[T, N]` on disk (gzip; MATLAB/Octave read it as
   `[N, T]`), `/footprints/{values,pixel,offsets}` (sparse COO per cell, C-order pixel index
   `row * W + col`), `/images/{reference,binary_map,brightness_reference}` (the last is the raw-
@@ -82,11 +96,12 @@ r.footprints.plane(k)   # dense (H, W) footprint of cell k; .dense() rebuilds th
 `ALI_Result.mat` / `ALI_Int_Result.mat` are no longer written; `pyali.io.load_v73` stays for
 reading archived runs.
 
-A full field of view takes several minutes; progress is printed per stage.
+An 800x800, 8,399-frame field takes about 2.3 minutes with 8 CPUs and peaks at about 13 GB of
+RAM; progress is printed per stage.
 
 ## Analyze a corpus
 
-Two scripts, one contract: an **inventory CSV** with one row per FOV directory.
+Three scripts, one contract: an **inventory CSV** with one row per FOV directory.
 
 ```bash
 # 1. inventory a dataset (any mounted root; nothing dataset-specific is hard-coded)
@@ -122,21 +137,37 @@ inventory's paths when the mount it was built on is absent, and put run_pyali op
 The per-FOV unit is `run_pyali.py`, so a Snakefile (one rule per inventory row) can replace
 `run_corpus.py` for a cluster run without touching the pipeline.
 
+`scripts/run_plate.py` runs a whole plate: one `run_corpus.py` per well, then a check that every
+included FOV is present.
+
+```bash
+python scripts/run_plate.py --inventory inventory_443screen2.csv --plate 3 --variant raw \
+    --out-root s3://spatial-technology-platform/AB/pyali/443screen2/analysis_outputs \
+    --src-root /mnt/s3ab/AB --profile 443screen2 --workers 8 --threads 8
+```
+
+`--variant` (`raw` or `denoised-cellmincer`) names the version of the movies and is part of the
+output path: a FOV lands at `<out-root>/plate_<N>/<variant>/Well_<well>/<fov_name>/`, and the run
+records (`plate_summary.json`, `inventory_plate_<N>.csv`, `focus_report.csv`, per-well manifests
+and logs) at `<out-root>/plate_<N>/<variant>/_runs/`. `--src-root` re-roots the inventory's paths,
+for example onto a Mountpoint mount. Focus flags are for review only; nothing is excluded on them.
+
 ## Python API
 
 ```python
 from pyali.pipeline import process_fov
 from pyali.params import Params
 
-# frame dimensions and background/baseline frame ranges are configurable
-p = Params(nrow=312, ncol=1200)
+# a profile bundles frame size, dtype and the stimulus-off frame ranges of one acquisition
+p = Params.profile_443screen2()            # or Params(nrow=312, ncol=1200) for the 6GP002 defaults
 out = process_fov("/path/to/video_dir", out_dir="/path/to/analysis", p=p, make_figures=True)
 footprints, traces = out["footprints"], out["cell_traces"]     # SparseFootprints, (N, T)
 ```
 
-`Params` holds all tunables (frame size, frame rate, background/baseline ranges, sharpening,
-AP threshold, clustering, etc.). The background and baseline frame ranges are acquisition-
-specific — set `Params.bkg_ranges` / `Params.std_ranges` for your protocol.
+`Params` holds all tunables (frame size, frame rate, background/baseline ranges, segmentation
+thresholds, AP threshold and minimum interval, spike merge and clustering, footprint size, etc.).
+The background and baseline frame ranges are acquisition-specific — set `Params.bkg_ranges` /
+`Params.std_ranges` for your protocol.
 
 ## Benchmarking a pipeline change (SNR)
 
@@ -184,7 +215,8 @@ are read (`pyali.movie.CorrectedMovie`), footprints are packed sparse as they ar
 trace solve works on the footprint pixel union (`pyali.traces`). Every stage runs under
 `pyali.telemetry.StageMeter`: `fov_metadata.json` records per-stage wall seconds (`timing_s`), CPU
 seconds (`cpu_s`, so `cpu_s / wall_s` is the stage's effective parallelism), RSS start / end / peak
-(`memory_gb`) and `peak_rss_gb`, which is what to budget per concurrent field.
+(`memory_gb`), `peak_rss_gb`, and `peak_mem_gb` (which also counts the region worker pool and is
+what to budget per concurrent field).
 
 ## Architecture
 

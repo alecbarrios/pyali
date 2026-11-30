@@ -4901,7 +4901,7 @@
    "dst": "scripts.run_plate.sh",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 63,
+   "line": 73,
    "src": "scripts.run_plate.done_fovs",
    "src_module": "scripts.run_plate"
   },
@@ -4910,7 +4910,7 @@
    "dst": "pyali.results.git_sha",
    "dst_module": "pyali.results",
    "lazy": true,
-   "line": 187,
+   "line": 205,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -4919,7 +4919,7 @@
    "dst": "scripts.run_corpus.main",
    "dst_module": "scripts.run_corpus",
    "lazy": false,
-   "line": 171,
+   "line": 189,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -4928,7 +4928,7 @@
    "dst": "scripts.run_plate._csv_text",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 196,
+   "line": 215,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -4937,7 +4937,7 @@
    "dst": "scripts.run_plate.done_fovs",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 175,
+   "line": 193,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -4946,7 +4946,7 @@
    "dst": "scripts.run_plate.focus_report",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 178,
+   "line": 196,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -4955,7 +4955,7 @@
    "dst": "scripts.run_plate.included",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 152,
+   "line": 168,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -4964,7 +4964,7 @@
    "dst": "scripts.run_plate.plate_rows",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 148,
+   "line": 164,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -4973,7 +4973,7 @@
    "dst": "scripts.run_plate.read_focus",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 177,
+   "line": 195,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -4982,7 +4982,7 @@
    "dst": "scripts.run_plate.upload_text",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 195,
+   "line": 214,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -4991,7 +4991,7 @@
    "dst": "scripts.run_plate.sh",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 78,
+   "line": 88,
    "src": "scripts.run_plate.read_focus",
    "src_module": "scripts.run_plate"
   },
@@ -5000,7 +5000,7 @@
    "dst": "scripts.run_plate.sh",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 111,
+   "line": 121,
    "src": "scripts.run_plate.upload_text",
    "src_module": "scripts.run_plate"
   },
@@ -8390,14 +8390,14 @@
   {
    "dst": "pyali.results",
    "lazy": true,
-   "line": 146,
+   "line": 161,
    "name": "pyali.results.git_sha",
    "src": "scripts.run_plate"
   },
   {
    "dst": "scripts.run_corpus",
    "lazy": false,
-   "line": 38,
+   "line": 47,
    "name": "scripts.run_corpus",
    "src": "scripts.run_plate"
   },
@@ -17313,65 +17313,65 @@
    "defs": [
     {
      "doc": "",
-     "end": 46,
+     "end": 56,
      "kind": "function",
-     "line": 45,
+     "line": 55,
      "name": "sh"
     },
     {
      "doc": "The plate's inventory rows (all, included or not), sorted by well, burst, name.",
-     "end": 54,
+     "end": 64,
      "kind": "function",
-     "line": 49,
+     "line": 59,
      "name": "plate_rows"
     },
     {
      "doc": "",
-     "end": 58,
+     "end": 68,
      "kind": "function",
-     "line": 57,
+     "line": 67,
      "name": "included"
     },
     {
      "doc": "``{(well, fov_name)}`` with a done-marker under ``<prefix>/Well_<well>/<fov_name>/``.",
-     "end": 72,
+     "end": 82,
      "kind": "function",
-     "line": 61,
+     "line": 71,
      "name": "done_fovs"
     },
     {
      "doc": "``{fov_name: focus_score or None}`` from each FOV's ``fov_metadata.json``.",
-     "end": 84,
+     "end": 94,
      "kind": "function",
-     "line": 75,
+     "line": 85,
      "name": "read_focus"
     },
     {
      "doc": "Rows ``(well, burst, fov_name, focus, well_median, suspect_defocus)``.",
-     "end": 107,
+     "end": 117,
      "kind": "function",
-     "line": 87,
+     "line": 97,
      "name": "focus_report"
     },
     {
      "doc": "",
-     "end": 113,
+     "end": 123,
      "kind": "function",
-     "line": 110,
+     "line": 120,
      "name": "upload_text"
     },
     {
      "doc": "",
-     "end": 121,
+     "end": 131,
      "kind": "function",
-     "line": 116,
+     "line": 126,
      "name": "_csv_text"
     },
     {
      "doc": "",
-     "end": 209,
+     "end": 228,
      "kind": "function",
-     "line": 124,
+     "line": 134,
      "name": "main"
     }
    ],
@@ -17380,71 +17380,71 @@
    "imports": [
     {
      "lazy": false,
-     "line": 24,
+     "line": 33,
      "target": "argparse"
     },
     {
      "lazy": false,
-     "line": 25,
+     "line": 34,
      "target": "csv"
     },
     {
      "lazy": false,
-     "line": 26,
+     "line": 35,
      "target": "io"
     },
     {
      "lazy": false,
-     "line": 27,
+     "line": 36,
      "target": "json"
     },
     {
      "lazy": false,
-     "line": 28,
+     "line": 37,
      "target": "os"
     },
     {
      "lazy": false,
-     "line": 29,
+     "line": 38,
      "target": "subprocess"
     },
     {
      "lazy": false,
-     "line": 30,
+     "line": 39,
      "target": "sys"
     },
     {
      "lazy": false,
-     "line": 31,
+     "line": 40,
      "target": "time"
     },
     {
      "lazy": false,
-     "line": 32,
+     "line": 41,
      "target": "concurrent.futures.ThreadPoolExecutor"
     },
     {
      "lazy": false,
-     "line": 38,
+     "line": 47,
      "target": "scripts.run_corpus"
     },
     {
      "lazy": true,
-     "line": 89,
+     "line": 99,
      "target": "statistics"
     },
     {
      "lazy": true,
-     "line": 146,
+     "line": 161,
      "target": "pyali.results.git_sha"
     },
     {
      "lazy": true,
-     "line": 200,
+     "line": 219,
      "target": "shutil"
     }
    ],
-   "loc": 214,
+   "loc": 233,
    "path": "scripts/run_plate.py"
   },
   "scripts.run_pyali": {
