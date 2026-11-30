@@ -224,7 +224,8 @@ def _refine(x, Y, p0):
         best, best_sse = P[r], start_sse
         if np.all(np.isfinite(y)):
             try:
-                sol = least_squares(res, P[r], jac=jac, method="lm", x_scale="jac", max_nfev=200)
+                with np.errstate(over="ignore", invalid="ignore"):         # a trial step may overflow; it is rejected
+                    sol = least_squares(res, P[r], jac=jac, method="lm", x_scale="jac", max_nfev=200)
                 s = float(np.sum(sol.fun ** 2))
                 if np.all(np.isfinite(sol.x)) and s <= start_sse:
                     best, best_sse = sol.x, s

@@ -5270,7 +5270,7 @@
    "dst": "scripts.inventory_outputs.add_columns",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 226,
+   "line": 278,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -5279,7 +5279,7 @@
    "dst": "scripts.inventory_outputs.check",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 230,
+   "line": 283,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -5288,7 +5288,7 @@
    "dst": "scripts.inventory_outputs.s3_listing",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 206,
+   "line": 255,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -5297,7 +5297,7 @@
    "dst": "scripts.inventory_outputs.sh",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 199,
+   "line": 248,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -5306,7 +5306,7 @@
    "dst": "scripts.inventory_outputs.sh",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 58,
+   "line": 73,
    "src": "scripts.inventory_outputs.s3_listing",
    "src_module": "scripts.inventory_outputs"
   },
@@ -10902,7 +10902,7 @@
    "file": "focus_report.csv",
    "func": "scripts.inventory_outputs.main",
    "kind": "read",
-   "line": 218,
+   "line": 270,
    "loc": "summary",
    "module": "scripts.inventory_outputs"
   },
@@ -10910,7 +10910,7 @@
    "file": "inventory_in.csv",
    "func": "scripts.inventory_outputs.main",
    "kind": "read",
-   "line": 200,
+   "line": 249,
    "loc": "summary",
    "module": "scripts.inventory_outputs"
   },
@@ -12037,13 +12037,20 @@
   "scripts.inventory_outputs.add_columns": {
    "read": [],
    "returns": [
+    "analysis_metadata.json",
     "cells.csv",
     "cells.parquet",
+    "cells_analysis.parquet",
+    "features.parquet",
     "fov_metadata.json",
     "frames1.bin",
     "frames1_dropped_frames.txt",
     "output_data.mat",
-    "spikes.parquet"
+    "pause_cell_epochs.parquet",
+    "pause_events.parquet",
+    "spike_events.parquet",
+    "spikes.parquet",
+    "stimulus_epochs.parquet"
    ],
    "write": []
   },
@@ -14718,23 +14725,23 @@
     },
     {
      "doc": "",
-     "end": 234,
+     "end": 235,
      "kind": "function",
      "line": 200,
      "name": "_refine"
     },
     {
      "doc": "Evaluate ``sum_t params[2t] * exp(params[2t+1] * x)`` (rows of ``params`` x points).",
-     "end": 245,
+     "end": 246,
      "kind": "function",
-     "line": 237,
+     "line": 238,
      "name": "exp_eval"
     },
     {
      "doc": "``std(a, 0, axis, 'omitnan')``: sample standard deviation (N - 1), NaN when no value.",
-     "end": 259,
+     "end": 260,
      "kind": "function",
-     "line": 248,
+     "line": 249,
      "name": "nanstd_sample"
     }
    ],
@@ -14763,11 +14770,11 @@
     },
     {
      "lazy": true,
-     "line": 252,
+     "line": 253,
      "target": "warnings"
     }
    ],
-   "loc": 260,
+   "loc": 261,
    "path": "pyali/features/matlab_compat.py"
   },
   "pyali.features.pipeline": {
@@ -19818,37 +19825,37 @@
    "defs": [
     {
      "doc": "",
-     "end": 52,
+     "end": 67,
      "kind": "function",
-     "line": 48,
+     "line": 63,
      "name": "sh"
     },
     {
      "doc": "``{key: bytes}`` for every object under an ``s3://bucket/prefix/`` (keys without the bucket).",
-     "end": 62,
+     "end": 77,
      "kind": "function",
-     "line": 55,
+     "line": 70,
      "name": "s3_listing"
     },
     {
      "doc": "The inventory with ``NEW_COLS`` appended (and ``focus`` filled). All inputs are plain",
-     "end": 122,
+     "end": 157,
      "kind": "function",
-     "line": 65,
+     "line": 80,
      "name": "add_columns"
     },
     {
      "doc": "Print the summary; return the number of failed checks.",
-     "end": 176,
+     "end": 225,
      "kind": "function",
-     "line": 125,
+     "line": 160,
      "name": "check"
     },
     {
      "doc": "",
-     "end": 232,
+     "end": 285,
      "kind": "function",
-     "line": 179,
+     "line": 228,
      "name": "main"
     }
    ],
@@ -19857,46 +19864,46 @@
    "imports": [
     {
      "lazy": false,
-     "line": 29,
+     "line": 34,
      "target": "argparse"
     },
     {
      "lazy": false,
-     "line": 30,
+     "line": 35,
      "target": "glob"
     },
     {
      "lazy": false,
-     "line": 31,
+     "line": 36,
      "target": "json"
     },
     {
      "lazy": false,
-     "line": 32,
+     "line": 37,
      "target": "os"
     },
     {
      "lazy": false,
-     "line": 33,
+     "line": 38,
      "target": "subprocess"
     },
     {
      "lazy": false,
-     "line": 34,
+     "line": 39,
      "target": "sys"
     },
     {
      "lazy": false,
-     "line": 35,
+     "line": 40,
      "target": "tempfile"
     },
     {
      "lazy": true,
-     "line": 188,
+     "line": 237,
      "target": "pandas"
     }
    ],
-   "loc": 237,
+   "loc": 290,
    "path": "scripts/inventory_outputs.py"
   },
   "scripts.qc_compare": {

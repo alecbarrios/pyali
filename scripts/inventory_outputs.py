@@ -19,7 +19,12 @@ existing column and row as it is and appends, per row:
   ``<out-root>/plate_<N>/raw/Well_<well>/<fov_name>/``;
 * ``pyali_git, profile, ws_percentile, n_frames_analyzed, n_cells`` from ``fov_metadata.json``;
 * ``focus_well_median, suspect_defocus`` from ``_runs/focus_report.csv``, which also fills the
-  inventory's own ``focus`` column.
+  inventory's own ``focus`` column;
+* ``features_status`` (``done`` / ``not run``), ``features_s3_dir`` and one column per feature
+  file (``features_parquet`` ...), for the per-cell features of ``scripts/featurize_plate.py`` in
+  ``<out-root>/plate_<N>/raw/TraceAnalysis/Well_<well>/``. These files hold a whole well, so a
+  well's rows share the same paths; a row is ``done`` when its well is complete and the well's
+  ``analysis_metadata.json`` lists the field. ``features_git`` is the commit that made them.
 
 Everything is read from S3 listings and the run's own records (``aws s3 ls`` / ``aws s3 cp``),
 so each path written is one that exists. Columns this script owns are recomputed, so it can be
@@ -40,8 +45,18 @@ OUT_FILES = (("out_cells_parquet", "cells.parquet"), ("out_cells_csv", "cells.cs
              ("out_spikes_parquet", "spikes.parquet"), ("out_signals_h5", "signals.h5"),
              ("out_fov_metadata_json", "fov_metadata.json"))
 META_COLS = ("pyali_git", "profile", "ws_percentile", "n_frames_analyzed", "n_cells")
+FEATURE_FILES = (("features_parquet", "features.parquet"), ("features_cells_analysis_parquet", "cells_analysis.parquet"),
+                 ("features_spike_events_parquet", "spike_events.parquet"),
+                 ("features_spike_waveforms_h5", "spike_waveforms.h5"),
+                 ("features_pause_cell_epochs_parquet", "pause_cell_epochs.parquet"),
+                 ("features_pause_events_parquet", "pause_events.parquet"),
+                 ("features_processed_signals_h5", "processed_signals.h5"),
+                 ("features_stimulus_epochs_parquet", "stimulus_epochs.parquet"),
+                 ("features_metadata_json", "analysis_metadata.json"))
+FEATURE_DIR, FEATURE_MARKER = "TraceAnalysis", "analysis_complete.txt"
+FEATURE_COLS = ["features_status", "features_s3_dir"] + [c for c, _ in FEATURE_FILES] + ["features_git"]
 NEW_COLS = (["raw_s3_dir"] + [c for c, _ in RAW_FILES] + ["fov", "fov_index", "fov_id", "pyali_status", "out_s3_dir"]
-            + [c for c, _ in OUT_FILES] + list(META_COLS) + ["focus_well_median", "suspect_defocus"])
+            + [c for c, _ in OUT_FILES] + list(META_COLS) + ["focus_well_median", "suspect_defocus"] + FEATURE_COLS)
 VARIANT = "raw"
 
 
@@ -62,14 +77,15 @@ def s3_listing(prefix):
     return out
 
 
-def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, out_key):
+def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, out_key, feature_meta=None):
     """The inventory with ``NEW_COLS`` appended (and ``focus`` filled). All inputs are plain
     data, so this is testable without S3.
 
     ``inv``: the inventory, every column a string. ``raw`` / ``outs``: ``{key: bytes}`` listings.
     ``fov_index``: the wells' ``fov_index.csv`` rows with a ``run_id`` column. ``meta``:
     ``{(plate, well, fov_name): fov_metadata dict}``. ``focus``: the plates' ``focus_report.csv``
-    rows with a ``plate`` column. ``out_key``: key prefix of the outputs root, ending in ``/``."""
+    rows with a ``plate`` column. ``out_key``: key prefix of the outputs root, ending in ``/``.
+    ``feature_meta``: ``{(plate, well): analysis_metadata dict}`` of the wells that have features."""
     bk = f"s3://{bucket}/"
     orig_cols = [c for c in inv.columns if c not in NEW_COLS]
     m = inv[orig_cols].copy()
@@ -119,10 +135,29 @@ def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, ou
     for c in ("_focus", "focus_well_median", "suspect_defocus"):
         m.loc[m.include != "True", c] = ""
     m["focus"] = m["_focus"]
+
+    # per-cell features: one folder per well (scripts/featurize_plate.py)
+    feature_meta = feature_meta or {}
+    frows = []
+    for r in m.itertuples():
+        d = {c: "" for c in FEATURE_COLS}
+        d["features_status"] = "not run"
+        fm = feature_meta.get((r.plate, r.well))
+        wd = f"{out_key}plate_{r.plate}/{VARIANT}/{FEATURE_DIR}/Well_{r.well}/"
+        if (fm is not None and r.include == "True" and outs.get(wd + FEATURE_MARKER, 0) > 0
+                and r.fov_name in {f["fov_name"] for f in fm.get("fields", [])}):
+            d["features_status"] = "done" if all(outs.get(wd + f, 0) > 0 for _, f in FEATURE_FILES) else "INCOMPLETE"
+            d["features_s3_dir"] = bk + wd
+            for col, f in FEATURE_FILES:
+                d[col] = bk + wd + f if (wd + f) in outs else ""
+            d["features_git"] = fm.get("pyali_features_git", "")
+        frows.append(d)
+    for c in FEATURE_COLS:
+        m[c] = [d[c] for d in frows]
     return m[orig_cols + NEW_COLS]
 
 
-def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key):
+def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key, feature_meta=None):
     """Print the summary; return the number of failed checks."""
     bk = f"s3://{bucket}/"
     bad = 0
@@ -144,7 +179,7 @@ def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key):
          f"excluded rows with outputs: {int((~inc & (master.out_s3_dir != '')).sum())}",
          bool(((master.pyali_status == "done") == inc).all()))
     known = {bk + k for k in raw} | {bk + k for k in outs}
-    cols = [c for c, _ in RAW_FILES] + [c for c, _ in OUT_FILES]
+    cols = [c for c, _ in RAW_FILES] + [c for c, _ in OUT_FILES] + [c for c, _ in FEATURE_FILES]
     vals = [v for c in cols for v in master[c] if v]
     missing = sum(v not in known for v in vals)
     line(f"file paths written: {len(vals)}; not on S3: {missing}", missing == 0)
@@ -173,6 +208,20 @@ def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key):
     line(f"fov equals burst: {int((done.fov == done.burst).sum())} of {len(done)}; fov_id unique: "
          f"{done.fov_id.nunique() == len(done)}", bool((done.fov == done.burst).all()) and done.fov_id.nunique() == len(done))
     line(f"focus filled: {int((master.focus != '').sum())}; suspect_defocus: {master.suspect_defocus.value_counts().to_dict()}")
+    fst = master.features_status.value_counts().to_dict()
+    line(f"features_status: {fst}", "INCOMPLETE" not in fst)
+    for (plate, well), fm in sorted((feature_meta or {}).items()):
+        rows = master[(master.plate == plate) & (master.well == well)]
+        fdone = rows[rows.features_status == "done"]
+        n_cells = int(fdone.n_cells.astype(int).sum()) if len(fdone) else 0
+        ok = (len(fdone) == int((rows.pyali_status == "done").sum()) == int(fm.get("n_fovs", -1))
+              and n_cells == int(fm.get("n_cells", -1)))
+        line(f"features plate {plate} well {well}: {len(fdone)} fields, {n_cells} cells "
+             f"(metadata: {fm.get('n_fovs')} fields, {fm.get('n_cells')} cells)", ok)
+    feat_objs = {bk + k for k in outs if f"/{VARIANT}/{FEATURE_DIR}/Well_" in k and not k.endswith("/" + FEATURE_MARKER)}
+    flisted = set(master[[c for c, _ in FEATURE_FILES]].values.ravel())
+    line(f"feature objects under plate_*/{VARIANT}/{FEATURE_DIR}/Well_*: {len(feat_objs)}; in the inventory: "
+         f"{len(feat_objs & flisted)}", feat_objs <= flisted)
     return bad
 
 
@@ -205,14 +254,17 @@ def main(argv=None):
     for p in day_prefixes:
         raw.update(s3_listing(f"s3://{bucket}/{p}"))
     plates = sorted(p for p in inv.plate.unique() if p not in ("", "0"))
-    outs, fi, fr, meta = {}, [], [], {}
+    outs, fi, fr, meta, feature_meta = {}, [], [], {}, {}
     for p in plates:
         src = f"{a.out_root.rstrip('/')}/plate_{p}/{VARIANT}"
         outs.update(s3_listing(src))
         dest = os.path.join(work, f"plate_{p}")
         sh(["aws", "s3", "cp", src + "/", dest, "--recursive", "--only-show-errors", "--exclude", "*",
             "--include", "Well_*/*/fov_metadata.json", "--include", "_runs/focus_report.csv",
-            "--include", "_runs/*/fov_index.csv"])
+            "--include", "_runs/*/fov_index.csv", "--include", f"{FEATURE_DIR}/Well_*/analysis_metadata.json"])
+        for f in glob.glob(os.path.join(dest, FEATURE_DIR, "Well_*", "analysis_metadata.json")):
+            with open(f) as fh:
+                feature_meta[(p, f.split(os.sep)[-2][5:])] = json.load(fh)
         for f in glob.glob(os.path.join(dest, "_runs", "*", "fov_index.csv")):
             fi.append(pd.read_csv(f, dtype=str, keep_default_na=False).assign(run_id=os.path.basename(os.path.dirname(f))))
         fr.append(pd.read_csv(os.path.join(dest, "_runs", "focus_report.csv"), dtype=str, keep_default_na=False).assign(plate=p))
@@ -221,13 +273,14 @@ def main(argv=None):
             with open(f) as fh:
                 meta[(p, well, name)] = json.load(fh)
     print(f"[inventory] {len(inv)} rows, plates {plates}; {len(raw)} raw objects, {len(outs)} output objects, "
-          f"{len(meta)} metadata files")
+          f"{len(meta)} metadata files, {len(feature_meta)} wells with features")
 
-    master = add_columns(inv, raw, outs, pd.concat(fi), meta, pd.concat(fr), bucket, a.mount_prefix, out_key)
+    master = add_columns(inv, raw, outs, pd.concat(fi), meta, pd.concat(fr), bucket, a.mount_prefix, out_key,
+                         feature_meta)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     master.to_csv(a.out, index=False, lineterminator="\n")
     back = pd.read_csv(a.out, dtype=str, keep_default_na=False)
-    bad = check(inv, back, raw, outs, meta, bucket, a.mount_prefix, out_key)
+    bad = check(inv, back, raw, outs, meta, bucket, a.mount_prefix, out_key, feature_meta)
     print(f"[inventory] wrote {a.out}" + (f"; {bad} check(s) FAILED" if bad else "; all checks passed"))
     return 1 if bad else 0
 

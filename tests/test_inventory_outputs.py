@@ -71,3 +71,45 @@ def test_missing_and_incomplete_outputs_are_flagged():
     assert list(m.pyali_status) == ["MISSING", "INCOMPLETE", "not run (excluded)"]
     assert m.out_signals_h5[1] == "" and m.out_cells_parquet[1] != ""
     assert io_.check(inv, m, raw, outs, {k: v for k, v in meta.items()}, "bucket", MOUNT, OUT) > 0
+
+
+def _with_features(outs, names, complete=True):
+    wd = f"{OUT}plate_1/raw/TraceAnalysis/Well_A1/"
+    for _, f in io_.FEATURE_FILES:
+        outs[wd + f] = 9
+    if complete:
+        outs[wd + io_.FEATURE_MARKER] = 4
+    return {("1", "A1"): dict(pyali_features_git="feedc0de", n_fovs=2, n_cells=15,
+                              fields=[dict(fov_name=names[0]), dict(fov_name=names[1])])}
+
+
+def test_feature_columns_follow_the_well_folder():
+    inv, raw, outs, fov_index, meta, focus = _fixture()
+    m0 = io_.add_columns(inv, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT)
+    assert set(m0.features_status) == {"not run"} and (m0.features_parquet == "").all()
+    fm = _with_features(outs, list(inv.fov_name))
+    m = io_.add_columns(inv, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm)
+    assert list(m.features_status) == ["done", "done", "not run"]                 # the excluded duplicate has none
+    assert m.features_parquet[0] == m.features_parquet[1] == "s3://bucket/AB/out/plate_1/raw/TraceAnalysis/Well_A1/features.parquet"
+    assert m.features_s3_dir[0].endswith("/TraceAnalysis/Well_A1/") and m.features_git[0] == "feedc0de"
+    assert m.features_processed_signals_h5[2] == "" and m.features_git[2] == ""
+    assert io_.check(inv, m, raw, outs, meta, "bucket", MOUNT, OUT, fm) == 0
+    again = io_.add_columns(m, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm)
+    assert again.equals(m)
+
+
+def test_features_without_the_completion_marker_or_a_file_are_not_done():
+    inv, raw, outs, fov_index, meta, focus = _fixture()
+    fm = _with_features(outs, list(inv.fov_name), complete=False)
+    m = io_.add_columns(inv, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm)
+    assert set(m.features_status) == {"not run"}
+    wd = f"{OUT}plate_1/raw/TraceAnalysis/Well_A1/"
+    outs[wd + io_.FEATURE_MARKER] = 4
+    del outs[wd + "spike_events.parquet"]
+    m = io_.add_columns(inv, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm)
+    assert list(m.features_status[:2]) == ["INCOMPLETE", "INCOMPLETE"] and m.features_spike_events_parquet[0] == ""
+    assert io_.check(inv, m, raw, outs, meta, "bucket", MOUNT, OUT, fm) > 0
+    fm[("1", "A1")]["fields"] = [dict(fov_name=inv.fov_name[0])]                    # a field the well does not list
+    outs[wd + "spike_events.parquet"] = 9
+    m = io_.add_columns(inv, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm)
+    assert list(m.features_status) == ["done", "not run", "not run"]
