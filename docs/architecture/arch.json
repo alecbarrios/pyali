@@ -5306,7 +5306,7 @@
    "dst": "scripts.experiments.g2.g2_qc_sheets.run",
    "dst_module": "scripts.experiments.g2.g2_qc_sheets",
    "lazy": false,
-   "line": 149,
+   "line": 151,
    "src": "scripts.experiments.g2.g2_qc_sheets.main",
    "src_module": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -5315,7 +5315,7 @@
    "dst": "scripts.experiments.g2.g2_qc_sheets.verify",
    "dst_module": "scripts.experiments.g2.g2_qc_sheets",
    "lazy": false,
-   "line": 149,
+   "line": 151,
    "src": "scripts.experiments.g2.g2_qc_sheets.main",
    "src_module": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -5333,7 +5333,7 @@
    "dst": "scripts.experiments.g2.g2_qc_sheets.choose_fields",
    "dst_module": "scripts.experiments.g2.g2_qc_sheets",
    "lazy": false,
-   "line": 92,
+   "line": 94,
    "src": "scripts.experiments.g2.g2_qc_sheets.run",
    "src_module": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -5342,7 +5342,7 @@
    "dst": "scripts.experiments.g2.g2_qc_sheets.summarize",
    "dst_module": "scripts.experiments.g2.g2_qc_sheets",
    "lazy": false,
-   "line": 113,
+   "line": 115,
    "src": "scripts.experiments.g2.g2_qc_sheets.run",
    "src_module": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -5351,7 +5351,7 @@
    "dst": "scripts.featurize_plate.to_local",
    "dst_module": "scripts.featurize_plate",
    "lazy": true,
-   "line": 96,
+   "line": 98,
    "src": "scripts.experiments.g2.g2_qc_sheets.run",
    "src_module": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -5537,10 +5537,64 @@
   },
   {
    "defined": true,
+   "dst": "scripts.inventory_outputs.feature_cols",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 168,
+   "src": "scripts.inventory_outputs.add_columns",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.feature_folders",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 165,
+   "src": "scripts.inventory_outputs.add_columns",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.feature_prefix",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 167,
+   "src": "scripts.inventory_outputs.add_columns",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.feature_folders",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 211,
+   "src": "scripts.inventory_outputs.check",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.feature_prefix",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 243,
+   "src": "scripts.inventory_outputs.check",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.inventory_outputs.feature_prefix",
+   "dst_module": "scripts.inventory_outputs",
+   "lazy": false,
+   "line": 68,
+   "src": "scripts.inventory_outputs.feature_cols",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
    "dst": "scripts.inventory_outputs.add_columns",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 278,
+   "line": 316,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -5549,7 +5603,7 @@
    "dst": "scripts.inventory_outputs.check",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 283,
+   "line": 321,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -5558,7 +5612,7 @@
    "dst": "scripts.inventory_outputs.s3_listing",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 255,
+   "line": 292,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -5567,7 +5621,7 @@
    "dst": "scripts.inventory_outputs.sh",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 248,
+   "line": 285,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -5576,7 +5630,7 @@
    "dst": "scripts.inventory_outputs.sh",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 73,
+   "line": 96,
    "src": "scripts.inventory_outputs.s3_listing",
    "src_module": "scripts.inventory_outputs"
   },
@@ -5693,7 +5747,7 @@
    "dst": "pyali.features.config.get_config",
    "dst_module": "pyali.features.config",
    "lazy": false,
-   "line": 166,
+   "line": 171,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5702,7 +5756,7 @@
    "dst": "pyali.features.pipeline.featurize_fov",
    "dst_module": "pyali.features.pipeline",
    "lazy": false,
-   "line": 168,
+   "line": 173,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5711,7 +5765,7 @@
    "dst": "pyali.features.qc.control_counts",
    "dst_module": "pyali.features.qc",
    "lazy": false,
-   "line": 208,
+   "line": 220,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5720,7 +5774,7 @@
    "dst": "pyali.features.qc.edge_mask",
    "dst_module": "pyali.features.qc",
    "lazy": false,
-   "line": 209,
+   "line": 221,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5729,7 +5783,7 @@
    "dst": "pyali.features.qc.pick_cells",
    "dst_module": "pyali.features.qc",
    "lazy": false,
-   "line": 215,
+   "line": 227,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5738,7 +5792,7 @@
    "dst": "pyali.results.load_results",
    "dst_module": "pyali.results",
    "lazy": false,
-   "line": 167,
+   "line": 172,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5747,7 +5801,7 @@
    "dst": "scripts.qc_features.class_frames",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 181,
+   "line": 186,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5756,7 +5810,7 @@
    "dst": "scripts.qc_features.load_movie",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 172,
+   "line": 177,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5765,7 +5819,7 @@
    "dst": "scripts.qc_features.neighbour_coincidence",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 214,
+   "line": 226,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5774,7 +5828,7 @@
    "dst": "scripts.qc_features.pixel_diff_sigma",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 199,
+   "line": 211,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5783,7 +5837,7 @@
    "dst": "scripts.qc_features.spatial_slope",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 205,
+   "line": 217,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5792,7 +5846,7 @@
    "dst": "scripts.qc_features.sta_image",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 198,
+   "line": 210,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5801,7 +5855,7 @@
    "dst": "scripts.qc_footprints.crop_window",
    "dst_module": "scripts.qc_footprints",
    "lazy": false,
-   "line": 197,
+   "line": 209,
    "src": "scripts.qc_features.analyse",
    "src_module": "scripts.qc_features"
   },
@@ -5810,7 +5864,7 @@
    "dst": "pyali.features.qc.busiest_window",
    "dst_module": "pyali.features.qc",
    "lazy": false,
-   "line": 304,
+   "line": 316,
    "src": "scripts.qc_features.cells_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5819,7 +5873,7 @@
    "dst": "scripts.qc_features._clean",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 314,
+   "line": 326,
    "src": "scripts.qc_features.cells_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5828,7 +5882,7 @@
    "dst": "scripts.qc_features._shade_epochs",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 292,
+   "line": 304,
    "src": "scripts.qc_features.cells_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5837,7 +5891,7 @@
    "dst": "scripts.qc_features.pixel_diff_sigma",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 272,
+   "line": 284,
    "src": "scripts.qc_features.cells_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5846,7 +5900,7 @@
    "dst": "scripts.qc_features.sta_image",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 270,
+   "line": 282,
    "src": "scripts.qc_features.cells_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5855,7 +5909,7 @@
    "dst": "scripts.qc_footprints._half_max_contour",
    "dst_module": "scripts.qc_footprints",
    "lazy": false,
-   "line": 282,
+   "line": 294,
    "src": "scripts.qc_features.cells_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5864,7 +5918,7 @@
    "dst": "scripts.qc_footprints.crop_window",
    "dst_module": "scripts.qc_footprints",
    "lazy": false,
-   "line": 258,
+   "line": 270,
    "src": "scripts.qc_features.cells_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5873,7 +5927,7 @@
    "dst": "scripts.qc_footprints.draw_spike_map",
    "dst_module": "scripts.qc_footprints",
    "lazy": false,
-   "line": 262,
+   "line": 274,
    "src": "scripts.qc_features.cells_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5882,7 +5936,7 @@
    "dst": "pyali.features.qc.classify_peaks",
    "dst_module": "pyali.features.qc",
    "lazy": false,
-   "line": 98,
+   "line": 103,
    "src": "scripts.qc_features.class_frames",
    "src_module": "scripts.qc_features"
   },
@@ -5891,7 +5945,7 @@
    "dst": "pyali.features.qc.peaks_by_height",
    "dst_module": "pyali.features.qc",
    "lazy": false,
-   "line": 100,
+   "line": 105,
    "src": "scripts.qc_features.class_frames",
    "src_module": "scripts.qc_features"
   },
@@ -5900,7 +5954,7 @@
    "dst": "pyali.features.qc.refine_frames",
    "dst_module": "pyali.features.qc",
    "lazy": false,
-   "line": 102,
+   "line": 107,
    "src": "scripts.qc_features.class_frames",
    "src_module": "scripts.qc_features"
   },
@@ -5909,7 +5963,7 @@
    "dst": "scripts.qc_features._clean",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 467,
+   "line": 479,
    "src": "scripts.qc_features.field_views",
    "src_module": "scripts.qc_features"
   },
@@ -5918,7 +5972,7 @@
    "dst": "scripts.qc_features._shade_epochs",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 460,
+   "line": 472,
    "src": "scripts.qc_features.field_views",
    "src_module": "scripts.qc_features"
   },
@@ -5927,7 +5981,7 @@
    "dst": "scripts.qc_features.run",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 606,
+   "line": 627,
    "src": "scripts.qc_features.main",
    "src_module": "scripts.qc_features"
   },
@@ -5936,7 +5990,7 @@
    "dst": "pyali.features.matlab_compat.exp_eval",
    "dst_module": "pyali.features.matlab_compat",
    "lazy": false,
-   "line": 418,
+   "line": 430,
    "src": "scripts.qc_features.preprocessing_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5945,7 +5999,7 @@
    "dst": "scripts.qc_features._clean",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 422,
+   "line": 434,
    "src": "scripts.qc_features.preprocessing_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5954,7 +6008,7 @@
    "dst": "scripts.qc_features._shade_epochs",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 424,
+   "line": 436,
    "src": "scripts.qc_features.preprocessing_sheet",
    "src_module": "scripts.qc_features"
   },
@@ -5963,7 +6017,7 @@
    "dst": "scripts.qc_features.analyse",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 585,
+   "line": 606,
    "src": "scripts.qc_features.run",
    "src_module": "scripts.qc_features"
   },
@@ -5972,7 +6026,7 @@
    "dst": "scripts.qc_features.cells_sheet",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 586,
+   "line": 607,
    "src": "scripts.qc_features.run",
    "src_module": "scripts.qc_features"
   },
@@ -5981,7 +6035,7 @@
    "dst": "scripts.qc_features.field_views",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 588,
+   "line": 609,
    "src": "scripts.qc_features.run",
    "src_module": "scripts.qc_features"
   },
@@ -5990,7 +6044,7 @@
    "dst": "scripts.qc_features.preprocessing_sheet",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 587,
+   "line": 608,
    "src": "scripts.qc_features.run",
    "src_module": "scripts.qc_features"
   },
@@ -5999,7 +6053,7 @@
    "dst": "scripts.qc_features.tables",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 589,
+   "line": 610,
    "src": "scripts.qc_features.run",
    "src_module": "scripts.qc_features"
   },
@@ -6008,7 +6062,7 @@
    "dst": "scripts.qc_features.even_subsample",
    "dst_module": "scripts.qc_features",
    "lazy": false,
-   "line": 109,
+   "line": 114,
    "src": "scripts.qc_features.sta_image",
    "src_module": "scripts.qc_features"
   },
@@ -6017,7 +6071,7 @@
    "dst": "scripts.qc_footprints.sta_crop",
    "dst_module": "scripts.qc_footprints",
    "lazy": false,
-   "line": 113,
+   "line": 118,
    "src": "scripts.qc_features.sta_image",
    "src_module": "scripts.qc_features"
   },
@@ -10077,7 +10131,7 @@
   {
    "dst": "scripts.featurize_plate",
    "lazy": true,
-   "line": 91,
+   "line": 93,
    "name": "scripts.featurize_plate",
    "src": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -10224,42 +10278,42 @@
   {
    "dst": "pyali.features.config",
    "lazy": false,
-   "line": 64,
+   "line": 69,
    "name": "pyali.features.config.get_config",
    "src": "scripts.qc_features"
   },
   {
    "dst": "pyali.features.matlab_compat",
    "lazy": false,
-   "line": 62,
+   "line": 67,
    "name": "pyali.features.matlab_compat",
    "src": "scripts.qc_features"
   },
   {
    "dst": "pyali.features.pipeline",
    "lazy": false,
-   "line": 65,
+   "line": 70,
    "name": "pyali.features.pipeline.featurize_fov",
    "src": "scripts.qc_features"
   },
   {
    "dst": "pyali.features.qc",
    "lazy": false,
-   "line": 63,
+   "line": 68,
    "name": "pyali.features.qc",
    "src": "scripts.qc_features"
   },
   {
    "dst": "pyali.results",
    "lazy": false,
-   "line": 66,
+   "line": 71,
    "name": "pyali.results.load_results",
    "src": "scripts.qc_features"
   },
   {
    "dst": "scripts.qc_footprints",
    "lazy": false,
-   "line": 61,
+   "line": 66,
    "name": "scripts.qc_footprints",
    "src": "scripts.qc_features"
   },
@@ -11659,7 +11713,7 @@
    "file": "fields.json",
    "func": "scripts.experiments.g2.g2_qc_sheets.verify",
    "kind": "read",
-   "line": 120,
+   "line": 122,
    "loc": "summary",
    "module": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -11667,7 +11721,7 @@
    "file": "spike_events.parquet",
    "func": "scripts.experiments.g2.g2_qc_sheets.verify",
    "kind": "read",
-   "line": 123,
+   "line": 125,
    "loc": "summary",
    "module": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -11675,7 +11729,7 @@
    "file": "spike_events_check.parquet",
    "func": "scripts.experiments.g2.g2_qc_sheets.verify",
    "kind": "read",
-   "line": 126,
+   "line": 128,
    "loc": "summary",
    "module": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -11683,7 +11737,7 @@
    "file": "fields.json",
    "func": "scripts.experiments.g2.g2_qc_sheets.run",
    "kind": "write",
-   "line": 101,
+   "line": 103,
    "loc": "summary",
    "module": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -11691,7 +11745,7 @@
    "file": "summary.csv",
    "func": "scripts.experiments.g2.g2_qc_sheets.summarize",
    "kind": "write",
-   "line": 86,
+   "line": 88,
    "loc": "summary",
    "module": "scripts.experiments.g2.g2_qc_sheets"
   },
@@ -11723,7 +11777,7 @@
    "file": "focus_report.csv",
    "func": "scripts.inventory_outputs.main",
    "kind": "read",
-   "line": 270,
+   "line": 308,
    "loc": "summary",
    "module": "scripts.inventory_outputs"
   },
@@ -11731,7 +11785,7 @@
    "file": "inventory_in.csv",
    "func": "scripts.inventory_outputs.main",
    "kind": "read",
-   "line": 249,
+   "line": 286,
    "loc": "summary",
    "module": "scripts.inventory_outputs"
   },
@@ -11755,7 +11809,7 @@
    "file": "cells.csv",
    "func": "scripts.qc_features.tables",
    "kind": "write",
-   "line": 543,
+   "line": 557,
    "loc": "summary",
    "module": "scripts.qc_features"
   },
@@ -11763,7 +11817,7 @@
    "file": "cells_sheet.png",
    "func": "scripts.qc_features.run",
    "kind": "write",
-   "line": 586,
+   "line": 607,
    "loc": "summary",
    "module": "scripts.qc_features"
   },
@@ -11771,7 +11825,7 @@
    "file": "field_summary.json",
    "func": "scripts.qc_features.tables",
    "kind": "write",
-   "line": 578,
+   "line": 599,
    "loc": "summary",
    "module": "scripts.qc_features"
   },
@@ -11779,7 +11833,7 @@
    "file": "field_views.png",
    "func": "scripts.qc_features.run",
    "kind": "write",
-   "line": 588,
+   "line": 609,
    "loc": "summary",
    "module": "scripts.qc_features"
   },
@@ -11787,7 +11841,7 @@
    "file": "preprocessing.png",
    "func": "scripts.qc_features.run",
    "kind": "write",
-   "line": 587,
+   "line": 608,
    "loc": "summary",
    "module": "scripts.qc_features"
   },
@@ -11795,7 +11849,7 @@
    "file": "spike_events_check.parquet",
    "func": "scripts.qc_features.run",
    "kind": "write",
-   "line": 590,
+   "line": 611,
    "loc": "summary",
    "module": "scripts.qc_features"
   },
@@ -13008,6 +13062,19 @@
     "pause_events.parquet",
     "spike_events.parquet",
     "spikes.parquet",
+    "stimulus_epochs.parquet"
+   ],
+   "write": []
+  },
+  "scripts.inventory_outputs.feature_cols": {
+   "read": [],
+   "returns": [
+    "analysis_metadata.json",
+    "cells_analysis.parquet",
+    "features.parquet",
+    "pause_cell_epochs.parquet",
+    "pause_events.parquet",
+    "spike_events.parquet",
     "stimulus_epochs.parquet"
    ],
    "write": []
@@ -20880,30 +20947,30 @@
     },
     {
      "doc": "",
-     "end": 87,
+     "end": 89,
      "kind": "function",
      "line": 60,
      "name": "summarize"
     },
     {
      "doc": "",
-     "end": 115,
+     "end": 117,
      "kind": "function",
-     "line": 90,
+     "line": 92,
      "name": "run"
     },
     {
      "doc": "",
-     "end": 131,
+     "end": 133,
      "kind": "function",
-     "line": 118,
+     "line": 120,
      "name": "verify"
     },
     {
      "doc": "",
-     "end": 149,
+     "end": 151,
      "kind": "function",
-     "line": 134,
+     "line": 136,
      "name": "main"
     }
    ],
@@ -20962,12 +21029,12 @@
     },
     {
      "lazy": true,
-     "line": 91,
+     "line": 93,
      "target": "scripts.featurize_plate"
     },
     {
      "lazy": true,
-     "line": 119,
+     "line": 121,
      "target": "pandas"
     },
     {
@@ -20976,7 +21043,7 @@
      "target": "traceback"
     }
    ],
-   "loc": 154,
+   "loc": 156,
    "path": "scripts/experiments/g2/g2_qc_sheets.py"
   },
   "scripts.featurize_plate": {
@@ -21215,38 +21282,59 @@
   "scripts.inventory_outputs": {
    "defs": [
     {
-     "doc": "",
-     "end": 67,
+     "doc": "Column prefix of a feature folder: ``features`` for ``TraceAnalysis``, ``features_<name>``",
+     "end": 64,
      "kind": "function",
-     "line": 63,
+     "line": 61,
+     "name": "feature_prefix"
+    },
+    {
+     "doc": "",
+     "end": 69,
+     "kind": "function",
+     "line": 67,
+     "name": "feature_cols"
+    },
+    {
+     "doc": "Feature folders present under ``<out_key>plate_*/raw/``: ``TraceAnalysis`` first (always",
+     "end": 78,
+     "kind": "function",
+     "line": 72,
+     "name": "feature_folders"
+    },
+    {
+     "doc": "",
+     "end": 90,
+     "kind": "function",
+     "line": 86,
      "name": "sh"
     },
     {
      "doc": "``{key: bytes}`` for every object under an ``s3://bucket/prefix/`` (keys without the bucket).",
-     "end": 77,
+     "end": 100,
      "kind": "function",
-     "line": 70,
+     "line": 93,
      "name": "s3_listing"
     },
     {
      "doc": "The inventory with ``NEW_COLS`` appended (and ``focus`` filled). All inputs are plain",
-     "end": 157,
+     "end": 186,
      "kind": "function",
-     "line": 80,
+     "line": 103,
      "name": "add_columns"
     },
     {
      "doc": "Print the summary; return the number of failed checks.",
-     "end": 225,
+     "end": 262,
      "kind": "function",
-     "line": 160,
+     "line": 189,
      "name": "check"
     },
     {
      "doc": "",
-     "end": 285,
+     "end": 323,
      "kind": "function",
-     "line": 228,
+     "line": 265,
      "name": "main"
     }
    ],
@@ -21255,46 +21343,51 @@
    "imports": [
     {
      "lazy": false,
-     "line": 34,
+     "line": 37,
      "target": "argparse"
     },
     {
      "lazy": false,
-     "line": 35,
+     "line": 38,
      "target": "glob"
     },
     {
      "lazy": false,
-     "line": 36,
+     "line": 39,
      "target": "json"
     },
     {
      "lazy": false,
-     "line": 37,
+     "line": 40,
      "target": "os"
     },
     {
      "lazy": false,
-     "line": 38,
+     "line": 41,
      "target": "subprocess"
     },
     {
      "lazy": false,
-     "line": 39,
+     "line": 42,
      "target": "sys"
     },
     {
      "lazy": false,
-     "line": 40,
+     "line": 43,
      "target": "tempfile"
     },
     {
      "lazy": true,
-     "line": 237,
+     "line": 75,
+     "target": "re"
+    },
+    {
+     "lazy": true,
+     "line": 274,
      "target": "pandas"
     }
    ],
-   "loc": 290,
+   "loc": 328,
    "path": "scripts/inventory_outputs.py"
   },
   "scripts.qc_compare": {
@@ -21436,114 +21529,114 @@
    "defs": [
     {
      "doc": "The whole movie in memory, ``(frames, H, W)``.",
-     "end": 82,
+     "end": 87,
      "kind": "function",
-     "line": 80,
+     "line": 85,
      "name": "load_movie"
     },
     {
      "doc": "",
-     "end": 89,
+     "end": 94,
      "kind": "function",
-     "line": 85,
+     "line": 90,
      "name": "even_subsample"
     },
     {
      "doc": "1-based spike/peak frames of cell ``i`` by class, plus the peak table.",
-     "end": 103,
+     "end": 108,
      "kind": "function",
-     "line": 92,
+     "line": 97,
      "name": "class_frames"
     },
     {
      "doc": "Spike-triggered average over the crop at 1-based ``frames1`` (drop shown positive), and the",
-     "end": 113,
+     "end": 118,
      "kind": "function",
-     "line": 106,
+     "line": 111,
      "name": "sta_image"
     },
     {
      "doc": "Per-pixel standard deviation of ``F[t] - F[t - lag]`` over ``n`` frames spread through the",
-     "end": 122,
+     "end": 127,
      "kind": "function",
-     "line": 116,
+     "line": 121,
      "name": "pixel_diff_sigma"
     },
     {
      "doc": "Slope of a class image on the strong-spike image over pixels with no footprint weight that",
-     "end": 137,
+     "end": 142,
      "kind": "function",
-     "line": 125,
+     "line": 130,
      "name": "spatial_slope"
     },
     {
      "doc": "Per cell: share of its spikes within ``tol`` frames of a spike of another cell whose centre",
-     "end": 160,
+     "end": 165,
      "kind": "function",
-     "line": 140,
+     "line": 145,
      "name": "neighbour_coincidence"
     },
     {
      "doc": "Everything the figures and tables need for one field (a dict).",
-     "end": 218,
+     "end": 230,
      "kind": "function",
-     "line": 163,
+     "line": 168,
      "name": "analyse"
     },
     {
      "doc": "",
-     "end": 229,
+     "end": 241,
      "kind": "function",
-     "line": 224,
+     "line": 236,
      "name": "_clean"
     },
     {
      "doc": "",
-     "end": 236,
+     "end": 248,
      "kind": "function",
-     "line": 232,
+     "line": 244,
      "name": "_shade_epochs"
     },
     {
      "doc": "",
-     "end": 393,
+     "end": 405,
      "kind": "function",
-     "line": 239,
+     "line": 251,
      "name": "cells_sheet"
     },
     {
      "doc": "",
-     "end": 439,
+     "end": 451,
      "kind": "function",
-     "line": 396,
+     "line": 408,
      "name": "preprocessing_sheet"
     },
     {
      "doc": "",
-     "end": 523,
+     "end": 537,
      "kind": "function",
-     "line": 442,
+     "line": 454,
      "name": "field_views"
     },
     {
      "doc": "",
-     "end": 580,
+     "end": 601,
      "kind": "function",
-     "line": 529,
+     "line": 543,
      "name": "tables"
     },
     {
      "doc": "",
-     "end": 591,
+     "end": 612,
      "kind": "function",
-     "line": 583,
+     "line": 604,
      "name": "run"
     },
     {
      "doc": "",
-     "end": 609,
+     "end": 630,
      "kind": "function",
-     "line": 594,
+     "line": 615,
      "name": "main"
     }
    ],
@@ -21552,106 +21645,106 @@
    "imports": [
     {
      "lazy": false,
-     "line": 46,
+     "line": 51,
      "target": "os"
     },
     {
      "lazy": false,
-     "line": 51,
+     "line": 56,
      "target": "argparse"
     },
     {
      "lazy": false,
-     "line": 52,
+     "line": 57,
      "target": "json"
     },
     {
      "lazy": false,
-     "line": 53,
+     "line": 58,
      "target": "sys"
     },
     {
      "lazy": false,
-     "line": 55,
+     "line": 60,
      "target": "numpy"
     },
     {
      "lazy": false,
-     "line": 61,
+     "line": 66,
      "target": "scripts.qc_footprints"
     },
     {
      "lazy": false,
-     "line": 62,
+     "line": 67,
      "target": "pyali.features.matlab_compat"
     },
     {
      "lazy": false,
-     "line": 63,
+     "line": 68,
      "target": "pyali.features.qc"
     },
     {
      "lazy": false,
-     "line": 64,
+     "line": 69,
      "target": "pyali.features.config.get_config"
     },
     {
      "lazy": false,
-     "line": 65,
+     "line": 70,
      "target": "pyali.features.pipeline.featurize_fov"
     },
     {
      "lazy": false,
-     "line": 66,
+     "line": 71,
      "target": "pyali.results.load_results"
     },
     {
      "lazy": true,
-     "line": 143,
+     "line": 148,
      "target": "scipy.spatial.cKDTree"
     },
     {
      "lazy": true,
-     "line": 240,
+     "line": 252,
      "target": "matplotlib"
     },
     {
      "lazy": true,
-     "line": 242,
+     "line": 254,
      "target": "matplotlib.pyplot"
     },
     {
      "lazy": true,
-     "line": 243,
+     "line": 255,
      "target": "matplotlib.lines.Line2D"
     },
     {
      "lazy": true,
-     "line": 397,
+     "line": 409,
      "target": "matplotlib"
     },
     {
      "lazy": true,
-     "line": 399,
+     "line": 411,
      "target": "matplotlib.pyplot"
     },
     {
      "lazy": true,
-     "line": 443,
+     "line": 455,
      "target": "matplotlib"
     },
     {
      "lazy": true,
-     "line": 445,
+     "line": 457,
      "target": "matplotlib.pyplot"
     },
     {
      "lazy": true,
-     "line": 530,
+     "line": 544,
      "target": "pandas"
     }
    ],
-   "loc": 614,
+   "loc": 635,
    "path": "scripts/qc_features.py"
   },
   "scripts.qc_footprints": {

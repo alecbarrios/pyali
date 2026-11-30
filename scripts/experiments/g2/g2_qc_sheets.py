@@ -75,9 +75,11 @@ def summarize(out_dir, fields):
         for src in ("own", "field_median", "none"):
             if src in S["noise"]:
                 d[f"noise_share_{t}_{src}"] = S["noise"][src][t]["noise_share"]
-        for c in ("called", "uncalled", "control"):
+        for c in ("self", "called", "uncalled", "control"):
             d[f"s_{c}"] = S["spatial_agreement"][c]["median"]
             d[f"s_{c}_cells"] = S["spatial_agreement"][c]["cells"]
+        for c in ("called", "uncalled"):
+            d[f"s_{c}_expected_if_real"] = S["spatial_agreement"][c].get("expected_if_real")
         d["sd_over_robust"] = S["noise_sd_over_robust"]["median"]
         d["neighbour_coincidence"] = S["neighbour_coincidence"]["median"]
         d["fov_name"] = r["fov_name"]

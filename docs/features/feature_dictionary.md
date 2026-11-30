@@ -9,7 +9,24 @@ No MATLAB output exists for these traces, so the port could not be compared with
 against synthetic traces with known spikes (`tests/test_features_*.py`) and against real data
 (`scripts/experiments/g1/`).
 
-Run: `python scripts/featurize_plate.py --inventory <inventory.csv> --plate 3 --out <TraceAnalysis root> --work <scratch>`.
+Run: `python scripts/featurize_plate.py --inventory <inventory.csv> --plate 3 --profile <name> --out <feature folder> --work <scratch>`.
+
+## 0. Settings profiles
+
+`--profile` is required. The profile and every setting are written to each well's
+`analysis_metadata.json`.
+
+| profile | what it changes from the package | where it was run |
+|---|---|---|
+| `package` | nothing | 443screen2 plate 3: `plate_3/raw/TraceAnalysis/` |
+| `443screen2_v1` | spike detection threshold 4.5σ instead of 6σ | 443screen2 plate 3: `plate_3/raw/TraceAnalysis_443screen2_v1/` |
+
+- A later change gets a new profile name and its own folder; earlier runs are kept for comparison.
+- `--set NAME=VALUE` overrides one setting; the run is then recorded as `<profile>+custom`.
+- Evidence behind `443screen2_v1` (cycle G2, plate 3): at 4.5σ about 1% of called spikes are expected
+  from noise (0.1% at 6σ, about 10% at 3.5σ), and 94% of cells have a spike instead of 78%.
+- `scripts/qc_features.py` draws the detection for one field under a given profile (cells across the
+  quartiles of spike SNR, spike-triggered images, detection signal with the threshold lines).
 
 ## 1. Where each input comes from
 
@@ -81,7 +98,7 @@ The protocol each field was analysed with is written to `stimulus_epochs.parquet
 
 | file | row | columns |
 |---|---|---|
-| `cells_analysis.parquet` | cell | the `cells.parquet` columns (pyali's own spike count renamed `n_spikes_pyali`); `analysis_row`, `well_analysis_row`; `SNR_step`, `SNR_spike`, `noise_std`, `exp_fit_rmse`, `normalization_baseline`, `residual_drift_range`, `residual_drift_slope_per_sec`, `residual_drift_r2`, `residual_drift_post_range`; `STA_*` (kernel availability, spike counts, onset); onset and after-hyperpolarization counters; the `qc_*` flags; `n_spikes`, `spike_start_idx`, `spike_end_idx` (rows of this cell in `spike_events.parquet`) |
+| `cells_analysis.parquet` | cell | the `cells.parquet` columns (pyali's own spike count renamed `n_spikes_pyali`); `analysis_row`, `well_analysis_row`; `SNR_step`, `SNR_spike`, `noise_std`, `exp_fit_rmse`, `normalization_baseline`, `residual_drift_range`, `residual_drift_slope_per_sec`, `residual_drift_r2`, `residual_drift_post_range`; `STA_*` (kernel availability, spike counts, onset); `kernel_source` (`own`, or `none` = no filtering; runs from cycle G2 on); onset and after-hyperpolarization counters; the `qc_*` flags; `n_spikes`, `spike_start_idx`, `spike_end_idx` (rows of this cell in `spike_events.parquet`) |
 | `spike_events.parquet` | spike | `cell_id`, `spike_index`, `spike_frames`, `onset_frames` (−1 = none), `width20/50/80_frames` and their `_rise_`/`_fall_` parts, `height`, `AHP`, `AHP_delay_frames` (−1 = none), `upstroke`, `downstroke`, `event_row` |
 | `spike_waveforms.h5` | spike | `/waveforms`: the normalized trace from −20 to +30 frames around each spike, in `event_row` order; all NaN for a spike too close to the ends |
 | `pause_cell_epochs.parquet`, `pause_events.parquet` | cell × epoch; pause | spike count, whether pauses could be evaluated, pause count; start and restart spike frames, gap, ratio |
@@ -117,10 +134,18 @@ datasets are laid out as MATLAB writes them: h5py shape `(frames, cells)` and `(
 
 ## 6. Things to know when using the features
 
-- **The detector is conservative.** Against pyali's own peak detector on the same traces (plate 3
-  well C3), it finds 99% or more of peaks above 8 robust σ, 93% at 6–7σ and 56% at 5–6σ. Cells with no
-  kernel of their own (60% of cells) are thresholded on the unfiltered high pass and find fewer.
-- **Thresholds are the package's**, unchanged.
+- **At the package's 6σ the detector is conservative.** Against pyali's own peak detector on the same
+  traces (plate 3 well C3), it finds 99% or more of peaks above 8 robust σ, 93% at 6–7σ and 56% at
+  5–6σ. At 4.5σ (profile `443screen2_v1`) it finds 96% at 5–6σ and 82% at 4.5–5σ.
+- **Cells with no kernel of their own** (60% of cells) are thresholded on the unfiltered high pass.
+  An optional setting, `kernel_fallback=field_median`, filters them with the median of the field's
+  kernels. It was tried and not adopted: 27% more spikes at a similar noise share, but 8% of the
+  strongest peaks in those cells were lost.
+- **Spikes right after a stimulus ends.** In the five frames after each stimulus ends there are 1.4×
+  (6σ) to 1.6× (4.5σ) as many spikes as the preceding rate predicts, about 0.5% of all spikes; the
+  first frames after onset are nearly empty. An abrupt fluorescence change when the stimulus light
+  switches would explain both; that is not verified. Per-epoch features are largely unaffected;
+  `AP_n_spikes` and the count bin holding each offset are.
 - **One MATLAB detail is taken from documentation only:** the width of the 3-frame Gaussian used
   before the onset search (standard deviation = one fifth of the window). It affects where the onset is
   placed, and through it height and widths.

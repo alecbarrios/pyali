@@ -40,8 +40,13 @@ control panel shows what that selection alone produces. The independent evidence
 that carry no footprint weight: ``s`` in the panel titles is the regression slope of the class
 image on the 6-sigma image over such pixels that respond reliably in the 6-sigma image. It is
 near 0 for noise and near the ratio of spike sizes for real spikes, and is given with its
-standard error; it is blank when the cell has fewer than ``MIN_REF`` strong spikes or too few
-such pixels.
+standard error; it is blank when the cell has too few strong spikes or too few such pixels.
+
+``s`` is biased low: the pixels are chosen because they are bright in the reference image, which
+inflates the reference there. To calibrate it, the strong spikes are split in two: the reference
+is the image of every second strong spike, and ``self`` is the slope of the image of the other
+half on it. If a class were as real as the strong spikes, its ``s`` would be about ``self`` times
+the ratio of mean spike heights (given in the tables as ``expected_if_real``).
 """
 import os
 
@@ -69,7 +74,7 @@ INK, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#c9c9c9"
 C_STRONG, C_CALLED, C_UNCALLED, C_LOW, C_PYALI, C_EPOCH = "#f47230", "#00b894", "#8a8a8a", "#257de0", "#9a9a9a", "#dbe9fb"
 FLOOR, STRONG = 3.5, 6.0
 CLASSES = ("strong", "called", "uncalled", "control")
-MIN_REF, MIN_EVENTS, MIN_PIXELS = 20, 10, 8
+MIN_REF, MIN_EVENTS, MIN_PIXELS = 15, 10, 8      # MIN_REF: strong spikes in each half
 Z_MAX = 6.0                                    # colour range of the spike-triggered images, in standard errors
 STA_LAG, STA_MAX = 8, 150
 
@@ -184,22 +189,29 @@ def analyse(results_dir, mat, movie_path, profile="443screen2_v1", overrides=Non
                 raise RuntimeError(f"cell {cid[i]}: peak classes do not reproduce the detected spikes")
 
     # spatial agreement for every cell with enough events (small crop)
-    slopes = {c: np.full(n, np.nan) for c in CLASSES[1:]}
-    slope_se = {c: np.full(n, np.nan) for c in CLASSES[1:]}
+    kinds = CLASSES[1:] + ("self",)
+    slopes = {c: np.full(n, np.nan) for c in kinds}
+    slope_se = {c: np.full(n, np.nan) for c in kinds}
     n_ev = {c: np.zeros(n, int) for c in CLASSES}
+    mean_height = {c: np.full(n, np.nan) for c in ("strong", "called", "uncalled")}
     for i in range(n):
         if frames[i] is None:
             continue
         for c in CLASSES:
             n_ev[c][i] = frames[i][c].size
-        if frames[i]["strong"].size < MIN_REF:
+        for c in mean_height:
+            h = peaks[i]["height"][peaks[i]["cls"] == c]
+            if h.size:
+                mean_height[c][i] = float(h.mean())
+        strong = frames[i]["strong"]
+        if strong.size < 2 * MIN_REF:
             continue
         r0, c0 = qf.crop_window(R.centers[i], H, W, stat_crop)
-        ref, n_ref = sta_image(movie, frames[i]["strong"], r0, c0, stat_crop)
+        ref, n_ref = sta_image(movie, strong[0::2], r0, c0, stat_crop)           # reference: every second strong spike
         sig = pixel_diff_sigma(movie, r0, c0, stat_crop, seed=i)
         weightless = R.footprints.plane(i)[r0:r0 + stat_crop, c0:c0 + stat_crop] == 0
-        for c in CLASSES[1:]:
-            img, k = sta_image(movie, frames[i][c], r0, c0, stat_crop)
+        for c in kinds:
+            img, k = sta_image(movie, strong[1::2] if c == "self" else frames[i][c], r0, c0, stat_crop)
             if c == "control" and img is not None:
                 img = -img
             slopes[c][i], slope_se[c][i], _ = spatial_slope(ref, n_ref, img, k, weightless, sig)
@@ -214,7 +226,7 @@ def analyse(results_dir, mat, movie_path, profile="443screen2_v1", overrides=Non
     share, n_nb = neighbour_coincidence(R.centers, spikes)
     rows, quart = qc.pick_cells(ca.SNR_spike.to_numpy(), ca.n_spikes.to_numpy() > 0, per_quartile)
     return dict(cfg=cfg, R=R, out=out, movie=movie, frames=frames, peaks=peaks, flipped=flipped, spikes=spikes,
-                slopes=slopes, slope_se=slope_se, n_ev=n_ev, control=ctrl, robust_noise=robust,
+                slopes=slopes, slope_se=slope_se, n_ev=n_ev, mean_height=mean_height, control=ctrl, robust_noise=robust,
                 neighbour_share=share, n_neighbours=n_nb, picked=rows, quartile=quart, crop=crop, H=H, W=W)
 
 
@@ -489,15 +501,16 @@ def field_views(A, out_png, dpi=130):
     ax.set_yscale("log")
     ax.axvline(thr, color=C_CALLED, lw=1.0), ax.axvline(STRONG, color=MUTED, lw=0.9, ls=(0, (4, 2)))
     ax.set_xlabel("peak height of the detection signal (σ)", fontsize=8), ax.set_ylabel("peaks per 0.25σ", fontsize=8)
-    ax.set_title(f"Peak heights: trace against its sign-flipped copy\n(green line = threshold {thr:g}σ; dashed = {STRONG:g}σ)",
-                 fontsize=9, loc="left", color=INK)
+    ax.set_title(f"Peak heights: trace against its sign-flipped copy (green = {thr:g}σ, dashed = {STRONG:g}σ)\n"
+                 "Flipped peaks include the troughs that follow spikes, so they are not all noise",
+                 fontsize=8.5, loc="left", color=INK)
     ax.legend(frameon=False, fontsize=7)
     _clean(ax)
     # spatial agreement
     ax = fig.add_subplot(gs[2, 1])
     b2 = np.linspace(-0.6, 1.4, 41)
-    for c, col, lab in (("called", C_CALLED, f"spikes {thr:g}–{STRONG:g}σ"), ("uncalled", C_UNCALLED, f"uncalled {FLOOR:g}–{thr:g}σ"),
-                        ("control", C_STRONG, "sign-flipped control")):
+    for c, col, lab in (("self", INK, f"other half of the ≥{STRONG:g}σ spikes"), ("called", C_CALLED, f"spikes {thr:g}–{STRONG:g}σ"),
+                        ("uncalled", C_UNCALLED, f"uncalled {FLOOR:g}–{thr:g}σ"), ("control", C_STRONG, "sign-flipped control")):
         v = A["slopes"][c]
         v = v[np.isfinite(v)]
         if v.size:
@@ -505,7 +518,8 @@ def field_views(A, out_png, dpi=130):
                     label=f"{lab}: median {np.median(v):.2f} ({v.size} cells)")
     ax.axvline(0, color=GRID, lw=0.8)
     ax.set_xlabel("s: agreement with the ≥6σ image on pixels outside the footprint", fontsize=8), ax.set_ylabel("cells", fontsize=8)
-    ax.set_title("Spatial agreement of weaker events (0 = noise, 1 = same as strong spikes)", fontsize=9, loc="left", color=INK)
+    ax.set_title("Agreement with strong spikes outside the footprint\n(0 = noise; black = strong spikes against themselves)",
+                 fontsize=8.5, loc="left", color=INK)
     ax.legend(frameon=False, fontsize=7)
     _clean(ax)
     # noise estimates
@@ -515,9 +529,9 @@ def field_views(A, out_png, dpi=130):
     ratio = sd[ok] / rb[ok]
     ax.hist(np.clip(ratio, 0.8, 1.6), bins=np.linspace(0.8, 1.6, 41), color=C_LOW)
     ax.axvline(1.0, color=GRID, lw=0.8)
-    ax.set_xlabel("detection noise: standard deviation ÷ robust estimate (baseline windows)", fontsize=8), ax.set_ylabel("cells", fontsize=8)
-    ax.set_title(f"Noise estimate (median ratio {np.median(ratio):.3f}; above 1.1 in {100 * (ratio > 1.1).mean():.1f}% of cells)",
-                 fontsize=9, loc="left", color=INK)
+    ax.set_xlabel("detection noise: standard deviation ÷ robust estimate", fontsize=8), ax.set_ylabel("cells", fontsize=8)
+    ax.set_title(f"Noise estimate\n(median ratio {np.median(ratio):.3f}; above 1.1 in {100 * (ratio > 1.1).mean():.1f}% of cells)",
+                 fontsize=8.5, loc="left", color=INK)
     _clean(ax)
     fig.savefig(out_png)
     plt.close(fig)
@@ -537,7 +551,7 @@ def tables(A, out_dir):
                  kernel_source=str(ca.kernel_source[i]), neighbour_coincidence=float(A["neighbour_share"][i]))
         for c in CLASSES:
             d[f"n_{c}"] = int(A["n_ev"][c][i])
-        for c in CLASSES[1:]:
+        for c in CLASSES[1:] + ("self",):
             d[f"s_{c}"], d[f"s_{c}_se"] = float(A["slopes"][c][i]), float(A["slope_se"][c][i])
         rows.append(d)
     pd.DataFrame(rows).to_csv(os.path.join(out_dir, "cells.csv"), index=False)
@@ -562,6 +576,13 @@ def tables(A, out_dir):
         v = v[np.isfinite(v)]
         return dict(cells=int(v.size), median=float(np.median(v)) if v.size else None,
                     p25=float(np.percentile(v, 25)) if v.size else None, p75=float(np.percentile(v, 75)) if v.size else None)
+    spatial = {c: stat(A["slopes"][c]) for c in CLASSES[1:] + ("self",)}
+    have = np.isfinite(A["slopes"]["self"])
+    for c in ("called", "uncalled"):                 # what s would be if the class were as real as the strong spikes
+        m = have & np.isfinite(A["slopes"][c])
+        ratio = A["mean_height"][c][m] / A["mean_height"]["strong"][m]
+        spatial[c]["expected_if_real"] = float(np.median(A["slopes"]["self"][m] * ratio)) if m.any() else None
+        spatial[c]["height_ratio_to_strong"] = float(np.median(ratio)) if m.any() else None
     sd, rb = np.asarray(I["detection_noise"], float), A["robust_noise"]
     ok = np.isfinite(sd) & np.isfinite(rb) & (rb > 0) & qp
     share = A["neighbour_share"][qp & (ca.n_spikes.to_numpy() >= 5) & (A["n_neighbours"] > 0)]
@@ -570,7 +591,7 @@ def tables(A, out_dir):
              n_cells=int(len(ca)), n_qc_pass=int(qp.sum()), n_cells_with_spikes=int((ca.n_spikes > 0).sum()),
              n_spikes=int(ca.n_spikes.sum()), kernel_source={k: int(v) for k, v in zip(*np.unique(src, return_counts=True))},
              events={c: int(A["n_ev"][c][qp].sum()) for c in CLASSES},
-             noise=noise, spatial_agreement={c: stat(A["slopes"][c]) for c in CLASSES[1:]},
+             noise=noise, spatial_agreement=spatial,
              noise_sd_over_robust=dict(median=float(np.median(sd[ok] / rb[ok])), share_above_1p1=float((sd[ok] / rb[ok] > 1.1).mean())),
              neighbour_coincidence=dict(cells=int(share.size), median=float(np.nanmedian(share)) if share.size else None,
                                         share_of_cells_above_0p2=float((share > 0.2).mean()) if share.size else None),
