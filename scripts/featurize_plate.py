@@ -83,13 +83,16 @@ def run_field(job):
     t0 = time.time()
     rec = dict(well=job["well"], fov=job["fov"], fov_name=job["fov_name"], fov_id=job["fov_id"], status="ok", error="")
     try:
-        if not job["force"] and fio.fov_is_done(job["folder"]):
+        from pyali.features.config import get_config
+        cfg = get_config(job["profile"], job["overrides"])
+        settings = dict(cfg.as_dict(), baseline_windows_from=job["baseline"])
+        if not job["force"] and fio.fov_is_done(job["folder"], settings):
             done = json.load(open(os.path.join(job["folder"], fio.DONE)))
             rec["status"] = "skipped (done)"
         else:
             hook = package_rule_baseline if job["baseline"] == "package-rule" else None
-            out = featurize_fov(job["results_dir"], job["output_data_mat"], protocol_hook=hook)
-            done = fio.save_fov(out, job["folder"], job["fov_name"])
+            out = featurize_fov(job["results_dir"], job["output_data_mat"], cfg=cfg, protocol_hook=hook)
+            done = fio.save_fov(out, job["folder"], job["fov_name"], settings)
         rec.update(done["summary"])
         rec["stimulus_signature"] = json.dumps(done["stimulus_signature"])
     except Exception as e:                                                  # recorded; the run goes on
@@ -111,11 +114,27 @@ def main(argv=None):
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 8) - 8))
     ap.add_argument("--s3-mount", default="/mnt/s3ab", help="local mount of the bucket, for reading inputs")
     ap.add_argument("--baseline", choices=("pyali", "package-rule"), default="pyali")
+    ap.add_argument("--profile", required=True,
+                    help="settings profile (pyali.features.config.PROFILES): 'package' = the MATLAB package's "
+                         "settings, '443screen2_v1' = the tuned profile. Required: there is no silent default.")
+    ap.add_argument("--set", dest="overrides", action="append", default=[], metavar="NAME=VALUE",
+                    help="override one setting of the profile (repeatable); the profile is then recorded as "
+                         "'<profile>+custom'")
     ap.add_argument("--force", action="store_true", help="redo fields and wells that are already done")
     a = ap.parse_args(argv)
 
     from pyali.features import io as fio
-    from pyali.features.config import SOURCE, VERSION, FeatureConfig
+    from pyali.features.config import SOURCE, VERSION, get_config
+    overrides = {}
+    for item in a.overrides:
+        name, sep, raw = item.partition("=")
+        if not sep or not raw:
+            ap.error(f"--set expects NAME=VALUE, got {item!r}")
+        overrides[name.strip()] = raw.strip()
+    try:
+        cfg = get_config(a.profile, overrides)
+    except ValueError as e:
+        ap.error(str(e))
 
     os.makedirs(a.work, exist_ok=True)
     inv = a.inventory
@@ -153,7 +172,7 @@ def main(argv=None):
                              results_dir=to_local(r["out_s3_dir"], a.s3_mount).rstrip("/"),
                              output_data_mat=to_local(r["raw_output_data_mat"], a.s3_mount),
                              folder=os.path.join(a.work, "fields", f"Well_{w}", r["fov_name"]),
-                             baseline=a.baseline, force=a.force))
+                             baseline=a.baseline, force=a.force, profile=a.profile, overrides=overrides))
     for j in jobs:
         if not j["output_data_mat"]:
             raise SystemExit(f"{j['fov_name']}: no output_data.mat in the inventory")
@@ -161,7 +180,8 @@ def main(argv=None):
     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     t0 = time.time()
     print(f"[features] plate {a.plate}: {len(jobs)} fields in {len(todo)} wells, {a.jobs} at a time; "
-          f"baseline windows: {a.baseline}; commit {sha[:7]}", flush=True)
+          f"baseline windows: {a.baseline}; profile {cfg.profile} (threshold {cfg.spike_snr_threshold:g} sigma, "
+          f"kernel fallback {cfg.kernel_fallback}); commit {sha[:7]}", flush=True)
 
     records = []
     left = {w: len(rs) for w, rs in todo.items()}
@@ -173,7 +193,7 @@ def main(argv=None):
         well_dir = os.path.join(local_out, f"Well_{well}")
         meta = fio.write_well(folders, well_dir, dict(
             plate=str(a.plate), well=well, analysis_version=VERSION, source=SOURCE, pyali_features_git=sha,
-            baseline_windows_from=a.baseline, settings=FeatureConfig().as_dict(), inventory=a.inventory,
+            baseline_windows_from=a.baseline, profile=cfg.profile, settings=cfg.as_dict(), inventory=a.inventory,
             command=[os.path.relpath(__file__, _REPO)] + list(sys.argv[1:])))
         if to_s3:
             dest = f"{a.out.rstrip('/')}/Well_{well}/"
@@ -217,6 +237,7 @@ def main(argv=None):
     summary = dict(plate=str(a.plate), out=a.out, started=started,
                    finished=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), minutes=round((time.time() - t0) / 60, 2),
                    pyali_features_git=sha, analysis_version=VERSION, source=SOURCE, baseline_windows_from=a.baseline,
+                   profile=cfg.profile, settings=cfg.as_dict(),
                    jobs=a.jobs, n_fields=len(jobs), n_failed=n_failed,
                    failed=[dict(fov_name=r["fov_name"], error=r["error"], traceback=r.get("traceback", ""))
                            for r in records if r["status"] == "FAILED"],

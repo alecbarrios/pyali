@@ -24,7 +24,10 @@ existing column and row as it is and appends, per row:
   file (``features_parquet`` ...), for the per-cell features of ``scripts/featurize_plate.py`` in
   ``<out-root>/plate_<N>/raw/TraceAnalysis/Well_<well>/``. These files hold a whole well, so a
   well's rows share the same paths; a row is ``done`` when its well is complete and the well's
-  ``analysis_metadata.json`` lists the field. ``features_git`` is the commit that made them.
+  ``analysis_metadata.json`` lists the field. ``features_git`` is the commit that made them and
+  ``features_profile`` the settings profile (``package`` = the MATLAB package's settings).
+  A second feature run kept next to the first, in ``TraceAnalysis_<name>/``, gets the same set
+  of columns under the prefix ``features_<name>_`` (e.g. ``features_443screen2_v1_parquet``).
 
 Everything is read from S3 listings and the run's own records (``aws s3 ls`` / ``aws s3 cp``),
 so each path written is one that exists. Columns this script owns are recomputed, so it can be
@@ -45,18 +48,38 @@ OUT_FILES = (("out_cells_parquet", "cells.parquet"), ("out_cells_csv", "cells.cs
              ("out_spikes_parquet", "spikes.parquet"), ("out_signals_h5", "signals.h5"),
              ("out_fov_metadata_json", "fov_metadata.json"))
 META_COLS = ("pyali_git", "profile", "ws_percentile", "n_frames_analyzed", "n_cells")
-FEATURE_FILES = (("features_parquet", "features.parquet"), ("features_cells_analysis_parquet", "cells_analysis.parquet"),
-                 ("features_spike_events_parquet", "spike_events.parquet"),
-                 ("features_spike_waveforms_h5", "spike_waveforms.h5"),
-                 ("features_pause_cell_epochs_parquet", "pause_cell_epochs.parquet"),
-                 ("features_pause_events_parquet", "pause_events.parquet"),
-                 ("features_processed_signals_h5", "processed_signals.h5"),
-                 ("features_stimulus_epochs_parquet", "stimulus_epochs.parquet"),
-                 ("features_metadata_json", "analysis_metadata.json"))
+FEATURE_FILES = (("parquet", "features.parquet"), ("cells_analysis_parquet", "cells_analysis.parquet"),
+                 ("spike_events_parquet", "spike_events.parquet"), ("spike_waveforms_h5", "spike_waveforms.h5"),
+                 ("pause_cell_epochs_parquet", "pause_cell_epochs.parquet"),
+                 ("pause_events_parquet", "pause_events.parquet"), ("processed_signals_h5", "processed_signals.h5"),
+                 ("stimulus_epochs_parquet", "stimulus_epochs.parquet"), ("metadata_json", "analysis_metadata.json"))
 FEATURE_DIR, FEATURE_MARKER = "TraceAnalysis", "analysis_complete.txt"
-FEATURE_COLS = ["features_status", "features_s3_dir"] + [c for c, _ in FEATURE_FILES] + ["features_git"]
-NEW_COLS = (["raw_s3_dir"] + [c for c, _ in RAW_FILES] + ["fov", "fov_index", "fov_id", "pyali_status", "out_s3_dir"]
-            + [c for c, _ in OUT_FILES] + list(META_COLS) + ["focus_well_median", "suspect_defocus"] + FEATURE_COLS)
+BASE_COLS = (["raw_s3_dir"] + [c for c, _ in RAW_FILES] + ["fov", "fov_index", "fov_id", "pyali_status", "out_s3_dir"]
+             + [c for c, _ in OUT_FILES] + list(META_COLS) + ["focus_well_median", "suspect_defocus"])
+
+
+def feature_prefix(folder):
+    """Column prefix of a feature folder: ``features`` for ``TraceAnalysis``, ``features_<name>``
+    for ``TraceAnalysis_<name>``."""
+    return "features" if folder == FEATURE_DIR else "features_" + folder[len(FEATURE_DIR) + 1:]
+
+
+def feature_cols(folder=FEATURE_DIR):
+    p = feature_prefix(folder)
+    return [f"{p}_status", f"{p}_s3_dir"] + [f"{p}_{c}" for c, _ in FEATURE_FILES] + [f"{p}_git", f"{p}_profile"]
+
+
+def feature_folders(outs, out_key):
+    """Feature folders present under ``<out_key>plate_*/raw/``: ``TraceAnalysis`` first (always
+    listed, so its columns exist even before any feature run), then ``TraceAnalysis_<name>``."""
+    import re
+    pat = re.compile(re.escape(out_key) + r"plate_[^/]+/" + VARIANT + r"/(" + FEATURE_DIR + r"(?:_[^/]+)?)/Well_")
+    found = {m.group(1) for m in (pat.match(k) for k in outs) if m}
+    return [FEATURE_DIR] + sorted(found - {FEATURE_DIR})
+
+
+FEATURE_COLS = feature_cols()
+NEW_COLS = BASE_COLS + FEATURE_COLS
 VARIANT = "raw"
 
 
@@ -85,9 +108,10 @@ def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, ou
     ``fov_index``: the wells' ``fov_index.csv`` rows with a ``run_id`` column. ``meta``:
     ``{(plate, well, fov_name): fov_metadata dict}``. ``focus``: the plates' ``focus_report.csv``
     rows with a ``plate`` column. ``out_key``: key prefix of the outputs root, ending in ``/``.
-    ``feature_meta``: ``{(plate, well): analysis_metadata dict}`` of the wells that have features."""
+    ``feature_meta``: ``{(folder, plate, well): analysis_metadata dict}`` of the wells that have
+    features, ``folder`` being ``TraceAnalysis`` or ``TraceAnalysis_<name>``."""
     bk = f"s3://{bucket}/"
-    orig_cols = [c for c in inv.columns if c not in NEW_COLS]
+    orig_cols = [c for c in inv.columns if c not in BASE_COLS and not c.startswith("features_")]
     m = inv[orig_cols].copy()
     if not m.src_dir.str.startswith(mount_prefix).all():
         raise SystemExit(f"every src_dir must start with {mount_prefix}")
@@ -136,25 +160,30 @@ def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, ou
         m.loc[m.include != "True", c] = ""
     m["focus"] = m["_focus"]
 
-    # per-cell features: one folder per well (scripts/featurize_plate.py)
+    # per-cell features: one folder per well and feature run (scripts/featurize_plate.py)
     feature_meta = feature_meta or {}
-    frows = []
-    for r in m.itertuples():
-        d = {c: "" for c in FEATURE_COLS}
-        d["features_status"] = "not run"
-        fm = feature_meta.get((r.plate, r.well))
-        wd = f"{out_key}plate_{r.plate}/{VARIANT}/{FEATURE_DIR}/Well_{r.well}/"
-        if (fm is not None and r.include == "True" and outs.get(wd + FEATURE_MARKER, 0) > 0
-                and r.fov_name in {f["fov_name"] for f in fm.get("fields", [])}):
-            d["features_status"] = "done" if all(outs.get(wd + f, 0) > 0 for _, f in FEATURE_FILES) else "INCOMPLETE"
-            d["features_s3_dir"] = bk + wd
-            for col, f in FEATURE_FILES:
-                d[col] = bk + wd + f if (wd + f) in outs else ""
-            d["features_git"] = fm.get("pyali_features_git", "")
-        frows.append(d)
-    for c in FEATURE_COLS:
-        m[c] = [d[c] for d in frows]
-    return m[orig_cols + NEW_COLS]
+    folders = feature_folders(outs, out_key)
+    for folder in folders:
+        p = feature_prefix(folder)
+        cols = feature_cols(folder)
+        frows = []
+        for r in m.itertuples():
+            d = {c: "" for c in cols}
+            d[f"{p}_status"] = "not run"
+            fm = feature_meta.get((folder, r.plate, r.well))
+            wd = f"{out_key}plate_{r.plate}/{VARIANT}/{folder}/Well_{r.well}/"
+            if (fm is not None and r.include == "True" and outs.get(wd + FEATURE_MARKER, 0) > 0
+                    and r.fov_name in {f["fov_name"] for f in fm.get("fields", [])}):
+                d[f"{p}_status"] = "done" if all(outs.get(wd + f, 0) > 0 for _, f in FEATURE_FILES) else "INCOMPLETE"
+                d[f"{p}_s3_dir"] = bk + wd
+                for c, f in FEATURE_FILES:
+                    d[f"{p}_{c}"] = bk + wd + f if (wd + f) in outs else ""
+                d[f"{p}_git"] = fm.get("pyali_features_git", "")
+                d[f"{p}_profile"] = fm.get("profile", "package")          # runs before profiles existed
+            frows.append(d)
+        for c in cols:
+            m[c] = [d[c] for d in frows]
+    return m[orig_cols + BASE_COLS + [c for folder in folders for c in feature_cols(folder)]]
 
 
 def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key, feature_meta=None):
@@ -167,7 +196,7 @@ def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key, feature_m
         bad += not ok
         print(("  " if ok else "  FAILED: ") + text)
 
-    orig = [c for c in inv.columns if c not in NEW_COLS]
+    orig = [c for c in inv.columns if c not in BASE_COLS and not c.startswith("features_")]
     changed = {c: int((master[c].values != inv[c].values).sum()) for c in orig}
     changed = {c: n for c, n in changed.items() if n}
     line(f"rows {len(master)}, columns {len(master.columns)}; existing columns changed: {changed or 'none'}",
@@ -179,7 +208,9 @@ def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key, feature_m
          f"excluded rows with outputs: {int((~inc & (master.out_s3_dir != '')).sum())}",
          bool(((master.pyali_status == "done") == inc).all()))
     known = {bk + k for k in raw} | {bk + k for k in outs}
-    cols = [c for c, _ in RAW_FILES] + [c for c, _ in OUT_FILES] + [c for c, _ in FEATURE_FILES]
+    folders = feature_folders(outs, out_key)
+    fcols = [f"{feature_prefix(fd)}_{c}" for fd in folders for c, _ in FEATURE_FILES]
+    cols = [c for c, _ in RAW_FILES] + [c for c, _ in OUT_FILES] + fcols
     vals = [v for c in cols for v in master[c] if v]
     missing = sum(v not in known for v in vals)
     line(f"file paths written: {len(vals)}; not on S3: {missing}", missing == 0)
@@ -208,19 +239,25 @@ def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key, feature_m
     line(f"fov equals burst: {int((done.fov == done.burst).sum())} of {len(done)}; fov_id unique: "
          f"{done.fov_id.nunique() == len(done)}", bool((done.fov == done.burst).all()) and done.fov_id.nunique() == len(done))
     line(f"focus filled: {int((master.focus != '').sum())}; suspect_defocus: {master.suspect_defocus.value_counts().to_dict()}")
-    fst = master.features_status.value_counts().to_dict()
-    line(f"features_status: {fst}", "INCOMPLETE" not in fst)
-    for (plate, well), fm in sorted((feature_meta or {}).items()):
+    for folder in folders:
+        p = feature_prefix(folder)
+        fst = master[f"{p}_status"].value_counts().to_dict()
+        prof = sorted(set(master[f"{p}_profile"]) - {""})
+        line(f"{folder}: status {fst}; profile {prof}; commit {sorted({g[:7] for g in master[f'{p}_git'] if g})}",
+             "INCOMPLETE" not in fst)
+    for (folder, plate, well), fm in sorted((feature_meta or {}).items()):
+        p = feature_prefix(folder)
         rows = master[(master.plate == plate) & (master.well == well)]
-        fdone = rows[rows.features_status == "done"]
+        fdone = rows[rows[f"{p}_status"] == "done"]
         n_cells = int(fdone.n_cells.astype(int).sum()) if len(fdone) else 0
         ok = (len(fdone) == int((rows.pyali_status == "done").sum()) == int(fm.get("n_fovs", -1))
               and n_cells == int(fm.get("n_cells", -1)))
-        line(f"features plate {plate} well {well}: {len(fdone)} fields, {n_cells} cells "
+        line(f"{folder} plate {plate} well {well}: {len(fdone)} fields, {n_cells} cells "
              f"(metadata: {fm.get('n_fovs')} fields, {fm.get('n_cells')} cells)", ok)
-    feat_objs = {bk + k for k in outs if f"/{VARIANT}/{FEATURE_DIR}/Well_" in k and not k.endswith("/" + FEATURE_MARKER)}
-    flisted = set(master[[c for c, _ in FEATURE_FILES]].values.ravel())
-    line(f"feature objects under plate_*/{VARIANT}/{FEATURE_DIR}/Well_*: {len(feat_objs)}; in the inventory: "
+    feat_objs = {bk + k for k in outs if any(f"/{VARIANT}/{fd}/Well_" in k for fd in folders)
+                 and not k.endswith("/" + FEATURE_MARKER)}
+    flisted = set(master[fcols].values.ravel())
+    line(f"feature objects under plate_*/{VARIANT}/TraceAnalysis*/Well_*: {len(feat_objs)}; in the inventory: "
          f"{len(feat_objs & flisted)}", feat_objs <= flisted)
     return bad
 
@@ -261,10 +298,11 @@ def main(argv=None):
         dest = os.path.join(work, f"plate_{p}")
         sh(["aws", "s3", "cp", src + "/", dest, "--recursive", "--only-show-errors", "--exclude", "*",
             "--include", "Well_*/*/fov_metadata.json", "--include", "_runs/focus_report.csv",
-            "--include", "_runs/*/fov_index.csv", "--include", f"{FEATURE_DIR}/Well_*/analysis_metadata.json"])
-        for f in glob.glob(os.path.join(dest, FEATURE_DIR, "Well_*", "analysis_metadata.json")):
+            "--include", "_runs/*/fov_index.csv", "--include", f"{FEATURE_DIR}*/Well_*/analysis_metadata.json"])
+        for f in glob.glob(os.path.join(dest, FEATURE_DIR + "*", "Well_*", "analysis_metadata.json")):
+            parts = f.split(os.sep)
             with open(f) as fh:
-                feature_meta[(p, f.split(os.sep)[-2][5:])] = json.load(fh)
+                feature_meta[(parts[-3], p, parts[-2][5:])] = json.load(fh)
         for f in glob.glob(os.path.join(dest, "_runs", "*", "fov_index.csv")):
             fi.append(pd.read_csv(f, dtype=str, keep_default_na=False).assign(run_id=os.path.basename(os.path.dirname(f))))
         fr.append(pd.read_csv(os.path.join(dest, "_runs", "focus_report.csv"), dtype=str, keep_default_na=False).assign(plate=p))

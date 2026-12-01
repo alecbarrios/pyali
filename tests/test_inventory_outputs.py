@@ -73,14 +73,14 @@ def test_missing_and_incomplete_outputs_are_flagged():
     assert io_.check(inv, m, raw, outs, {k: v for k, v in meta.items()}, "bucket", MOUNT, OUT) > 0
 
 
-def _with_features(outs, names, complete=True):
-    wd = f"{OUT}plate_1/raw/TraceAnalysis/Well_A1/"
+def _with_features(outs, names, complete=True, folder="TraceAnalysis", **meta):
+    wd = f"{OUT}plate_1/raw/{folder}/Well_A1/"
     for _, f in io_.FEATURE_FILES:
         outs[wd + f] = 9
     if complete:
         outs[wd + io_.FEATURE_MARKER] = 4
-    return {("1", "A1"): dict(pyali_features_git="feedc0de", n_fovs=2, n_cells=15,
-                              fields=[dict(fov_name=names[0]), dict(fov_name=names[1])])}
+    return {(folder, "1", "A1"): dict(dict(pyali_features_git="feedc0de", n_fovs=2, n_cells=15,
+                                           fields=[dict(fov_name=names[0]), dict(fov_name=names[1])]), **meta)}
 
 
 def test_feature_columns_follow_the_well_folder():
@@ -109,7 +109,31 @@ def test_features_without_the_completion_marker_or_a_file_are_not_done():
     m = io_.add_columns(inv, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm)
     assert list(m.features_status[:2]) == ["INCOMPLETE", "INCOMPLETE"] and m.features_spike_events_parquet[0] == ""
     assert io_.check(inv, m, raw, outs, meta, "bucket", MOUNT, OUT, fm) > 0
-    fm[("1", "A1")]["fields"] = [dict(fov_name=inv.fov_name[0])]                    # a field the well does not list
+    fm[("TraceAnalysis", "1", "A1")]["fields"] = [dict(fov_name=inv.fov_name[0])]                    # a field the well does not list
     outs[wd + "spike_events.parquet"] = 9
     m = io_.add_columns(inv, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm)
     assert list(m.features_status) == ["done", "not run", "not run"]
+
+
+def test_a_second_feature_run_gets_its_own_columns():
+    inv, raw, outs, fov_index, meta, focus = _fixture()
+    fm = _with_features(outs, list(inv.fov_name))
+    fm.update(_with_features(outs, list(inv.fov_name), folder="TraceAnalysis_443screen2_v1", profile="443screen2_v1",
+                             pyali_features_git="0ddba11"))
+    assert io_.feature_folders(outs, OUT) == ["TraceAnalysis", "TraceAnalysis_443screen2_v1"]
+    m = io_.add_columns(inv, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm)
+    new = io_.feature_cols("TraceAnalysis_443screen2_v1")
+    assert list(m.columns) == list(inv.columns) + io_.NEW_COLS + new and new[0] == "features_443screen2_v1_status"
+    assert list(m.features_status) == list(m.features_443screen2_v1_status) == ["done", "done", "not run"]
+    assert m.features_parquet[0].endswith("/TraceAnalysis/Well_A1/features.parquet")
+    assert m.features_443screen2_v1_parquet[0].endswith("/TraceAnalysis_443screen2_v1/Well_A1/features.parquet")
+    assert (m.features_profile[0], m.features_443screen2_v1_profile[0]) == ("package", "443screen2_v1")
+    assert (m.features_git[0], m.features_443screen2_v1_git[0]) == ("feedc0de", "0ddba11")
+    assert io_.check(inv, m, raw, outs, meta, "bucket", MOUNT, OUT, fm) == 0
+    assert io_.add_columns(m, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm).equals(m)
+    # the first run alone again: the second set's columns go away with its files
+    for k in [k for k in outs if "TraceAnalysis_443screen2_v1" in k]:
+        del outs[k]
+    back = io_.add_columns(m, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT,
+                           {k: v for k, v in fm.items() if k[0] == "TraceAnalysis"})
+    assert list(back.columns) == list(inv.columns) + io_.NEW_COLS

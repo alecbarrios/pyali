@@ -105,6 +105,12 @@ def sta_kernel(highpass, baseline_frames, valid_preprocessing, cfg):
     ``+kernel_half_width`` around the peak (200-234). A cell with no usable spike keeps a delta
     kernel (72-73).
 
+    With ``cfg.kernel_fallback == 'field_median'`` (not in the package) every cell left with the
+    delta kernel gets the median of the field's own kernels instead, each scaled to unit peak
+    first so that large spikes do not dominate; the detection threshold is relative to the
+    filtered noise, so the kernel's scale does not matter. ``info['kernel_source']`` says which
+    kernel each cell has: ``'own'``, ``'field_median'`` or ``'none'`` (delta).
+
     Returns ``(kernel float32 (N, 2*half+1), info)``.
     """
     H = np.asarray(highpass)
@@ -174,4 +180,17 @@ def sta_kernel(highpass, baseline_frames, valid_preprocessing, cfg):
             continue
         kernel[i] = new.astype(np.float32)
         info["kernel_available"][i] = True
+    own = info["kernel_available"]
+    source = np.where(own, "own", "none").astype(object)
+    info["field_kernel"] = None
+    if cfg.kernel_fallback == "field_median" and int(own.sum()) >= cfg.kernel_fallback_min_cells:
+        K = kernel[own].astype(np.float64)
+        peak = K[:, half]
+        ok = np.isfinite(peak) & (peak > 0)
+        if int(ok.sum()) >= cfg.kernel_fallback_min_cells:
+            field = np.median(K[ok] / peak[ok, None], axis=0)
+            kernel[~own] = field.astype(np.float32)
+            source[~own] = "field_median"
+            info["field_kernel"] = field
+    info["kernel_source"] = source
     return kernel, info

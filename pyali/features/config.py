@@ -1,11 +1,23 @@
-"""Analysis settings of the Optopatch_analysis 2.7 per-cell stage, unchanged.
+"""Analysis settings of the per-cell stage, and the named profiles that change them.
 
-Values are those of ``make_trace_analysis_config_v2.m`` (cited ``C:<line>``), the defaults inside
+The dataclass defaults are those of Optopatch_analysis 2.7, unchanged: values of
+``make_trace_analysis_config_v2.m`` (cited ``C:<line>``), the defaults inside
 ``traces_extract_features.m`` for the fields that file does not set (``TEF:<line>``), and the
 80-frame median filter the package keeps in its protocol struct
 (``make_protocol_double_ramp_800Hz.m:97``). Lengths are in frames, as in the package. Nothing here
 describes the stimulus or the recording: that is :mod:`pyali.features.protocol`.
+
+Profiles (:data:`PROFILES`, :func:`get_config`):
+
+``package``         the package's settings, nothing changed.
+``443screen2_v1``   detection threshold 4.5 sigma instead of 6 (user decision, 2026-11-30).
+                    Nothing else differs from the package. The field-median kernel
+                    (``kernel_fallback='field_median'``) was tried in the cycle G2 pilot on plate
+                    3 well C3 and not adopted: it found 27% more spikes at a similar noise share
+                    but missed 8% of the peaks of 6 sigma or more that the plain threshold finds
+                    in the cells it applies to. It remains available as a setting.
 """
+import dataclasses
 from dataclasses import dataclass, asdict
 
 VERSION = "TraceAnalysis_v2.6_pause_detection"          # C:33 (the package's own version string)
@@ -14,6 +26,7 @@ SOURCE = "Optopatch_analysis 2.7_weighted_brightness (python port, pyali.feature
 
 @dataclass(frozen=True)
 class FeatureConfig:
+    profile: str = "package"                     # name of the profile these settings belong to
     median_filter_size: int = 80                 # moving-median window, low/high-pass split
 
     # exponential (bleaching) correction -- C:40-54
@@ -43,6 +56,12 @@ class FeatureConfig:
     sta_extract_pre_frames: int = 15
     sta_extract_post_frames: int = 30
     sta_kernel_half_width_frames: int = 15
+    # Kernel of a cell that has no isolated 8-sigma spike to build its own from. 'delta' is the
+    # package: a one-sample kernel, i.e. no filtering (traces_STA_kernel.m:72-73). 'field_median'
+    # (not in the package): the median over the field's own kernels, each scaled to unit peak;
+    # with fewer than kernel_fallback_min_cells own kernels in the field it stays 'delta'.
+    kernel_fallback: str = "delta"
+    kernel_fallback_min_cells: int = 5
 
     # AP onset -- C:136-145
     onset_smooth_window_frames: int = 3
@@ -80,3 +99,35 @@ class FeatureConfig:
 
     def as_dict(self):
         return asdict(self)
+
+
+PROFILES = {
+    "package": {},
+    "443screen2_v1": dict(spike_snr_threshold=4.5),
+}
+
+
+def get_config(profile="package", overrides=None):
+    """Settings of a named profile, with optional ``{name: value}`` overrides (typed from the
+    field). An override makes the profile name ``<profile>+custom`` so outputs cannot be mistaken
+    for the plain profile."""
+    if profile not in PROFILES:
+        raise ValueError(f"unknown profile {profile!r}; known: {sorted(PROFILES)}")
+    values = dict(PROFILES[profile], profile=profile)
+    if overrides:
+        fields = {f.name: f.type for f in dataclasses.fields(FeatureConfig)}
+        for name, raw in overrides.items():
+            if name not in fields or name == "profile":
+                raise ValueError(f"unknown setting {name!r}")
+            typ = fields[name]
+            if typ is bool:
+                if str(raw).lower() not in ("true", "false", "1", "0"):
+                    raise ValueError(f"{name}: expected true/false, got {raw!r}")
+                values[name] = str(raw).lower() in ("true", "1")
+            else:
+                values[name] = typ(raw)
+        values["profile"] = profile + "+custom"
+    cfg = FeatureConfig(**values)
+    if cfg.kernel_fallback not in ("delta", "field_median"):
+        raise ValueError(f"kernel_fallback must be 'delta' or 'field_median', got {cfg.kernel_fallback!r}")
+    return cfg
