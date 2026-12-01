@@ -5357,6 +5357,627 @@
   },
   {
    "defined": true,
+   "dst": "scripts.experiments.g3.g3_embed.cramers_v",
+   "dst_module": "scripts.experiments.g3.g3_embed",
+   "lazy": false,
+   "line": 162,
+   "src": "scripts.experiments.g3.g3_embed.main",
+   "src_module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.bin_epochs",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 75,
+   "src": "scripts.experiments.g3.g3_embed.main",
+   "src_module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.build_matrix",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 105,
+   "src": "scripts.experiments.g3.g3_embed.main",
+   "src_module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.epoch_counts",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 151,
+   "src": "scripts.experiments.g3.g3_embed.main",
+   "src_module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.eta_squared",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 166,
+   "src": "scripts.experiments.g3.g3_embed.main",
+   "src_module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.load_run",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 68,
+   "src": "scripts.experiments.g3.g3_embed.main",
+   "src_module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.median_spike_snr",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 77,
+   "src": "scripts.experiments.g3.g3_embed.main",
+   "src_module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.single_protocol",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 74,
+   "src": "scripts.experiments.g3.g3_embed.main",
+   "src_module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.colorbar",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 56,
+   "src": "scripts.experiments.g3.g3_figures.fig_clusters",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.pyplot",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 39,
+   "src": "scripts.experiments.g3.g3_figures.fig_clusters",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.save_slide_png",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 78,
+   "src": "scripts.experiments.g3.g3_figures.fig_clusters",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.seq_cmap",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 50,
+   "src": "scripts.experiments.g3.g3_figures.fig_clusters",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.colorbar",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 109,
+   "src": "scripts.experiments.g3.g3_figures.fig_means",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.pyplot",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 103,
+   "src": "scripts.experiments.g3.g3_figures.fig_means",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.save_slide_png",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 116,
+   "src": "scripts.experiments.g3.g3_figures.fig_means",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.seq_cmap",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 107,
+   "src": "scripts.experiments.g3.g3_figures.fig_means",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.colorbar",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 94,
+   "src": "scripts.experiments.g3.g3_figures.fig_wells",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.pyplot",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 83,
+   "src": "scripts.experiments.g3.g3_figures.fig_wells",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.save_slide_png",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 99,
+   "src": "scripts.experiments.g3.g3_figures.fig_wells",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.seq_cmap",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 91,
+   "src": "scripts.experiments.g3.g3_figures.fig_wells",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_figures.fig_clusters",
+   "dst_module": "scripts.experiments.g3.g3_figures",
+   "lazy": false,
+   "line": 130,
+   "src": "scripts.experiments.g3.g3_figures.main",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_figures.fig_means",
+   "dst_module": "scripts.experiments.g3.g3_figures",
+   "lazy": false,
+   "line": 138,
+   "src": "scripts.experiments.g3.g3_figures.main",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_figures.fig_wells",
+   "dst_module": "scripts.experiments.g3.g3_figures",
+   "lazy": false,
+   "line": 131,
+   "src": "scripts.experiments.g3.g3_figures.main",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_figures.meta_frames",
+   "dst_module": "scripts.experiments.g3.g3_figures",
+   "lazy": false,
+   "line": 143,
+   "src": "scripts.experiments.g3.g3_figures.main",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_figures.population",
+   "dst_module": "scripts.experiments.g3.g3_figures",
+   "lazy": false,
+   "line": 126,
+   "src": "scripts.experiments.g3.g3_figures.main",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.bin_epochs",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 143,
+   "src": "scripts.experiments.g3.g3_figures.main",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.epoch_counts",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 146,
+   "src": "scripts.experiments.g3.g3_figures.main",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.load_run",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 142,
+   "src": "scripts.experiments.g3.g3_figures.main",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.single_protocol",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 143,
+   "src": "scripts.experiments.g3.g3_figures.main",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.Raster",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 127,
+   "src": "scripts.experiments.g3.g3_figures.main",
+   "src_module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.bin_frames",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 55,
+   "src": "scripts.experiments.g3.g3_matrix.bin_epochs",
+   "src_module": "scripts.experiments.g3.g3_matrix"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.eta_squared",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 93,
+   "src": "scripts.experiments.g3.g3_pairs.axis_score",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.winsor",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 91,
+   "src": "scripts.experiments.g3.g3_pairs.axis_score",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.winsor",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 119,
+   "src": "scripts.experiments.g3.g3_pairs.edges_for",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.is_count",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 120,
+   "src": "scripts.experiments.g3.g3_pairs.edges_for",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs._note",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 174,
+   "src": "scripts.experiments.g3.g3_pairs.figure_pair",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.colorbar",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 183,
+   "src": "scripts.experiments.g3.g3_pairs.figure_pair",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.pair_panel",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 174,
+   "src": "scripts.experiments.g3.g3_pairs.figure_pair",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.pyplot",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 169,
+   "src": "scripts.experiments.g3.g3_pairs.figure_pair",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.save_slide_png",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 187,
+   "src": "scripts.experiments.g3.g3_pairs.figure_pair",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs._note",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 194,
+   "src": "scripts.experiments.g3.g3_pairs.figure_sheet",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.colorbar",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 196,
+   "src": "scripts.experiments.g3.g3_pairs.figure_sheet",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.pair_panel",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 194,
+   "src": "scripts.experiments.g3.g3_pairs.figure_sheet",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.pyplot",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 191,
+   "src": "scripts.experiments.g3.g3_pairs.figure_sheet",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.save_slide_png",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 207,
+   "src": "scripts.experiments.g3.g3_pairs.figure_sheet",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.bin_epochs",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 223,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.epoch_counts",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 234,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.load_run",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 221,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.median_spike_snr",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 227,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_matrix.single_protocol",
+   "dst_module": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 223,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.axis_score",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 244,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.block_of",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 246,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.figure_pair",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 262,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.figure_sheet",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 271,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.pair_score",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 254,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.suggested_pairs",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 251,
+   "src": "scripts.experiments.g3.g3_pairs.main",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.count_modes",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 155,
+   "src": "scripts.experiments.g3.g3_pairs.pair_score",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.curve_gain",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 153,
+   "src": "scripts.experiments.g3.g3_pairs.pair_score",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.edges_for",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 154,
+   "src": "scripts.experiments.g3.g3_pairs.pair_score",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_pairs.winsor",
+   "dst_module": "scripts.experiments.g3.g3_pairs",
+   "lazy": false,
+   "line": 150,
+   "src": "scripts.experiments.g3.g3_pairs.pair_score",
+   "src_module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.is_count",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 107,
+   "src": "scripts.experiments.g3.g3_plot.pair_panel",
+   "src_module": "scripts.experiments.g3.g3_plot"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.plot_edges",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 90,
+   "src": "scripts.experiments.g3.g3_plot.pair_panel",
+   "src_module": "scripts.experiments.g3.g3_plot"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.seq_cmap",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 94,
+   "src": "scripts.experiments.g3.g3_plot.pair_panel",
+   "src_module": "scripts.experiments.g3.g3_plot"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.style_axis",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 114,
+   "src": "scripts.experiments.g3.g3_plot.pair_panel",
+   "src_module": "scripts.experiments.g3.g3_plot"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.use_log",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 89,
+   "src": "scripts.experiments.g3.g3_plot.pair_panel",
+   "src_module": "scripts.experiments.g3.g3_plot"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.is_count",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 75,
+   "src": "scripts.experiments.g3.g3_plot.plot_edges",
+   "src_module": "scripts.experiments.g3.g3_plot"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.plot_range",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 74,
+   "src": "scripts.experiments.g3.g3_plot.plot_edges",
+   "src_module": "scripts.experiments.g3.g3_plot"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.pyplot",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 33,
+   "src": "scripts.experiments.g3.g3_plot.save_slide_png",
+   "src_module": "scripts.experiments.g3.g3_plot"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.experiments.g3.g3_plot.is_count",
+   "dst_module": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 67,
+   "src": "scripts.experiments.g3.g3_plot.use_log",
+   "src_module": "scripts.experiments.g3.g3_plot"
+  },
+  {
+   "defined": true,
    "dst": "scripts.featurize_plate.sh",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
@@ -10143,6 +10764,41 @@
    "src": "scripts.experiments.g2.g2_qc_sheets"
   },
   {
+   "dst": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 33,
+   "name": "scripts.experiments.g3.g3_matrix",
+   "src": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "dst": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 24,
+   "name": "scripts.experiments.g3.g3_matrix",
+   "src": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "dst": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 25,
+   "name": "scripts.experiments.g3.g3_plot",
+   "src": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "dst": "scripts.experiments.g3.g3_matrix",
+   "lazy": false,
+   "line": 36,
+   "name": "scripts.experiments.g3.g3_matrix",
+   "src": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "dst": "scripts.experiments.g3.g3_plot",
+   "lazy": false,
+   "line": 37,
+   "name": "scripts.experiments.g3.g3_plot",
+   "src": "scripts.experiments.g3.g3_pairs"
+  },
+  {
    "dst": "pyali.features.config",
    "lazy": true,
    "line": 127,
@@ -11750,6 +12406,94 @@
    "module": "scripts.experiments.g2.g2_qc_sheets"
   },
   {
+   "file": "*.json",
+   "func": "scripts.experiments.g3.g3_embed.main",
+   "kind": "read",
+   "line": 69,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "file": "*.csv",
+   "func": "scripts.experiments.g3.g3_embed.main",
+   "kind": "write",
+   "line": 103,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "file": "*.json",
+   "func": "scripts.experiments.g3.g3_embed.main",
+   "kind": "write",
+   "line": 177,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "file": "*.parquet",
+   "func": "scripts.experiments.g3.g3_embed.main",
+   "kind": "write",
+   "line": 176,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_embed"
+  },
+  {
+   "file": "*.json",
+   "func": "scripts.experiments.g3.g3_figures.main",
+   "kind": "read",
+   "line": 125,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "file": "*.parquet",
+   "func": "scripts.experiments.g3.g3_figures.main",
+   "kind": "read",
+   "line": 124,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "file": "*.png",
+   "func": "scripts.experiments.g3.g3_figures.main",
+   "kind": "write",
+   "line": 131,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_figures"
+  },
+  {
+   "file": "*.parquet",
+   "func": "scripts.experiments.g3.g3_matrix.load_run",
+   "kind": "read",
+   "line": 135,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_matrix"
+  },
+  {
+   "file": "*.json",
+   "func": "scripts.experiments.g3.g3_pairs.main",
+   "kind": "read",
+   "line": 222,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "file": "*.csv",
+   "func": "scripts.experiments.g3.g3_pairs.main",
+   "kind": "write",
+   "line": 248,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
+   "file": "*.png",
+   "func": "scripts.experiments.g3.g3_pairs.main",
+   "kind": "write",
+   "line": 271,
+   "loc": "summary",
+   "module": "scripts.experiments.g3.g3_pairs"
+  },
+  {
    "file": "inventory_in.csv",
    "func": "scripts.featurize_plate.main",
    "kind": "read",
@@ -12982,6 +13726,93 @@
    ],
    "returns": [],
    "write": []
+  },
+  "scripts.experiments.g3.g3_embed.main": {
+   "read": [
+    "argv"
+   ],
+   "returns": [],
+   "write": [
+    "argv"
+   ]
+  },
+  "scripts.experiments.g3.g3_figures.fig_clusters": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "path"
+   ]
+  },
+  "scripts.experiments.g3.g3_figures.fig_means": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "path"
+   ]
+  },
+  "scripts.experiments.g3.g3_figures.fig_wells": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "path"
+   ]
+  },
+  "scripts.experiments.g3.g3_figures.main": {
+   "read": [
+    "argv"
+   ],
+   "returns": [],
+   "write": [
+    "argv"
+   ]
+  },
+  "scripts.experiments.g3.g3_figures.meta_frames": {
+   "read": [
+    "root"
+   ],
+   "returns": [
+    "*.json"
+   ],
+   "write": []
+  },
+  "scripts.experiments.g3.g3_matrix.load_run": {
+   "read": [
+    "root"
+   ],
+   "returns": [
+    "*.parquet"
+   ],
+   "write": []
+  },
+  "scripts.experiments.g3.g3_pairs.figure_pair": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "path"
+   ]
+  },
+  "scripts.experiments.g3.g3_pairs.figure_sheet": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "path"
+   ]
+  },
+  "scripts.experiments.g3.g3_pairs.main": {
+   "read": [
+    "argv"
+   ],
+   "returns": [],
+   "write": [
+    "argv"
+   ]
+  },
+  "scripts.experiments.g3.g3_plot.save_slide_png": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "path"
+   ]
   },
   "scripts.featurize_plate.main": {
    "read": [
@@ -21045,6 +21876,627 @@
    ],
    "loc": 156,
    "path": "scripts/experiments/g2/g2_qc_sheets.py"
+  },
+  "scripts.experiments.g3.g3_embed": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 43,
+     "kind": "function",
+     "line": 38,
+     "name": "cramers_v"
+    },
+    {
+     "doc": "",
+     "end": 201,
+     "kind": "function",
+     "line": 46,
+     "name": "main"
+    }
+   ],
+   "doc": "Cycle G3: UMAP and Leiden clustering of plate 3 cells on 79 per-cell features.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 20,
+     "target": "__future__.annotations"
+    },
+    {
+     "lazy": false,
+     "line": 22,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 23,
+     "target": "json"
+    },
+    {
+     "lazy": false,
+     "line": 24,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 25,
+     "target": "subprocess"
+    },
+    {
+     "lazy": false,
+     "line": 26,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 27,
+     "target": "time"
+    },
+    {
+     "lazy": false,
+     "line": 29,
+     "target": "numpy"
+    },
+    {
+     "lazy": false,
+     "line": 30,
+     "target": "pandas"
+    },
+    {
+     "lazy": false,
+     "line": 33,
+     "target": "scripts.experiments.g3.g3_matrix"
+    },
+    {
+     "lazy": true,
+     "line": 60,
+     "target": "random"
+    },
+    {
+     "lazy": true,
+     "line": 62,
+     "target": "igraph"
+    },
+    {
+     "lazy": true,
+     "line": 63,
+     "target": "umap"
+    },
+    {
+     "lazy": true,
+     "line": 64,
+     "target": "pynndescent.NNDescent"
+    },
+    {
+     "lazy": true,
+     "line": 65,
+     "target": "umap.umap_.fuzzy_simplicial_set"
+    },
+    {
+     "lazy": true,
+     "line": 111,
+     "target": "sklearn.decomposition.PCA"
+    },
+    {
+     "lazy": true,
+     "line": 179,
+     "target": "importlib.metadata"
+    }
+   ],
+   "loc": 206,
+   "path": "scripts/experiments/g3/g3_embed.py"
+  },
+  "scripts.experiments.g3.g3_figures": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 33,
+     "kind": "function",
+     "line": 30,
+     "name": "population"
+    },
+    {
+     "doc": "",
+     "end": 78,
+     "kind": "function",
+     "line": 36,
+     "name": "fig_clusters"
+    },
+    {
+     "doc": "",
+     "end": 99,
+     "kind": "function",
+     "line": 81,
+     "name": "fig_wells"
+    },
+    {
+     "doc": "",
+     "end": 116,
+     "kind": "function",
+     "line": 102,
+     "name": "fig_means"
+    },
+    {
+     "doc": "",
+     "end": 157,
+     "kind": "function",
+     "line": 119,
+     "name": "main"
+    },
+    {
+     "doc": "",
+     "end": 161,
+     "kind": "function",
+     "line": 160,
+     "name": "meta_frames"
+    }
+   ],
+   "doc": "Cycle G3: UMAP figures for one run of g3_embed.py.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 13,
+     "target": "__future__.annotations"
+    },
+    {
+     "lazy": false,
+     "line": 15,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 16,
+     "target": "json"
+    },
+    {
+     "lazy": false,
+     "line": 17,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 18,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 20,
+     "target": "numpy"
+    },
+    {
+     "lazy": false,
+     "line": 21,
+     "target": "pandas"
+    },
+    {
+     "lazy": false,
+     "line": 24,
+     "target": "scripts.experiments.g3.g3_matrix"
+    },
+    {
+     "lazy": false,
+     "line": 25,
+     "target": "scripts.experiments.g3.g3_plot"
+    },
+    {
+     "lazy": true,
+     "line": 37,
+     "target": "matplotlib.colors.LogNorm"
+    },
+    {
+     "lazy": true,
+     "line": 38,
+     "target": "matplotlib.patheffects"
+    },
+    {
+     "lazy": true,
+     "line": 61,
+     "target": "matplotlib.colors.ListedColormap"
+    },
+    {
+     "lazy": true,
+     "line": 82,
+     "target": "matplotlib.colors.LogNorm"
+    }
+   ],
+   "loc": 166,
+   "path": "scripts/experiments/g3/g3_figures.py"
+  },
+  "scripts.experiments.g3.g3_matrix": {
+   "defs": [
+    {
+     "doc": "First and last frame (1-based, inclusive) of count bin ``k``; the last bin ends at the last frame.",
+     "end": 44,
+     "kind": "function",
+     "line": 40,
+     "name": "bin_frames"
+    },
+    {
+     "doc": "One row per count bin: the epoch that covers most of it and whether the light is on.",
+     "end": 63,
+     "kind": "function",
+     "line": 47,
+     "name": "bin_epochs"
+    },
+    {
+     "doc": "The one stimulus protocol shared by every field; raises if fields differ.",
+     "end": 73,
+     "kind": "function",
+     "line": 66,
+     "name": "single_protocol"
+    },
+    {
+     "doc": "Spikes per stimulus-on epoch (sum of that epoch's bins), one column per epoch.",
+     "end": 81,
+     "kind": "function",
+     "line": 76,
+     "name": "epoch_counts"
+    },
+    {
+     "doc": "Median spike height over the cell's noise (both on the normalized trace).",
+     "end": 87,
+     "kind": "function",
+     "line": 84,
+     "name": "median_spike_snr"
+    },
+    {
+     "doc": "Scaled matrix, its column names, and a per-column record of how it was scaled.",
+     "end": 118,
+     "kind": "function",
+     "line": 90,
+     "name": "build_matrix"
+    },
+    {
+     "doc": "Share of the variance of ``values`` that lies between ``groups`` (rows with NaN ignored).",
+     "end": 130,
+     "kind": "function",
+     "line": 121,
+     "name": "eta_squared"
+    },
+    {
+     "doc": "Features, cell table and stimulus epochs of one feature run, wells concatenated in order.",
+     "end": 143,
+     "kind": "function",
+     "line": 133,
+     "name": "load_run"
+    }
+   ],
+   "doc": "Cycle G3: the cell x feature matrix used for UMAP / Leiden and for the feature-pair plots.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 17,
+     "target": "__future__.annotations"
+    },
+    {
+     "lazy": false,
+     "line": 19,
+     "target": "numpy"
+    },
+    {
+     "lazy": false,
+     "line": 20,
+     "target": "pandas"
+    }
+   ],
+   "loc": 144,
+   "path": "scripts/experiments/g3/g3_matrix.py"
+  },
+  "scripts.experiments.g3.g3_pairs": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 67,
+     "kind": "function",
+     "line": 60,
+     "name": "suggested_pairs"
+    },
+    {
+     "doc": "",
+     "end": 79,
+     "kind": "function",
+     "line": 70,
+     "name": "block_of"
+    },
+    {
+     "doc": "",
+     "end": 84,
+     "kind": "function",
+     "line": 82,
+     "name": "winsor"
+    },
+    {
+     "doc": "Coverage and the share of variance explained by position and recording quality.",
+     "end": 115,
+     "kind": "function",
+     "line": 87,
+     "name": "axis_score"
+    },
+    {
+     "doc": "",
+     "end": 122,
+     "kind": "function",
+     "line": 118,
+     "name": "edges_for"
+    },
+    {
+     "doc": "Share of the variance of y that a curve in x explains beyond the best straight line.",
+     "end": 137,
+     "kind": "function",
+     "line": 125,
+     "name": "curve_gain"
+    },
+    {
+     "doc": "",
+     "end": 144,
+     "kind": "function",
+     "line": 140,
+     "name": "count_modes"
+    },
+    {
+     "doc": "",
+     "end": 159,
+     "kind": "function",
+     "line": 147,
+     "name": "pair_score"
+    },
+    {
+     "doc": "",
+     "end": 165,
+     "kind": "function",
+     "line": 163,
+     "name": "_note"
+    },
+    {
+     "doc": "",
+     "end": 187,
+     "kind": "function",
+     "line": 168,
+     "name": "figure_pair"
+    },
+    {
+     "doc": "",
+     "end": 207,
+     "kind": "function",
+     "line": 190,
+     "name": "figure_sheet"
+    },
+    {
+     "doc": "",
+     "end": 286,
+     "kind": "function",
+     "line": 210,
+     "name": "main"
+    }
+   ],
+   "doc": "Cycle G3: feature-pair plots and their scores.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 24,
+     "target": "__future__.annotations"
+    },
+    {
+     "lazy": false,
+     "line": 26,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 27,
+     "target": "itertools"
+    },
+    {
+     "lazy": false,
+     "line": 28,
+     "target": "json"
+    },
+    {
+     "lazy": false,
+     "line": 29,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 30,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 32,
+     "target": "numpy"
+    },
+    {
+     "lazy": false,
+     "line": 33,
+     "target": "pandas"
+    },
+    {
+     "lazy": false,
+     "line": 36,
+     "target": "scripts.experiments.g3.g3_matrix"
+    },
+    {
+     "lazy": false,
+     "line": 37,
+     "target": "scripts.experiments.g3.g3_plot"
+    },
+    {
+     "lazy": true,
+     "line": 141,
+     "target": "scipy.ndimage"
+    },
+    {
+     "lazy": true,
+     "line": 148,
+     "target": "scipy.stats"
+    }
+   ],
+   "loc": 291,
+   "path": "scripts/experiments/g3/g3_pairs.py"
+  },
+  "scripts.experiments.g3.g3_plot": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 18,
+     "kind": "function",
+     "line": 14,
+     "name": "pyplot"
+    },
+    {
+     "doc": "",
+     "end": 25,
+     "kind": "function",
+     "line": 21,
+     "name": "seq_cmap"
+    },
+    {
+     "doc": "Save at the highest resolution that stays under the slide limit of 25 megapixels.",
+     "end": 33,
+     "kind": "function",
+     "line": 28,
+     "name": "save_slide_png"
+    },
+    {
+     "doc": "",
+     "end": 40,
+     "kind": "function",
+     "line": 36,
+     "name": "style_axis"
+    },
+    {
+     "doc": "",
+     "end": 51,
+     "kind": "function",
+     "line": 43,
+     "name": "colorbar"
+    },
+    {
+     "doc": "",
+     "end": 57,
+     "kind": "function",
+     "line": 55,
+     "name": "is_count"
+    },
+    {
+     "doc": "",
+     "end": 61,
+     "kind": "function",
+     "line": 60,
+     "name": "plot_range"
+    },
+    {
+     "doc": "Log axis for a strictly positive, long-tailed variable.",
+     "end": 70,
+     "kind": "function",
+     "line": 64,
+     "name": "use_log"
+    },
+    {
+     "doc": "",
+     "end": 77,
+     "kind": "function",
+     "line": 73,
+     "name": "plot_edges"
+    },
+    {
+     "doc": "2-D histogram of two features (log colour scale) with the median of y at each x.",
+     "end": 118,
+     "kind": "function",
+     "line": 80,
+     "name": "pair_panel"
+    },
+    {
+     "doc": "Bins UMAP coordinates on a square pixel grid shared by every panel of a run.",
+     "end": 152,
+     "kind": "class",
+     "line": 122,
+     "name": "Raster"
+    },
+    {
+     "doc": "",
+     "end": 133,
+     "kind": "function",
+     "line": 125,
+     "name": "Raster.__init__"
+    },
+    {
+     "doc": "",
+     "end": 137,
+     "kind": "function",
+     "line": 135,
+     "name": "Raster.count"
+    },
+    {
+     "doc": "",
+     "end": 145,
+     "kind": "function",
+     "line": 139,
+     "name": "Raster.mean"
+    },
+    {
+     "doc": "",
+     "end": 152,
+     "kind": "function",
+     "line": 147,
+     "name": "Raster.show"
+    }
+   ],
+   "doc": "Cycle G3: shared drawing helpers (matplotlib). Every figure is a high-resolution PNG for slides.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 2,
+     "target": "__future__.annotations"
+    },
+    {
+     "lazy": false,
+     "line": 4,
+     "target": "numpy"
+    },
+    {
+     "lazy": false,
+     "line": 5,
+     "target": "pandas"
+    },
+    {
+     "lazy": true,
+     "line": 15,
+     "target": "matplotlib"
+    },
+    {
+     "lazy": true,
+     "line": 17,
+     "target": "matplotlib.pyplot"
+    },
+    {
+     "lazy": true,
+     "line": 22,
+     "target": "matplotlib.colors.LinearSegmentedColormap"
+    },
+    {
+     "lazy": true,
+     "line": 46,
+     "target": "matplotlib.ticker.NullFormatter"
+    },
+    {
+     "lazy": true,
+     "line": 85,
+     "target": "matplotlib.colors.LogNorm"
+    },
+    {
+     "lazy": true,
+     "line": 86,
+     "target": "matplotlib.ticker.MaxNLocator"
+    }
+   ],
+   "loc": 153,
+   "path": "scripts/experiments/g3/g3_plot.py"
   },
   "scripts.featurize_plate": {
    "defs": [
