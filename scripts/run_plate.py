@@ -147,6 +147,9 @@ def main(argv=None):
                     help="re-root each inventory src_dir from its day component onward (run_corpus --src-root), "
                          "e.g. /mnt/s3ab/AB for the Mountpoint mount; default: the inventory paths as written")
     ap.add_argument("--profile", default=None, help="run_pyali --profile (e.g. 443screen2)")
+    ap.add_argument("--experiment-id", default=None,
+                    help="experiment id in fov_id / cell_id (run_corpus --experiment-id); default: the batch "
+                         "token in each directory name")
     ap.add_argument("--workers", type=int, default=8, help="FOVs processed at once")
     ap.add_argument("--threads", type=int, default=8, help="CPU budget per FOV (BLAS threads and region workers)")
     ap.add_argument("--scratch", default="/home/jovyan/pyali_scratch", help="local scratch (emptied per FOV)")
@@ -182,6 +185,8 @@ def main(argv=None):
                 args += ["--src-root", a.src_root]
             if a.profile:
                 args += ["--profile", a.profile]
+            if a.experiment_id:
+                args += ["--experiment-id", a.experiment_id]
             if a.dry_run:
                 args.append("--dry-run")
             print(f"[plate {a.plate}] well {rid}: run_corpus {' '.join(args)}"

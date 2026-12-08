@@ -38,6 +38,7 @@ _PROFILES = {
     "6GP002-8bit": Params.profile_6GP002_8bit,   # 1080x1080 8-bit  (20260401 *_8bit_*)
     "443screen1": Params.profile_443screen1,     # 1000x1000 8-bit  (20260611/12; dirs say 443GP)
     "443screen2": Params.profile_443screen2,     # 800x800 8-bit    (20260715-18)
+    "443screen2-2": Params.profile_443screen2_2,  # 1024x1024 8-bit  (20261203/05/06)
 }
 
 # (nrow, ncol, read_dtype) -> profile name
@@ -46,6 +47,7 @@ _AUTO = {
     (1080, 1080, "uint8"): "6GP002-8bit",
     (1000, 1000, "uint8"): "443screen1",
     (800, 800, "uint8"): "443screen2",
+    (1024, 1024, "uint8"): "443screen2-2",
 }
 
 

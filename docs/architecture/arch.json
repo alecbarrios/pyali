@@ -1868,7 +1868,7 @@
    "dst": "pyali.metadata._jsonable",
    "dst_module": "pyali.metadata",
    "lazy": false,
-   "line": 180,
+   "line": 181,
    "src": "pyali.metadata._jsonable",
    "src_module": "pyali.metadata"
   },
@@ -1877,7 +1877,7 @@
    "dst": "pyali.metadata._jsonable",
    "dst_module": "pyali.metadata",
    "lazy": false,
-   "line": 225,
+   "line": 226,
    "src": "pyali.metadata.fov_metadata",
    "src_module": "pyali.metadata"
   },
@@ -1886,7 +1886,7 @@
    "dst": "pyali.metadata.parse_dir_name",
    "dst_module": "pyali.metadata",
    "lazy": false,
-   "line": 213,
+   "line": 214,
    "src": "pyali.metadata.fov_metadata",
    "src_module": "pyali.metadata"
   },
@@ -1895,7 +1895,7 @@
    "dst": "pyali.results.git_sha",
    "dst_module": "pyali.results",
    "lazy": true,
-   "line": 222,
+   "line": 223,
    "src": "pyali.metadata.fov_metadata",
    "src_module": "pyali.metadata"
   },
@@ -1904,7 +1904,7 @@
    "dst": "pyali.metadata.Identity",
    "dst_module": "pyali.metadata",
    "lazy": false,
-   "line": 173,
+   "line": 174,
    "src": "pyali.metadata.identity_from_dir_name",
    "src_module": "pyali.metadata"
   },
@@ -1913,7 +1913,7 @@
    "dst": "pyali.metadata.parse_dir_name",
    "dst_module": "pyali.metadata",
    "lazy": false,
-   "line": 163,
+   "line": 164,
    "src": "pyali.metadata.identity_from_dir_name",
    "src_module": "pyali.metadata"
   },
@@ -7139,6 +7139,78 @@
   },
   {
    "defined": true,
+   "dst": "scripts.run_dates.load_config",
+   "dst_module": "scripts.run_dates",
+   "lazy": false,
+   "line": 176,
+   "src": "scripts.run_dates.main",
+   "src_module": "scripts.run_dates"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_dates.param_overrides",
+   "dst_module": "scripts.run_dates",
+   "lazy": false,
+   "line": 178,
+   "src": "scripts.run_dates.main",
+   "src_module": "scripts.run_dates"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_dates.plate_command",
+   "dst_module": "scripts.run_dates",
+   "lazy": false,
+   "line": 200,
+   "src": "scripts.run_dates.main",
+   "src_module": "scripts.run_dates"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_dates.print_plan",
+   "dst_module": "scripts.run_dates",
+   "lazy": false,
+   "line": 181,
+   "src": "scripts.run_dates.main",
+   "src_module": "scripts.run_dates"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_dates.run_rows",
+   "dst_module": "scripts.run_dates",
+   "lazy": false,
+   "line": 177,
+   "src": "scripts.run_dates.main",
+   "src_module": "scripts.run_dates"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_plate.main",
+   "dst_module": "scripts.run_plate",
+   "lazy": false,
+   "line": 200,
+   "src": "scripts.run_dates.main",
+   "src_module": "scripts.run_dates"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_pyali.apply_overrides",
+   "dst_module": "scripts.run_pyali",
+   "lazy": false,
+   "line": 129,
+   "src": "scripts.run_dates.param_overrides",
+   "src_module": "scripts.run_dates"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_dates.read_date_inventory",
+   "dst_module": "scripts.run_dates",
+   "lazy": false,
+   "line": 77,
+   "src": "scripts.run_dates.run_rows",
+   "src_module": "scripts.run_dates"
+  },
+  {
+   "defined": true,
    "dst": "scripts.run_plate.sh",
    "dst_module": "scripts.run_plate",
    "lazy": false,
@@ -7151,7 +7223,7 @@
    "dst": "pyali.results.git_sha",
    "dst_module": "pyali.results",
    "lazy": true,
-   "line": 205,
+   "line": 210,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -7160,7 +7232,7 @@
    "dst": "scripts.run_corpus.main",
    "dst_module": "scripts.run_corpus",
    "lazy": false,
-   "line": 189,
+   "line": 194,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -7169,7 +7241,7 @@
    "dst": "scripts.run_plate._csv_text",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 215,
+   "line": 220,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -7178,7 +7250,7 @@
    "dst": "scripts.run_plate.done_fovs",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 193,
+   "line": 198,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -7187,7 +7259,7 @@
    "dst": "scripts.run_plate.focus_report",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 196,
+   "line": 201,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -7196,7 +7268,7 @@
    "dst": "scripts.run_plate.included",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 168,
+   "line": 171,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -7205,7 +7277,7 @@
    "dst": "scripts.run_plate.plate_rows",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 164,
+   "line": 167,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -7214,7 +7286,7 @@
    "dst": "scripts.run_plate.read_focus",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 195,
+   "line": 200,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -7223,7 +7295,7 @@
    "dst": "scripts.run_plate.upload_text",
    "dst_module": "scripts.run_plate",
    "lazy": false,
-   "line": 214,
+   "line": 219,
    "src": "scripts.run_plate.main",
    "src_module": "scripts.run_plate"
   },
@@ -7250,7 +7322,7 @@
    "dst": "pyali.metadata.identity_from_dir_name",
    "dst_module": "pyali.metadata",
    "lazy": true,
-   "line": 264,
+   "line": 266,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -7259,7 +7331,7 @@
    "dst": "pyali.pipeline.process_fov",
    "dst_module": "pyali.pipeline",
    "lazy": false,
-   "line": 272,
+   "line": 274,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -7268,7 +7340,7 @@
    "dst": "scripts.find_video_dims.detect_pixels_per_frame",
    "dst_module": "scripts.find_video_dims",
    "lazy": false,
-   "line": 214,
+   "line": 216,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -7277,7 +7349,7 @@
    "dst": "scripts.find_video_dims.recover_dims",
    "dst_module": "scripts.find_video_dims",
    "lazy": false,
-   "line": 217,
+   "line": 219,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -7286,7 +7358,7 @@
    "dst": "scripts.run_pyali._clamp_ranges",
    "dst_module": "scripts.run_pyali",
    "lazy": false,
-   "line": 252,
+   "line": 254,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -7295,7 +7367,7 @@
    "dst": "scripts.run_pyali.apply_overrides",
    "dst_module": "scripts.run_pyali",
    "lazy": false,
-   "line": 232,
+   "line": 234,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -7304,7 +7376,7 @@
    "dst": "scripts.run_pyali.detect_bit_depth",
    "dst_module": "scripts.run_pyali",
    "lazy": false,
-   "line": 201,
+   "line": 203,
    "src": "scripts.run_pyali.main",
    "src_module": "scripts.run_pyali"
   },
@@ -9891,7 +9963,7 @@
   {
    "dst": "pyali.results",
    "lazy": true,
-   "line": 221,
+   "line": 222,
    "name": "pyali.results.git_sha",
    "src": "pyali.metadata"
   },
@@ -11079,9 +11151,23 @@
    "src": "scripts.run_corpus"
   },
   {
+   "dst": "scripts.run_plate",
+   "lazy": false,
+   "line": 41,
+   "name": "scripts.run_plate",
+   "src": "scripts.run_dates"
+  },
+  {
+   "dst": "scripts.run_pyali",
+   "lazy": false,
+   "line": 42,
+   "name": "scripts.run_pyali",
+   "src": "scripts.run_dates"
+  },
+  {
    "dst": "pyali.results",
    "lazy": true,
-   "line": 161,
+   "line": 164,
    "name": "pyali.results.git_sha",
    "src": "scripts.run_plate"
   },
@@ -11095,7 +11181,7 @@
   {
    "dst": "pyali.metadata",
    "lazy": true,
-   "line": 263,
+   "line": 265,
    "name": "pyali.metadata.identity_from_dir_name",
    "src": "scripts.run_pyali"
   },
@@ -12710,10 +12796,34 @@
    "module": "scripts.run_corpus"
   },
   {
+   "file": "*.csv",
+   "func": "scripts.run_dates.main",
+   "kind": "read",
+   "line": 200,
+   "loc": "summary",
+   "module": "scripts.run_dates"
+  },
+  {
+   "file": "inventory.csv",
+   "func": "scripts.run_dates.read_date_inventory",
+   "kind": "read",
+   "line": 68,
+   "loc": "summary",
+   "module": "scripts.run_dates"
+  },
+  {
+   "file": "*.csv",
+   "func": "scripts.run_dates.main",
+   "kind": "write",
+   "line": 195,
+   "loc": "summary",
+   "module": "scripts.run_dates"
+  },
+  {
    "file": "frames1.bin",
    "func": "scripts.run_pyali.main",
    "kind": "read",
-   "line": 201,
+   "line": 203,
    "loc": "summary",
    "module": "scripts.run_pyali"
   },
@@ -14142,6 +14252,39 @@
    "write": [
     "path"
    ]
+  },
+  "scripts.run_dates.load_config": {
+   "read": [
+    "path"
+   ],
+   "returns": [],
+   "write": []
+  },
+  "scripts.run_dates.main": {
+   "read": [
+    "argv"
+   ],
+   "returns": [
+    "*.csv"
+   ],
+   "write": [
+    "argv"
+   ]
+  },
+  "scripts.run_dates.read_date_inventory": {
+   "read": [
+    "config",
+    "date"
+   ],
+   "returns": [],
+   "write": []
+  },
+  "scripts.run_dates.run_rows": {
+   "read": [
+    "config"
+   ],
+   "returns": [],
+   "write": []
   },
   "scripts.run_plate.main": {
    "read": [
@@ -17465,72 +17608,72 @@
    "defs": [
     {
      "doc": "Well for a directory whose name lists several wells.",
-     "end": 64,
+     "end": 65,
      "kind": "function",
-     "line": 49,
+     "line": 50,
      "name": "well_from_multiwell"
     },
     {
      "doc": "Parse one FOV directory name into its fields.",
-     "end": 118,
+     "end": 119,
      "kind": "function",
-     "line": 67,
+     "line": 68,
      "name": "parse_dir_name"
     },
     {
      "doc": "Where a FOV sits in the experiment; the source of every ``fov_id`` / ``cell_id``.",
-     "end": 150,
+     "end": 151,
      "kind": "class",
-     "line": 125,
+     "line": 126,
      "name": "Identity"
     },
     {
      "doc": "",
-     "end": 142,
+     "end": 143,
      "kind": "function",
-     "line": 141,
+     "line": 142,
      "name": "Identity.fov_id"
     },
     {
      "doc": "",
-     "end": 145,
+     "end": 146,
      "kind": "function",
-     "line": 144,
+     "line": 145,
      "name": "Identity.cell_id"
     },
     {
      "doc": "",
-     "end": 150,
+     "end": 151,
      "kind": "function",
-     "line": 147,
+     "line": 148,
      "name": "Identity.as_dict"
     },
     {
      "doc": ":class:`Identity` from a FOV directory name, with explicit overrides.",
-     "end": 174,
+     "end": 175,
      "kind": "function",
-     "line": 153,
+     "line": 154,
      "name": "identity_from_dir_name"
     },
     {
      "doc": "Tuples -> lists (recursively) so ``Params`` fields serialize as JSON arrays.",
-     "end": 183,
+     "end": 184,
      "kind": "function",
-     "line": 177,
+     "line": 178,
      "name": "_jsonable"
     },
     {
      "doc": "Full metadata record for one FOV, ready to write beside its analysis outputs.",
-     "end": 235,
+     "end": 236,
      "kind": "function",
-     "line": 186,
+     "line": 187,
      "name": "fov_metadata"
     },
     {
      "doc": "Write ``meta`` into ``out_dir`` \u2014 the same directory as ``signals.h5`` / ``cells.parquet``,",
-     "end": 245,
+     "end": 246,
      "kind": "function",
-     "line": 238,
+     "line": 239,
      "name": "write_metadata"
     }
    ],
@@ -17539,36 +17682,36 @@
    "imports": [
     {
      "lazy": false,
-     "line": 27,
+     "line": 28,
      "target": "json"
     },
     {
      "lazy": false,
-     "line": 28,
+     "line": 29,
      "target": "os"
     },
     {
      "lazy": false,
-     "line": 29,
+     "line": 30,
      "target": "re"
     },
     {
      "lazy": false,
-     "line": 30,
+     "line": 31,
      "target": "dataclasses.dataclass"
     },
     {
      "lazy": false,
-     "line": 30,
+     "line": 31,
      "target": "dataclasses.asdict"
     },
     {
      "lazy": true,
-     "line": 221,
+     "line": 222,
      "target": "pyali.results.git_sha"
     }
    ],
-   "loc": 246,
+   "loc": 247,
    "path": "pyali/metadata.py"
   },
   "pyali.metrics": {
@@ -17791,45 +17934,52 @@
    "defs": [
     {
      "doc": "",
-     "end": 192,
+     "end": 212,
      "kind": "class",
-     "line": 13,
+     "line": 14,
      "name": "Params"
     },
     {
      "doc": "Baseline frames as a 0-indexed concatenated array (from ``std_ranges``).",
-     "end": 114,
+     "end": 115,
      "kind": "function",
-     "line": 111,
+     "line": 112,
      "name": "Params.std_frames_index"
     },
     {
      "doc": "Legacy **6GP002** batch: 312x1200, 16-bit, ~6389 frames. These are the dataclass",
-     "end": 123,
+     "end": 124,
      "kind": "function",
-     "line": 120,
+     "line": 121,
      "name": "Params.profile_6GP002"
     },
     {
      "doc": "**6GP002** 8-bit variant (the 20260401 ``*_8bit_*`` runs): 1080x1080, 6399 frames.",
-     "end": 135,
+     "end": 136,
      "kind": "function",
-     "line": 126,
+     "line": 127,
      "name": "Params.profile_6GP002_8bit"
     },
     {
      "doc": "**443screen1** batch (20260611/12; the directories name it ``443GP`` \u2014 same batch):",
-     "end": 154,
+     "end": 155,
      "kind": "function",
-     "line": 138,
+     "line": 139,
      "name": "Params.profile_443screen1"
     },
     {
      "doc": "**443screen2** batch: 800x800, 8-bit, fps=800, 8399 frames (~10.5 s), blue-stimulus.",
-     "end": 192,
+     "end": 193,
      "kind": "function",
-     "line": 157,
+     "line": 158,
      "name": "Params.profile_443screen2"
+    },
+    {
+     "doc": "**443screen2-2** batch (20261203 / 05 / 06): 1024x1024, 8-bit, fps=800, 8399 frames.",
+     "end": 212,
+     "kind": "function",
+     "line": 196,
+     "name": "Params.profile_443screen2_2"
     }
    ],
    "doc": "Pipeline parameters.",
@@ -17837,26 +17987,26 @@
    "imports": [
     {
      "lazy": false,
-     "line": 8,
+     "line": 9,
      "target": "dataclasses.dataclass"
     },
     {
      "lazy": false,
-     "line": 8,
+     "line": 9,
      "target": "dataclasses.field"
     },
     {
      "lazy": false,
-     "line": 9,
+     "line": 10,
      "target": "typing.Optional"
     },
     {
      "lazy": true,
-     "line": 113,
+     "line": 114,
      "target": "numpy"
     }
    ],
-   "loc": 193,
+   "loc": 213,
    "path": "pyali/params.py"
   },
   "pyali.pipeline": {
@@ -23792,6 +23942,115 @@
    "loc": 405,
    "path": "scripts/run_corpus.py"
   },
+  "scripts.run_dates": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 59,
+     "kind": "function",
+     "line": 53,
+     "name": "load_config"
+    },
+    {
+     "doc": "Rows of ``<date>/inventory.csv``; ``date`` is a folder name under ``date_root`` or a path.",
+     "end": 69,
+     "kind": "function",
+     "line": 62,
+     "name": "read_date_inventory"
+    },
+    {
+     "doc": "The run inventory (``RUN_COLUMNS``) for ``dates``: one row per video, included or not.",
+     "end": 108,
+     "kind": "function",
+     "line": 72,
+     "name": "run_rows"
+    },
+    {
+     "doc": "``[\"name=value\", ...]`` for the config ``params`` that differ from the profile.",
+     "end": 130,
+     "kind": "function",
+     "line": 111,
+     "name": "param_overrides"
+    },
+    {
+     "doc": "The ``run_plate.py`` arguments for one plate.",
+     "end": 147,
+     "kind": "function",
+     "line": 133,
+     "name": "plate_command"
+    },
+    {
+     "doc": "",
+     "end": 165,
+     "kind": "function",
+     "line": 150,
+     "name": "print_plan"
+    },
+    {
+     "doc": "",
+     "end": 204,
+     "kind": "function",
+     "line": 168,
+     "name": "main"
+    }
+   ],
+   "doc": "Extract every video of the chosen acquisition dates, driven by one config file.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 29,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 30,
+     "target": "csv"
+    },
+    {
+     "lazy": false,
+     "line": 31,
+     "target": "json"
+    },
+    {
+     "lazy": false,
+     "line": 32,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 33,
+     "target": "re"
+    },
+    {
+     "lazy": false,
+     "line": 34,
+     "target": "shutil"
+    },
+    {
+     "lazy": false,
+     "line": 35,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 41,
+     "target": "scripts.run_plate"
+    },
+    {
+     "lazy": false,
+     "line": 42,
+     "target": "scripts.run_pyali"
+    },
+    {
+     "lazy": true,
+     "line": 113,
+     "target": "dataclasses"
+    }
+   ],
+   "loc": 209,
+   "path": "scripts/run_dates.py"
+  },
   "scripts.run_plate": {
    "defs": [
     {
@@ -23852,7 +24111,7 @@
     },
     {
      "doc": "",
-     "end": 228,
+     "end": 233,
      "kind": "function",
      "line": 134,
      "name": "main"
@@ -23918,46 +24177,46 @@
     },
     {
      "lazy": true,
-     "line": 161,
+     "line": 164,
      "target": "pyali.results.git_sha"
     },
     {
      "lazy": true,
-     "line": 219,
+     "line": 224,
      "target": "shutil"
     }
    ],
-   "loc": 233,
+   "loc": 238,
    "path": "scripts/run_plate.py"
   },
   "scripts.run_pyali": {
    "defs": [
     {
      "doc": "Return ``\"uint8\"`` or ``\"uint16\"`` from a byte-plane adjacency test.",
-     "end": 85,
+     "end": 87,
      "kind": "function",
-     "line": 52,
+     "line": 54,
      "name": "detect_bit_depth"
     },
     {
      "doc": "Apply ``NAME=VALUE`` overrides (``--set``) to a ``Params`` object; returns ``{name: value}``.",
-     "end": 128,
+     "end": 130,
      "kind": "function",
-     "line": 88,
+     "line": 90,
      "name": "apply_overrides"
     },
     {
      "doc": "Clamp 1-indexed inclusive frame ranges to [1, T]; drop empties. Returns (ranges, changed).",
-     "end": 142,
+     "end": 144,
      "kind": "function",
-     "line": 131,
+     "line": 133,
      "name": "_clamp_ranges"
     },
     {
      "doc": "",
-     "end": 278,
+     "end": 280,
      "kind": "function",
-     "line": 145,
+     "line": 147,
      "name": "main"
     }
    ],
@@ -23996,31 +24255,31 @@
     },
     {
      "lazy": true,
-     "line": 63,
+     "line": 65,
      "target": "numpy"
     },
     {
      "lazy": true,
-     "line": 96,
+     "line": 98,
      "target": "dataclasses"
     },
     {
      "lazy": true,
-     "line": 97,
+     "line": 99,
      "target": "typing"
     },
     {
      "lazy": true,
-     "line": 263,
+     "line": 265,
      "target": "pyali.metadata.identity_from_dir_name"
     },
     {
      "lazy": true,
-     "line": 267,
+     "line": 269,
      "target": "dataclasses"
     }
    ],
-   "loc": 283,
+   "loc": 285,
    "path": "scripts/run_pyali.py"
   },
   "scripts.snr_aggregate": {
