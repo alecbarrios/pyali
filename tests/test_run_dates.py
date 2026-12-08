@@ -162,6 +162,7 @@ def test_plate_command_carries_the_config(tmp_path):
     assert cmd[cmd.index("--profile") + 1] == "443screen2-2"
     assert cmd[cmd.index("--experiment-id") + 1] == "443screen2-2"
     assert cmd[cmd.index("--src-root") + 1] == "/mnt/s3ab/AB"
+    assert cmd[cmd.index("--kill-below-avail-gb") + 1] == "10" and cmd[cmd.index("--workers") + 1] == "5"
     assert cmd[cmd.index("--"):] == ["--", "--set", "ws_percentile=95.0", "--figures"]
     plain = rd.plate_command(_config(str(tmp_path), src_root=None), 2, "/s/run.csv", [], verify_only=True)
     assert "--" not in plain and "--src-root" not in plain and plain[-1] == "--verify-only"
@@ -189,7 +190,141 @@ def test_run_stops_at_the_first_incomplete_plate(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(rd.shutil, "which", lambda name: "/usr/bin/aws")
     monkeypatch.setattr(rd.run_plate, "main", lambda args: calls.append(args) or 1)
+    monkeypatch.setattr(rd, "run_features", lambda *a: pytest.fail("features must wait for a complete extraction"))
+    monkeypatch.setattr(rd, "ensure_mount", lambda config: True)
+    monkeypatch.setattr(rd, "total_ram_gb", lambda: 261.0)
     assert rd.main([config_path, "20261203"]) == 1
     assert len(calls) == 1 and calls[0][calls[0].index("--plate") + 1] == "1"
     with open(os.path.join(root, "scratch", "run_inventory_443screen2-2.csv"), newline="") as f:
         assert len(list(csv.DictReader(f))) == 6
+
+
+# --------------------------------------------------------------------------- #
+# memory budget, mount
+# --------------------------------------------------------------------------- #
+def test_memory_budget_is_workers_times_limit_plus_reserve(tmp_path):
+    config = _config(str(tmp_path))                                  # 5 x 30 + 25
+    assert rd.memory_budget(config, total_gb=261.0) == (175, 261.0, True)
+    assert rd.memory_budget(dict(config, workers=8), total_gb=261.0) == (265, 261.0, False)
+    assert rd.memory_budget(dict(config, workers=8, max_fov_rss_gb=28), total_gb=261.0)[2] is True
+    assert rd.memory_budget(dict(config, max_fov_rss_gb=0), total_gb=261.0)[2] is False   # no limit, no bound
+
+
+def test_run_is_refused_when_the_budget_does_not_fit(tmp_path, monkeypatch, capsys):
+    root = str(tmp_path)
+    _date_inventory(root, "20261203", _entries())
+    config_path = str(tmp_path / "config.json")
+    with open(config_path, "w") as f:
+        json.dump(_config(root, workers=20), f)
+    monkeypatch.setattr(rd.run_plate, "main", lambda args: pytest.fail("must not run"))
+    monkeypatch.setattr(rd, "ensure_mount", lambda config: pytest.fail("must not mount"))
+    monkeypatch.setattr(rd, "total_ram_gb", lambda: 261.0)
+    assert rd.main([config_path, "20261203"]) == 2
+    assert "refusing to run" in capsys.readouterr().out
+
+
+def test_ensure_mount_mounts_read_only_only_when_needed(tmp_path, monkeypatch):
+    config = _config(str(tmp_path))
+    calls, mounted = [], [False]
+
+    def run(cmd):
+        calls.append(cmd)
+        if "mount-s3" in cmd:
+            mounted[0] = True
+    monkeypatch.setattr(rd.os.path, "ismount", lambda path: mounted[0])
+    assert rd.ensure_mount(config, run=run) is True
+    assert calls[-1] == ["sudo", "-n", "mount-s3", "--read-only", "--allow-other",
+                         "spatial-technology-platform", "/mnt/s3ab"]
+    calls.clear()
+    assert rd.ensure_mount(config, run=run) is True and calls == []          # already mounted
+    assert rd.ensure_mount(dict(config, mount=None), run=run) is True and calls == []
+    mounted[0] = False
+    assert rd.ensure_mount(config, run=lambda cmd: None) is False            # the mount did not appear
+
+
+# --------------------------------------------------------------------------- #
+# features stage
+# --------------------------------------------------------------------------- #
+def test_committed_config_lists_every_feature_setting_and_the_channels():
+    from pyali.features.config import get_config
+    config = rd.load_config(CONFIG)
+    feat = config["features"]
+    current = get_config(feat["profile"]).as_dict()
+    assert current.pop("profile") == "443screen2_v1" and feat["settings"] == current
+    assert rd.feature_overrides(config) == []
+    assert (feat["stimulus_channel"], feat["illumination_channel"], feat["trigger_channel"]) == \
+        ("Blue LED 488", "White LED", "Cam Trigger")
+
+
+def test_feature_overrides_and_name_check(tmp_path):
+    config = _config(str(tmp_path))
+    config["features"]["settings"].update(spike_snr_threshold=5.0, exp_use_exp1_fallback=False)
+    assert sorted(rd.feature_overrides(config)) == ["exp_use_exp1_fallback=false", "spike_snr_threshold=5.0"]
+    config = _config(str(tmp_path))
+    config["features"]["settings"]["spike_snr_treshold"] = 5.0
+    with pytest.raises(ValueError, match="spike_snr_treshold"):
+        rd.feature_overrides(config)
+
+
+def test_feature_commands(tmp_path):
+    config = _config(str(tmp_path))
+    cmd = rd.featurize_command(config, 2, "/s/master.csv", ["spike_snr_threshold=5.0"])
+    assert cmd[0].endswith("featurize_plate.py") and cmd[cmd.index("--plate") + 1] == "2"
+    assert cmd[cmd.index("--out") + 1].endswith("/analysis_outputs/plate_2/raw/TraceAnalysis_443screen2_v1")
+    assert cmd[cmd.index("--stimulus-channel") + 1] == "Blue LED 488"
+    assert cmd[cmd.index("--illumination-channel") + 1] == "White LED"
+    assert cmd[cmd.index("--trigger-channel") + 1] == "Cam Trigger"
+    assert cmd[cmd.index("--s3-mount") + 1] == "/mnt/s3ab" and cmd[cmd.index("--profile") + 1] == "443screen2_v1"
+    assert cmd[-2:] == ["--set", "spike_snr_threshold=5.0"]
+    config = rd.load_config(CONFIG)
+    inv = rd.inventory_outputs_command(config, "/s/run.csv", "/s/master.csv")
+    assert inv[inv.index("--mount-prefix") + 1] == "/home/jovyan/spatial-technology-platform/"
+    assert inv[inv.index("--out-root") + 1] == config["out_root"]
+    assert rd.master_inventory_path(config, ["20261203", "/x/20261205/"]).endswith(
+        "inventory_443screen2-2_20261203_20261205.csv")
+
+
+def test_run_features_order_and_failure(tmp_path, monkeypatch):
+    config = rd.load_config(CONFIG)
+    calls, uploads = [], []
+    rc_of = {}
+
+    def run_script(cmd):
+        name = os.path.basename(cmd[0])
+        key = (name, cmd[cmd.index("--plate") + 1]) if name == "featurize_plate.py" else (name,)
+        calls.append(key)
+        return rc_of.get(key, 0)
+    monkeypatch.setattr(rd, "run_script", run_script)
+    monkeypatch.setattr(rd, "upload", lambda path, dest: uploads.append(dest) or 0)
+    assert rd.run_features(config, [1, 2], "/s/run.csv", "/s/master.csv", []) == 0
+    assert calls == [("inventory_outputs.py",), ("featurize_plate.py", "1"), ("featurize_plate.py", "2"),
+                     ("inventory_outputs.py",)]
+    assert uploads == [config["out_root"] + "/inventory/master.csv"]
+    calls.clear()
+    rc_of[("featurize_plate.py", "1")] = 1                            # plate 2 still runs; the run fails
+    assert rd.run_features(config, [1, 2], "/s/run.csv", "/s/master.csv", []) == 1
+    assert ("featurize_plate.py", "2") in calls
+    calls.clear()
+    rc_of[("inventory_outputs.py",)] = 1                              # extraction incomplete: nothing starts
+    assert rd.run_features(config, [1, 2], "/s/run.csv", "/s/master.csv", []) == 1
+    assert calls == [("inventory_outputs.py",)]
+    assert rd.run_features(dict(config, variant="denoised-cellmincer"), [1], "/s/r.csv", "/s/m.csv", []) == 2
+
+
+def test_stage_selection(tmp_path, monkeypatch):
+    root = str(tmp_path)
+    _date_inventory(root, "20261203", _entries())
+    config_path = str(tmp_path / "config.json")
+    with open(config_path, "w") as f:
+        json.dump(_config(root, src_root=None), f)
+    seen = []
+    monkeypatch.setattr(rd.shutil, "which", lambda name: "/usr/bin/aws")
+    monkeypatch.setattr(rd, "ensure_mount", lambda config: True)
+    monkeypatch.setattr(rd, "total_ram_gb", lambda: 261.0)
+    monkeypatch.setattr(rd.run_plate, "main", lambda args: seen.append("extract") or 0)
+    monkeypatch.setattr(rd, "run_features", lambda *a: seen.append("features") or 0)
+    assert rd.main([config_path, "20261203"]) == 0 and seen == ["extract", "features"]
+    seen.clear()
+    assert rd.main([config_path, "20261203", "--stage", "extract"]) == 0 and seen == ["extract"]
+    seen.clear()
+    assert rd.main([config_path, "20261203", "--stage", "features"]) == 0 and seen == ["features"]

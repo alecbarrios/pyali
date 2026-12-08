@@ -329,3 +329,36 @@ def test_rss_gb_and_avail_ram_are_sane():
 def test_dest_prefix_layouts():
     assert rc.dest_prefix("s3://b/AB/x/", 3, "A2") == "s3://b/AB/x/Plate_3/Well_A2"
     assert rc.dest_prefix("s3://b/AB/x/plate_3", 3, "A2", "well") == "s3://b/AB/x/plate_3/Well_A2"
+
+
+def test_memory_guard_kills_the_newest_fov_only_below_the_floor(monkeypatch):
+    import subprocess as sp
+    import threading
+    import time
+    import types
+    old = sp.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    new = sp.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    states = {"old": {}, "new": {}}
+    logs = []
+    cfg = types.SimpleNamespace(kill_below_avail_gb=10.0, running={"old": (1.0, old, states["old"]),
+                                                                    "new": (2.0, new, states["new"])},
+                                running_lock=threading.Lock(), guard_stop=threading.Event(), log=logs.append)
+    avail = [50.0]
+    monkeypatch.setattr(rc, "avail_ram_gb", lambda: avail[0])
+    t = threading.Thread(target=rc.guard_system_memory, args=(cfg,), kwargs=dict(interval=0.05, settle_s=30.0))
+    t.start()
+    try:
+        time.sleep(0.3)
+        assert old.poll() is None and new.poll() is None and not logs      # plenty of memory: nothing happens
+        avail[0] = 4.0
+        new.wait(timeout=10)
+        time.sleep(0.2)
+        assert old.poll() is None                                          # one kill, then it waits
+        assert states["new"] == {"killed": True, "low_memory": True} and states["old"] == {}
+        assert "KILLED by the memory guard" in logs[0] and logs[0].startswith("new:")
+    finally:
+        cfg.guard_stop.set()
+        t.join(timeout=5)
+        old.kill()
+        new.kill()
+    assert not t.is_alive()

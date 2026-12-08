@@ -8,7 +8,11 @@
 
 One subprocess per FOV (``scripts/run_pyali.py``, which owns profile/bit-depth/range logic), in a
 thread pool: wait for RAM and scratch disk -> run with a per-process RSS watchdog -> upload the
-output directory -> read the done-marker back from S3 -> delete the local copy. Each FOV lands at
+output directory -> read the done-marker back from S3 -> delete the local copy. Memory is guarded
+three ways: a FOV is not launched while free RAM is below ``--min-avail-gb``; a FOV process is
+killed above ``--max-fov-rss-gb``; and with ``--kill-below-avail-gb`` the most recently started FOV
+is killed whenever the machine's free RAM falls below that floor (it is recorded as failed and runs
+again on resume). Each FOV lands at
 ``<s3_prefix>/Plate_<plate>/Well_<well>/<fov_name>/`` (``--layout well``: ``<s3_prefix>/Well_<well>/
 <fov_name>/``, when the prefix is already a plate folder, as ``scripts/run_plate.py`` uses it); the
 run's manifest, FOV index and logs go to ``<s3_prefix>/_runs/<run_id>/``. Resume: FOVs whose ``cells.parquet`` is already in S3 are
@@ -141,6 +145,27 @@ def watch_rss(proc, max_gb, state, interval=10.0):
         time.sleep(interval)
 
 
+def guard_system_memory(cfg, interval=2.0, settle_s=15.0):
+    """Until ``cfg.guard_stop`` is set: when the machine's available RAM is below
+    ``cfg.kill_below_avail_gb``, kill the most recently started FOV process (the one with the
+    least work to lose) and wait ``settle_s`` for its memory to be released before looking again.
+    The FOV is recorded as failed (``killed``, ``low_memory``); a re-run picks it up."""
+    while not cfg.guard_stop.wait(interval):
+        avail = avail_ram_gb()
+        if avail >= cfg.kill_below_avail_gb:
+            continue
+        with cfg.running_lock:
+            live = [(t, tag, proc, state) for tag, (t, proc, state) in cfg.running.items() if proc.poll() is None]
+        if not live:
+            continue
+        _, tag, proc, state = max(live, key=lambda x: x[0])
+        state["killed"] = state["low_memory"] = True
+        proc.kill()
+        cfg.log(f"{tag}: KILLED by the memory guard (available RAM {avail:.1f} GB < {cfg.kill_below_avail_gb:g} GB); "
+                f"lower --workers if this repeats")
+        cfg.guard_stop.wait(settle_s)
+
+
 def wait_for_slot(scratch, min_avail_gb, min_free_disk_gb, log, tag, poll_s=60.0, halt=None):
     """Block until RAM and scratch disk are above the thresholds. ``False`` if halted."""
     while halt is None or not halt.is_set():
@@ -189,13 +214,21 @@ def run_one(r, cfg):
         t1 = time.perf_counter()
         with open(log_path, "w") as lf:
             proc = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT, env=env)
+            running = getattr(cfg, "running", None)              # registry of the system-memory guard
+            if running is not None:
+                with cfg.running_lock:
+                    running[tag] = (time.perf_counter(), proc, state)
             t = threading.Thread(target=watch_rss, args=(proc, cfg.max_fov_rss_gb, state),
                                  kwargs=dict(interval=cfg.watch_s), daemon=True)
             t.start()
             rc = proc.wait()
             t.join()
+            if running is not None:
+                with cfg.running_lock:
+                    running.pop(tag, None)
         rec.update(rc=rc, process_s=round(time.perf_counter() - t1, 1),
-                   peak_rss_gb=round(state.get("peak_gb", 0.0), 2), killed=bool(state.get("killed")))
+                   peak_rss_gb=round(state.get("peak_gb", 0.0), 2), killed=bool(state.get("killed")),
+                   low_memory=bool(state.get("low_memory")))
         if rc != 0 or not os.path.isfile(os.path.join(local, MARKER)):
             tail = ""
             try:
@@ -204,7 +237,9 @@ def run_one(r, cfg):
             except OSError:
                 pass
             raise RuntimeError(f"run_pyali rc={rc} marker={os.path.isfile(os.path.join(local, MARKER))} "
-                               f"killed={rec['killed']}\n{tail}")
+                               f"killed={rec['killed']}"
+                               + (" (memory guard: available RAM fell below the floor)" if rec["low_memory"] else "")
+                               + f"\n{tail}")
         try:
             with open(os.path.join(local, METADATA)) as f:
                 meta = json.load(f)
@@ -310,6 +345,9 @@ def main(argv=None):
     ap.add_argument("--min-avail-gb", type=float, default=25.0, help="wait to launch below this free RAM")
     ap.add_argument("--min-free-disk-gb", type=float, default=40.0, help="wait to launch below this free scratch")
     ap.add_argument("--max-fov-rss-gb", type=float, default=40.0, help="kill a FOV process above this RSS (0 = off)")
+    ap.add_argument("--kill-below-avail-gb", type=float, default=0.0,
+                    help="kill the most recently started FOV whenever the machine's available RAM is below this "
+                         "(0 = off); the FOV is recorded as failed and runs again on resume")
     ap.add_argument("--expected-n", type=int, default=None,
                     help="refuse to run unless the inventory has exactly this many included FOVs")
     ap.add_argument("--force", action="store_true", help="run despite an --expected-n mismatch")
@@ -373,8 +411,12 @@ def main(argv=None):
         threads=a.threads, max_fov_rss_gb=a.max_fov_rss_gb, min_avail_gb=a.min_avail_gb,
         min_free_disk_gb=a.min_free_disk_gb, profile=a.profile, figures=a.figures, extra=extra,
         git_sha=sha, run_id=a.run_id, log=log, halt=threading.Event(), launch_lock=threading.Lock(),
-        stagger_s=a.stagger_s, watch_s=10.0, layout=a.layout)
+        stagger_s=a.stagger_s, watch_s=10.0, layout=a.layout,
+        kill_below_avail_gb=a.kill_below_avail_gb, running={}, running_lock=threading.Lock(),
+        guard_stop=threading.Event())
     log(f"workers={a.workers} threads={a.threads} s3={a.s3_prefix} scratch={analysis_dir}")
+    if a.kill_below_avail_gb > 0:
+        threading.Thread(target=guard_system_memory, args=(cfg,), daemon=True).start()
     manifest = os.path.join(analysis_dir, "manifest.jsonl")
     t0 = time.perf_counter()
     results = []
@@ -391,6 +433,7 @@ def main(argv=None):
             rate = n_ok / el * 3600 if el else 0.0
             eta = (len(todo) - i) / rate if rate else 0.0
             log(f"progress {i}/{len(todo)}  ok={n_ok} fail={i - n_ok}  {rate:.1f} FOV/h  eta {eta:.1f} h")
+    cfg.guard_stop.set()
     failed = [x for x in results if not x.get("ok")]
     log(f"ALL DONE {a.run_id} in {(time.perf_counter() - t0) / 3600:.2f} h: "
         f"{len(results) - len(failed)} ok, {len(failed)} failed")

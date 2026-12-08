@@ -1,18 +1,26 @@
 # configs
 
 One JSON file per experiment. It is the only input of `scripts/run_dates.py` and lists every
-setting of an extraction run.
+setting of a run: extraction, then per-cell features.
 
 ```bash
 python inventory/make_inventory.py $AB/20261203 $AB/20261205 $AB/20261206   # once per date
 python scripts/run_dates.py configs/443screen2-2.json --plan                # show the plan, touch nothing
 python scripts/run_dates.py configs/443screen2-2.json                       # run the config's dates
 python scripts/run_dates.py configs/443screen2-2.json 20261205              # run only these dates
+python scripts/run_dates.py configs/443screen2-2.json --stage extract       # extraction only
+python scripts/run_dates.py configs/443screen2-2.json --stage features      # features only
 python scripts/run_dates.py configs/443screen2-2.json --verify-only         # check completeness only
 ```
 
-Chain: `run_dates.py` (dates, config) → `run_plate.py` (one plate) → `run_corpus.py` (one well) →
-`run_pyali.py` (one video) → `pyali.pipeline.process_fov`. Re-running resumes.
+Stage `extract`: `run_dates.py` (dates, config) → `run_plate.py` (one plate) → `run_corpus.py`
+(one well) → `run_pyali.py` (one video) → `pyali.pipeline.process_fov`.
+
+Stage `features` starts only when every plate of the run is complete: `inventory_outputs.py`
+(master inventory of the outputs) → `featurize_plate.py` (one plate) → `inventory_outputs.py`
+again, and the master inventory is uploaded to `<out_root>/inventory/`.
+
+Re-running resumes both stages.
 
 ## 1. Run settings (top level of the config)
 
@@ -20,24 +28,42 @@ Chain: `run_dates.py` (dates, config) → `run_plate.py` (one plate) → `run_co
 | --- | --- | --- |
 | `experiment_id` | id in `fov_id` / `cell_id`; only inventory rows with this `batch` run | `443screen2-2` |
 | `date_root` | folder holding the date folders and their `inventory.csv` | `/home/jovyan/spatial-technology-platform/AB` |
+| `s3_date_root` | the same folder as an `s3://` address (for the master inventory's paths) | `s3://spatial-technology-platform/AB` |
 | `dates` | date folders to run when none are given on the command line | `20261203`, `20261205`, `20261206` |
 | `fov_types` | kinds of video to run: `burst`, `test` | both |
 | `test_fov_start` | FOV number of a well's first test video (tests have no burst number) | 901 |
-| `src_root` | where the movies are read from; inventory paths are re-rooted here from the date folder on. `null` = the inventory paths as written | `/mnt/s3ab/AB` (Mountpoint, read-only) |
+| `mount` | bucket and folder of the read-only Mountpoint mount. The run mounts it (`sudo mount-s3 --read-only`) when it is not mounted; `null` = no mount handling | `spatial-technology-platform` at `/mnt/s3ab` |
+| `src_root` | where the movies are read from; inventory paths are re-rooted here from the date folder on. `null` = the inventory paths as written | `/mnt/s3ab/AB` |
 | `out_root` | outputs go to `<out_root>/plate_<N>/<variant>/Well_<well>/<folder>/` | `s3://spatial-technology-platform/AB/pyali/443screen2-2/analysis_outputs` |
 | `variant` | version of the movies: `raw` or `denoised-cellmincer` | `raw` |
 | `scratch` | local scratch; a video's outputs stay here until uploaded and checked | `/home/jovyan/pyali_scratch` |
 | `profile` | parameter profile (`run_pyali.py --profile`) | `443screen2-2` |
-| `workers` | videos processed at once | 8 |
+| `workers` | videos processed at once | 5 |
 | `threads` | CPUs per video (BLAS threads and region workers) | 8 |
-| `max_fov_rss_gb` | a video's process is killed above this memory | 40 |
+| `max_fov_rss_gb` | a video's process is killed above this memory | 30 |
 | `min_avail_gb` | wait to start a video while free RAM is below this | 25 |
+| `kill_below_avail_gb` | below this much free RAM the most recently started video is killed; 0 = off | 10 |
 | `focus_abs`, `focus_rel` | focus-suspect thresholds of `focus_report.csv` (review only, nothing is excluded) | 3e-4, 1/3 of the well median |
 | `run_pyali_args` | extra `run_pyali.py` options for every video, e.g. `["--figures"]` | none |
 | `params` | every extraction parameter, see section 2 | the profile's values |
+| `features` | the features stage, see section 4 | profile `443screen2_v1` |
 
 Fixed by the scripts, not in the config: `run_corpus.py --stagger-s` (2 s between launches),
 `--min-free-disk-gb` (40), and the per-video identity, which comes from the date inventory.
+
+### Memory and CPUs
+
+Measured on one mid-well video (P02 A3 burst 28, 2,943 cells) with 8 CPUs: 222 s and a peak of
+21.5 GB, reached for a few seconds while the reference image is built; the rest of the run stays
+under 12 GB. The machine has 64 CPUs and 261 GB of RAM.
+
+- The run is refused unless `workers × max_fov_rss_gb + min_avail_gb` fits in the machine's RAM,
+  so the kill limits alone keep the run inside it: 5 × 30 + 25 = 175 GB.
+- While it runs: a video is not started below `min_avail_gb` of free RAM, a video above
+  `max_fov_rss_gb` is killed, and below `kill_below_avail_gb` of free RAM the newest video is
+  killed. A killed video is recorded as failed and runs again on resume.
+- 8 at once uses all 64 CPUs at 8 each and fits the memory rule with `max_fov_rss_gb` 28
+  (8 × 28 + 25 = 249 GB). More than 8 needs fewer `threads` per video.
 
 ## 2. Extraction parameters (`params`, the fields of `pyali.params.Params`)
 
@@ -93,23 +119,57 @@ ranges and `patch_size` cannot be passed that way: to change them, edit the prof
 ## 3. Where these values have been run
 
 `443screen2-2` is `Params.profile_443screen2` with a 1024 × 1024 frame; nothing else differs.
+The pixel size is the same as 443screen2, so sizes in pixels carry over.
 
 - The 443screen2 raw production run (3,358 videos, 800 × 800, commit `89212e0`) used every value
   above except two: the frame size, and `ws_percentile`, which was 95.
 - `ws_percentile = 90` has been the committed default since commit `21ca8c0` (decided after cycle
   F1). It has been run on the six plate 3 well C3 test fields of that cycle, not on a production
   run. Set `"ws_percentile": 95.0` in the config to use the production run's value.
-- No 1024 × 1024 video has been extracted yet, so time and memory per video are not measured.
-  The movie is 8.8 GB against 5.4 GB at 800 × 800, where a video peaked at about 13 GB.
+- One 1024 × 1024 video has been extracted and featurized locally as a check (section 1); no
+  production run has been made.
 
-What carries over, and how it was checked: the stimulus timing (the same six epochs frame for
-frame, 800 fps, 8,399 frames) in all 30 test videos and two bursts of each of the 25 wells, read
-from each video's `output_data.mat`. Sizes in pixels assume the same magnification as 443screen2.
+The stimulus timing carries over (the same six epochs frame for frame, 800 fps, 8,399 frames):
+checked in all 30 test videos and two bursts of each of the 25 wells, read from each video's
+`output_data.mat`.
 
-## 4. Later stages
+## 4. Features stage (`features`)
 
-Per-cell features (`scripts/featurize_plate.py`, settings in `pyali/features/config.py`, profiles
-`package` and `443screen2_v1`) are a separate run on the extraction outputs and are not driven by
-this config. `pyali/features/stimulus.py` reads the stimulus from the DAQ channel `Red LED 615`;
-the 443screen2-2 recordings name that channel `Blue LED 488`, so that stage needs the channel name
-before it can run on this batch.
+| key | controls | `443screen2-2.json` |
+| --- | --- | --- |
+| `profile` | settings profile of `pyali/features/config.py`: `package` (the MATLAB package's values, 6 σ detection) or `443screen2_v1` (4.5 σ) | `443screen2_v1` |
+| `folder` | output folder under `plate_<N>/<variant>/`; one folder per profile, earlier runs are kept | `TraceAnalysis_443screen2_v1` |
+| `jobs` | fields featurized at once (one CPU each) | 56 |
+| `baseline` | `pyali` = the extraction's stimulus-off windows; `package-rule` is for comparisons only | `pyali` |
+| `stimulus_channel` | DAQ channel of the blue stimulus command in `output_data.mat` | `Blue LED 488` |
+| `illumination_channel` | DAQ channel of the imaging light of the red voltage channel; checked to be in every recording and its level recorded. `null` = not read | `White LED` |
+| `trigger_channel` | DAQ channel with one pulse per camera frame | `Cam Trigger` |
+| `settings` | every field of `FeatureConfig`; a value changed here is passed as `--set` and the outputs are then labelled `<profile>+custom` | the profile's values |
+
+The 443screen2 recordings name the stimulus channel `Red LED 615`; a recording that lacks the
+configured channel fails with the list of channels it has. The stimulus epochs, their levels and
+the frame rate of every field come from its own `output_data.mat`.
+
+`settings`, by group (lengths in frames unless the name says otherwise):
+
+| group | settings |
+| --- | --- |
+| filtering | `median_filter_size` 80 |
+| bleaching correction | `exp_model` exp2, `exp_use_exp1_fallback` true, `exp_min_fitted_baseline_fraction` 0.05, `exp_max_corrected_fold` 50 |
+| residual drift | `drift_max_baseline_range` 0.15, `drift_min_anchor_periods` 3 |
+| SNR quality control | `snr_step_threshold` 4, `snr_spike_threshold` 8, `snr_extreme_step_threshold` 100, `snr_extreme_spike_threshold` 100, `snr_extreme_noise_std_threshold` 1, `snr_edge_exclusion_frames` 400 |
+| spike-triggered-average kernel | `sta_spike_snr_threshold` 8, `sta_min_peak_distance_frames` 2, `sta_min_spike_interval_frames` 10, `sta_edge_start_exclusion_frames` 200, `sta_edge_end_exclusion_frames` 31, `sta_extract_pre_frames` 15, `sta_extract_post_frames` 30, `sta_kernel_half_width_frames` 15, `kernel_fallback` delta, `kernel_fallback_min_cells` 5 |
+| spike onset | `onset_smooth_window_frames` 3, `onset_search_prepeak_frames` 3, `onset_dvdt_fraction` 0.15, `onset_min_sustain_frames` 2, `onset_d2_refine_radius_frames` 1 |
+| spike detection and measurement | `spike_snr_threshold` 4.5, `min_peak_distance_frames` 5, `peak_refine_radius_frames` 2, `spike_edge_pre_frames` 50, `spike_edge_post_frames` 101, `spike_extract_pre_frames` 20, `spike_extract_post_frames` 30, `ahp_search_post_frames` 30, `close_spike_fail_frames` 5, `downstroke_search_frames` 20 |
+| firing pauses | `pause_min_spikes` 3, `pause_neighbor_isis` 3, `pause_min_gap_ms` 50, `pause_ratio_threshold` 3 |
+| per-epoch fits | `ap_count_bin_frames` 100, `min_aps_for_adaptation_fit` 3, `min_spikes_for_frequency_fit` 4, `decay_start_offset_frames` 10, `decay_end_offset_frames` 200, `decay_tau_hard_max_ms` 1000, `decay_tau_grid_points` 192 |
+
+Where these have been run: profile `443screen2_v1` on 443screen2 plate 3 (672 fields), and on the
+one 443screen2-2 check video with the channels above (2,943 cells, 137,327 spikes, 2,785 pass QC).
+
+## 5. Not driven by this config
+
+- The denoised-movie variant: the features stage reads `plate_<N>/raw/` only.
+- Per-field QC sheets (`scripts/qc_features.py`, `scripts/qc_footprints.py`) and the embedding
+  and clustering of cycle G3 (`scripts/experiments/g3/`).
+- The cell-to-guide mapping (pyreg) and the population stage that depends on it.

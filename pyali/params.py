@@ -203,9 +203,10 @@ class Params:
         as the 443screen2 recordings, at 800 fps and 8399 frames. Only the command levels
         differ (0.07-0.28 V instead of 0.0875-0.35 V), which the extraction does not use.
 
-        Sizes given in pixels (background, soma and footprint radii) are unchanged, which
-        assumes the same magnification as 443screen2. ``max_region_bbox_frac`` is a fraction of
-        the frame, so the same 0.01 allows a bounding box of 10,486 px^2 here against 6,400.
+        The pixel size is the same as 443screen2 (user, 2026-12-08), so sizes given in pixels
+        (background, soma and footprint radii) are unchanged. ``max_region_bbox_frac`` is a
+        fraction of the frame, so the same 0.01 allows a bounding box of 10,486 px^2 here
+        against 6,400.
         """
         base = dict(nrow=1024, ncol=1024)
         base.update(overrides)

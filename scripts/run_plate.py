@@ -155,6 +155,9 @@ def main(argv=None):
     ap.add_argument("--scratch", default="/home/jovyan/pyali_scratch", help="local scratch (emptied per FOV)")
     ap.add_argument("--max-fov-rss-gb", type=float, default=40.0)
     ap.add_argument("--min-avail-gb", type=float, default=25.0)
+    ap.add_argument("--kill-below-avail-gb", type=float, default=0.0,
+                    help="run_corpus --kill-below-avail-gb: kill the newest FOV when available RAM is below this "
+                         "(0 = off)")
     ap.add_argument("--focus-abs", type=float, default=3e-4, help="flag focus scores below this")
     ap.add_argument("--focus-rel", type=float, default=1 / 3, help="flag focus below this x the well median")
     ap.add_argument("--dry-run", action="store_true", help="show what each well would run")
@@ -181,6 +184,8 @@ def main(argv=None):
                     "--layout", "well", "--workers", str(a.workers), "--threads", str(a.threads),
                     "--scratch", scratch, "--max-fov-rss-gb", str(a.max_fov_rss_gb),
                     "--min-avail-gb", str(a.min_avail_gb)]
+            if a.kill_below_avail_gb:
+                args += ["--kill-below-avail-gb", str(a.kill_below_avail_gb)]
             if a.src_root:
                 args += ["--src-root", a.src_root]
             if a.profile:

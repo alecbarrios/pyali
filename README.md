@@ -147,9 +147,11 @@ python scripts/run_plate.py --inventory inventory_443screen2.csv --plate 3 --var
 ```
 
 `scripts/run_dates.py` runs whole acquisition dates from one config file: it reads each date's
-`inventory.csv` (written by `inventory/make_inventory.py`), builds the run inventory and runs
-`run_plate.py` for every plate found. Every run setting and every `Params` field is in the config;
-[`configs/README.md`](configs/README.md) lists them.
+`inventory.csv` (written by `inventory/make_inventory.py`), builds the run inventory, runs
+`run_plate.py` for every plate found and then the per-cell features (`featurize_plate.py`). It
+mounts the bucket when needed and refuses a run whose memory limits do not fit the machine. Every
+run setting, every `Params` field, every feature setting and the DAQ channel names are in the
+config; [`configs/README.md`](configs/README.md) lists them.
 
 ```bash
 python inventory/make_inventory.py $AB/20261203 $AB/20261205 $AB/20261206

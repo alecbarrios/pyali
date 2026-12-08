@@ -131,6 +131,11 @@ def test_variant_is_required_and_src_root_is_optional(tmp_path, monkeypatch):
     rp.main(["--inventory", inv, "--plate", "3", "--variant", "raw", "--out-root", "s3://b/AB/x",
              "--scratch", str(tmp_path / "s"), "--experiment-id", "443screen2-2", "--dry-run"])
     assert calls[0][calls[0].index("--experiment-id") + 1] == "443screen2-2"
+    assert "--kill-below-avail-gb" not in calls[0]                 # off unless asked for
+    calls.clear()
+    rp.main(["--inventory", inv, "--plate", "3", "--variant", "raw", "--out-root", "s3://b/AB/x",
+             "--scratch", str(tmp_path / "s"), "--kill-below-avail-gb", "10", "--dry-run"])
+    assert calls[0][calls[0].index("--kill-below-avail-gb") + 1] == "10.0"
 
 
 def test_missing_fov_fails_and_verify_only_does_not_run(tmp_path, monkeypatch):
