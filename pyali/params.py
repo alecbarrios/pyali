@@ -4,6 +4,7 @@ The dataclass field defaults are the legacy **6GP002** profile (312x1200, 16-bit
 :meth:`Params.profile_443screen2` factory for the 800x800 8-bit batch — it bundles the frame
 size, dtype, blue-stimulus baseline frame ranges, saturation, and detection threshold for that
 acquisition so callers don't have to set them piecemeal.
+:meth:`Params.profile_443screen2_2` is the same for the 1024x1024 8-bit batch.
 """
 from dataclasses import dataclass, field
 from typing import Optional
@@ -190,3 +191,22 @@ class Params:
         )
         base.update(overrides)
         return cls(**base)
+
+    @classmethod
+    def profile_443screen2_2(cls, **overrides):
+        """**443screen2-2** batch (20261203 / 05 / 06): 1024x1024, 8-bit, fps=800, 8399 frames.
+
+        Every setting is that of :meth:`profile_443screen2`; only the frame size differs
+        (1024x1024 instead of 800x800). The stimulus timing is the same, so the stimulus-off
+        frame ranges carry over: in all 30 test videos and two bursts of each of the 25 wells
+        the recorded stimulus (``output_data.mat``) has the same six epochs, frame for frame,
+        as the 443screen2 recordings, at 800 fps and 8399 frames. Only the command levels
+        differ (0.07-0.28 V instead of 0.0875-0.35 V), which the extraction does not use.
+
+        Sizes given in pixels (background, soma and footprint radii) are unchanged, which
+        assumes the same magnification as 443screen2. ``max_region_bbox_frac`` is a fraction of
+        the frame, so the same 0.01 allows a bounding box of 10,486 px^2 here against 6,400.
+        """
+        base = dict(nrow=1024, ncol=1024)
+        base.update(overrides)
+        return cls.profile_443screen2(**base)

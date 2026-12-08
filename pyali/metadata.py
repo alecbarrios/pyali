@@ -11,6 +11,7 @@ day is not needed. Representative names::
     122253_P06_0xSM_C2_DIV55_443GP_burst1                           20260611/12
     114944P-1_W-A1_443_443screen2_DIV34__burst1                     20260715  (no `_` after time)
     122502_P-4_W-C1_443-2_443screen2_DIV35_manual_prewash_          20260716  (no burst token)
+    173548_P01_C2_443-30k_DIV34_443screen2-2__burst1                20261203  (443screen2-2)
 
 Quirks the parser has to absorb, all confirmed against the 6504-FOV ``keep.csv``:
 
@@ -29,11 +30,11 @@ import os
 import re
 from dataclasses import dataclass, asdict
 
-BATCHES = {"6GP002", "443GP", "443screen1", "443screen2"}
+BATCHES = {"6GP002", "443GP", "443screen1", "443screen2", "443screen2-2"}
 BATCH_ALIAS = {"443GP": "443screen1"}          # June dirs say 443GP; same batch
 DYES = {"JF608"}
 GENOTYPES = {"WT"}
-CELL_LINES = {"443", "443-1", "443-2"}
+CELL_LINES = {"443", "443-1", "443-2", "443-30k"}
 WASH = {"manual", "maual", "prewash", "1stwash", "2ndwash", "3rdwash", "postwash"}
 
 _TIMESTAMP = re.compile(r"^(\d{2})(\d{2})(\d{2})")

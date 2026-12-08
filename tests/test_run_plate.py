@@ -126,6 +126,11 @@ def test_variant_is_required_and_src_root_is_optional(tmp_path, monkeypatch):
                     "--out-root", "s3://b/AB/x", "--scratch", str(tmp_path / "s"), "--dry-run"]) == 0
     assert all("--src-root" not in c for c in calls)               # inventory paths used as written
     assert calls[0][calls[0].index("--s3-prefix") + 1] == "s3://b/AB/x/plate_3/denoised-cellmincer"
+    assert all("--experiment-id" not in c for c in calls)          # default: from each directory name
+    calls.clear()
+    rp.main(["--inventory", inv, "--plate", "3", "--variant", "raw", "--out-root", "s3://b/AB/x",
+             "--scratch", str(tmp_path / "s"), "--experiment-id", "443screen2-2", "--dry-run"])
+    assert calls[0][calls[0].index("--experiment-id") + 1] == "443screen2-2"
 
 
 def test_missing_fov_fails_and_verify_only_does_not_run(tmp_path, monkeypatch):
