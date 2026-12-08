@@ -38,15 +38,15 @@ Re-running resumes both stages.
 | `variant` | version of the movies: `raw` or `denoised-cellmincer` | `raw` |
 | `scratch` | local scratch; a video's outputs stay here until uploaded and checked | `/home/jovyan/pyali_scratch` |
 | `profile` | parameter profile (`run_pyali.py --profile`) | `443screen2-2` |
-| `workers` | videos processed at once | 5 |
+| `workers` | videos processed at once | 8 |
 | `threads` | CPUs per video (BLAS threads and region workers) | 8 |
-| `max_fov_rss_gb` | a video's process is killed above this memory | 30 |
+| `max_fov_rss_gb` | a video's process is killed above this memory | 28 |
 | `min_avail_gb` | wait to start a video while free RAM is below this | 25 |
 | `kill_below_avail_gb` | below this much free RAM the most recently started video is killed; 0 = off | 10 |
 | `focus_abs`, `focus_rel` | focus-suspect thresholds of `focus_report.csv` (review only, nothing is excluded) | 3e-4, 1/3 of the well median |
 | `run_pyali_args` | extra `run_pyali.py` options for every video, e.g. `["--figures"]` | none |
 | `params` | every extraction parameter, see section 2 | the profile's values |
-| `features` | the features stage, see section 4 | profile `443screen2_v1` |
+| `features` | the features stage, see section 4 | profile `443screen2-2_v1` |
 
 Fixed by the scripts, not in the config: `run_corpus.py --stagger-s` (2 s between launches),
 `--min-free-disk-gb` (40), and the per-video identity, which comes from the date inventory.
@@ -58,12 +58,12 @@ Measured on one mid-well video (P02 A3 burst 28, 2,943 cells) with 8 CPUs: 222 s
 under 12 GB. The machine has 64 CPUs and 261 GB of RAM.
 
 - The run is refused unless `workers × max_fov_rss_gb + min_avail_gb` fits in the machine's RAM,
-  so the kill limits alone keep the run inside it: 5 × 30 + 25 = 175 GB.
+  so the kill limits alone keep the run inside it: 8 × 28 + 25 = 249 GB.
 - While it runs: a video is not started below `min_avail_gb` of free RAM, a video above
   `max_fov_rss_gb` is killed, and below `kill_below_avail_gb` of free RAM the newest video is
   killed. A killed video is recorded as failed and runs again on resume.
-- 8 at once uses all 64 CPUs at 8 each and fits the memory rule with `max_fov_rss_gb` 28
-  (8 × 28 + 25 = 249 GB). More than 8 needs fewer `threads` per video.
+- 8 at once uses all 64 CPUs at 8 each; at the measured peak that is about 172 GB. More than 8
+  needs fewer `threads` per video.
 
 ## 2. Extraction parameters (`params`, the fields of `pyali.params.Params`)
 
@@ -95,7 +95,7 @@ ranges and `patch_size` cannot be passed that way: to change them, edit the prof
 | `seg_min_area` | px; smallest hysteresis object | 15 |
 | `ws_tophat_radius` | px; soma-scale top-hat | 3 |
 | `ws_bg_sigma` | px; Gaussian on the top-hat's large opening | 20.0 |
-| `ws_percentile` | the top (100 − p)% of the soma image is the watershed mask | 90.0 |
+| `ws_percentile` | the top (100 − p)% of the soma image is the watershed mask | 95.0 |
 | `ws_close_radius` | px; closing of that mask | 2 |
 | `ws_h` | h-maxima depth for the watershed markers | 0.03 |
 | `max_region_bbox_frac` | drop regions whose bounding box exceeds this fraction of the frame; null = off | 0.01 |
@@ -118,16 +118,16 @@ ranges and `patch_size` cannot be passed that way: to change them, edit the prof
 
 ## 3. Where these values have been run
 
-`443screen2-2` is `Params.profile_443screen2` with a 1024 × 1024 frame; nothing else differs.
-The pixel size is the same as 443screen2, so sizes in pixels carry over.
+`443screen2-2` is the settings of the 443screen2 raw production run at a 1024 × 1024 frame:
+`Params.profile_443screen2` with `ws_percentile = 95`. The pixel size is the same as 443screen2,
+so sizes in pixels carry over.
 
 - The 443screen2 raw production run (3,358 videos, 800 × 800, commit `89212e0`) used every value
-  above except two: the frame size, and `ws_percentile`, which was 95.
-- `ws_percentile = 90` has been the committed default since commit `21ca8c0` (decided after cycle
-  F1). It has been run on the six plate 3 well C3 test fields of that cycle, not on a production
-  run. Set `"ws_percentile": 95.0` in the config to use the production run's value.
-- One 1024 × 1024 video has been extracted and featurized locally as a check (section 1); no
-  production run has been made.
+  above except the frame size, `ws_percentile = 95` included.
+- The 443screen2 profile itself has had `ws_percentile = 90` since commit `21ca8c0` (cycle F1);
+  that value is not used here.
+- One 1024 × 1024 video has been extracted and featurized locally as a check (section 1), at
+  `ws_percentile = 90` and 4.5 σ, before these two values were set; no production run has been made.
 
 The stimulus timing carries over (the same six epochs frame for frame, 800 fps, 8,399 frames):
 checked in all 30 test videos and two bursts of each of the 25 wells, read from each video's
@@ -137,8 +137,8 @@ checked in all 30 test videos and two bursts of each of the 25 wells, read from 
 
 | key | controls | `443screen2-2.json` |
 | --- | --- | --- |
-| `profile` | settings profile of `pyali/features/config.py`: `package` (the MATLAB package's values, 6 σ detection) or `443screen2_v1` (4.5 σ) | `443screen2_v1` |
-| `folder` | output folder under `plate_<N>/<variant>/`; one folder per profile, earlier runs are kept | `TraceAnalysis_443screen2_v1` |
+| `profile` | settings profile of `pyali/features/config.py`: `package` (the MATLAB package's values, 6 σ detection), `443screen2_v1` (4.5 σ) or `443screen2-2_v1` (4 σ) | `443screen2-2_v1` |
+| `folder` | output folder under `plate_<N>/<variant>/`; one folder per profile, earlier runs are kept | `TraceAnalysis_443screen2-2_v1` |
 | `jobs` | fields featurized at once (one CPU each) | 56 |
 | `baseline` | `pyali` = the extraction's stimulus-off windows; `package-rule` is for comparisons only | `pyali` |
 | `stimulus_channel` | DAQ channel of the blue stimulus command in `output_data.mat` | `Blue LED 488` |
@@ -160,12 +160,15 @@ the frame rate of every field come from its own `output_data.mat`.
 | SNR quality control | `snr_step_threshold` 4, `snr_spike_threshold` 8, `snr_extreme_step_threshold` 100, `snr_extreme_spike_threshold` 100, `snr_extreme_noise_std_threshold` 1, `snr_edge_exclusion_frames` 400 |
 | spike-triggered-average kernel | `sta_spike_snr_threshold` 8, `sta_min_peak_distance_frames` 2, `sta_min_spike_interval_frames` 10, `sta_edge_start_exclusion_frames` 200, `sta_edge_end_exclusion_frames` 31, `sta_extract_pre_frames` 15, `sta_extract_post_frames` 30, `sta_kernel_half_width_frames` 15, `kernel_fallback` delta, `kernel_fallback_min_cells` 5 |
 | spike onset | `onset_smooth_window_frames` 3, `onset_search_prepeak_frames` 3, `onset_dvdt_fraction` 0.15, `onset_min_sustain_frames` 2, `onset_d2_refine_radius_frames` 1 |
-| spike detection and measurement | `spike_snr_threshold` 4.5, `min_peak_distance_frames` 5, `peak_refine_radius_frames` 2, `spike_edge_pre_frames` 50, `spike_edge_post_frames` 101, `spike_extract_pre_frames` 20, `spike_extract_post_frames` 30, `ahp_search_post_frames` 30, `close_spike_fail_frames` 5, `downstroke_search_frames` 20 |
+| spike detection and measurement | `spike_snr_threshold` 4, `min_peak_distance_frames` 5, `peak_refine_radius_frames` 2, `spike_edge_pre_frames` 50, `spike_edge_post_frames` 101, `spike_extract_pre_frames` 20, `spike_extract_post_frames` 30, `ahp_search_post_frames` 30, `close_spike_fail_frames` 5, `downstroke_search_frames` 20 |
 | firing pauses | `pause_min_spikes` 3, `pause_neighbor_isis` 3, `pause_min_gap_ms` 50, `pause_ratio_threshold` 3 |
 | per-epoch fits | `ap_count_bin_frames` 100, `min_aps_for_adaptation_fit` 3, `min_spikes_for_frequency_fit` 4, `decay_start_offset_frames` 10, `decay_end_offset_frames` 200, `decay_tau_hard_max_ms` 1000, `decay_tau_grid_points` 192 |
 
-Where these have been run: profile `443screen2_v1` on 443screen2 plate 3 (672 fields), and on the
-one 443screen2-2 check video with the channels above (2,943 cells, 137,327 spikes, 2,785 pass QC).
+Where these have been run: every value except the detection threshold, on 443screen2 plate 3
+(672 fields, at 6 σ and at 4.5 σ) and on the one 443screen2-2 check video with the channels above
+(at 4.5 σ: 2,943 cells, 137,327 spikes, 2,785 pass QC). A 4 σ threshold has not been run; the
+noise share of the detected spikes was measured at about 1% at 4.5 σ (cycle G2) and is expected
+to be higher at 4 σ.
 
 ## 5. Not driven by this config
 

@@ -1,6 +1,4 @@
 date,folder,column,value,reason
-20261203,162348_P01_C3_443-30k_DIV34_443screen2-2_test,condition,443,typo in the folder name; well C3 is 443 (user 2026-12-08)
-20261203,162814_P01_C3_443-30k_DIV34_443screen2-2_test,condition,443,typo in the folder name; well C3 is 443 (user 2026-12-08)
 20261203,173040_P01_C2_443-30k_DIV34_443screen2-2__burst1,include,False,"aborted acquisition, 3166 of 8399 frames; acquired again as 173548 (user 2026-12-08)"
 20261203,102442test,plate,P01,"folder name has no plate or well; the recorded stage position (output_data.mat) is inside well A1, 5.9 mm from its centre, next well 28.9 mm"
 20261203,102442test,well,A1,"folder name has no plate or well; the recorded stage position (output_data.mat) is inside well A1, 5.9 mm from its centre, next well 28.9 mm"

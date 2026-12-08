@@ -61,7 +61,8 @@ class Params:
     ws_bg_sigma: float = 20.0                # Gaussian on the top-hat's large opening
     ws_percentile: float = 90.0              # the top 10% of the soma image is the watershed mask
                                              #   (Mini ALI V2.2 and the 443screen2 raw run used
-                                             #   95, the top 5%; changed after cycle F1)
+                                             #   95, the top 5%; changed after cycle F1;
+                                             #   profile_443screen2_2 sets 95)
     ws_close_radius: int = 2                 # exact-disk closing of that mask
     ws_h: float = 0.03                       # h-maxima depth for the watershed markers
     max_region_bbox_frac: Optional[float] = 0.01   # reject regions whose BOUNDING BOX exceeds this
@@ -196,8 +197,10 @@ class Params:
     def profile_443screen2_2(cls, **overrides):
         """**443screen2-2** batch (20261203 / 05 / 06): 1024x1024, 8-bit, fps=800, 8399 frames.
 
-        Every setting is that of :meth:`profile_443screen2`; only the frame size differs
-        (1024x1024 instead of 800x800). The stimulus timing is the same, so the stimulus-off
+        These are the settings of the 443screen2 raw production run (commit ``89212e0``) at a
+        1024x1024 frame: :meth:`profile_443screen2` with ``ws_percentile=95`` (the soma mask
+        keeps the top 5%, as that run did; user decision 2026-12-08), where the 443screen2
+        profile itself has since moved to 90. The stimulus timing is the same, so the stimulus-off
         frame ranges carry over: in all 30 test videos and two bursts of each of the 25 wells
         the recorded stimulus (``output_data.mat``) has the same six epochs, frame for frame,
         as the 443screen2 recordings, at 800 fps and 8399 frames. Only the command levels
@@ -208,6 +211,6 @@ class Params:
         fraction of the frame, so the same 0.01 allows a bounding box of 10,486 px^2 here
         against 6,400.
         """
-        base = dict(nrow=1024, ncol=1024)
+        base = dict(nrow=1024, ncol=1024, ws_percentile=95.0)
         base.update(overrides)
         return cls.profile_443screen2(**base)

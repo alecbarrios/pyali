@@ -50,11 +50,12 @@ def _config(root, **changes):
 # --------------------------------------------------------------------------- #
 # profile, auto-detection, name tokens
 # --------------------------------------------------------------------------- #
-def test_profile_443screen2_2_is_443screen2_at_1024():
+def test_profile_443screen2_2_is_the_443screen2_production_run_at_1024():
     a, b = dataclasses.asdict(Params.profile_443screen2_2()), dataclasses.asdict(Params.profile_443screen2())
     assert (a.pop("nrow"), a.pop("ncol")) == (1024, 1024) and (b.pop("nrow"), b.pop("ncol")) == (800, 800)
+    assert (a.pop("ws_percentile"), b.pop("ws_percentile")) == (95.0, 90.0)     # the raw run used 95
     assert a == b
-    assert Params.profile_443screen2_2(ws_percentile=95.0).ws_percentile == 95.0
+    assert Params.profile_443screen2_2(ws_percentile=90.0).ws_percentile == 90.0
     assert run_pyali._AUTO[(1024, 1024, "uint8")] == "443screen2-2"
     assert run_pyali._PROFILES["443screen2-2"]().nrow == 1024
 
@@ -80,8 +81,8 @@ def test_committed_config_lists_every_param_at_the_profile_value():
 
 def test_param_overrides_scalars_only_and_names_checked(tmp_path):
     config = _config(str(tmp_path))
-    config["params"].update(ws_percentile=95.0, whiten_traces=True, max_region_bbox_frac=None)
-    assert rd.param_overrides(config) == ["ws_percentile=95.0", "max_region_bbox_frac=none", "whiten_traces=true"]
+    config["params"].update(ws_percentile=90.0, whiten_traces=True, max_region_bbox_frac=None)
+    assert rd.param_overrides(config) == ["ws_percentile=90.0", "max_region_bbox_frac=none", "whiten_traces=true"]
     config = _config(str(tmp_path))
     config["params"]["bkg_ranges"] = [[1, 100]]
     with pytest.raises(ValueError, match="bkg_ranges"):
@@ -157,13 +158,14 @@ def test_run_inventory_is_what_run_corpus_reads(tmp_path):
 # --------------------------------------------------------------------------- #
 def test_plate_command_carries_the_config(tmp_path):
     config = _config(str(tmp_path), run_pyali_args=["--figures"])
-    cmd = rd.plate_command(config, 2, "/s/run.csv", ["ws_percentile=95.0"])
+    cmd = rd.plate_command(config, 2, "/s/run.csv", ["ws_percentile=90.0"])
     assert cmd[cmd.index("--plate") + 1] == "2" and cmd[cmd.index("--variant") + 1] == "raw"
     assert cmd[cmd.index("--profile") + 1] == "443screen2-2"
     assert cmd[cmd.index("--experiment-id") + 1] == "443screen2-2"
     assert cmd[cmd.index("--src-root") + 1] == "/mnt/s3ab/AB"
-    assert cmd[cmd.index("--kill-below-avail-gb") + 1] == "10" and cmd[cmd.index("--workers") + 1] == "5"
-    assert cmd[cmd.index("--"):] == ["--", "--set", "ws_percentile=95.0", "--figures"]
+    assert cmd[cmd.index("--kill-below-avail-gb") + 1] == "10" and cmd[cmd.index("--workers") + 1] == "8"
+    assert cmd[cmd.index("--max-fov-rss-gb") + 1] == "28"
+    assert cmd[cmd.index("--"):] == ["--", "--set", "ws_percentile=90.0", "--figures"]
     plain = rd.plate_command(_config(str(tmp_path), src_root=None), 2, "/s/run.csv", [], verify_only=True)
     assert "--" not in plain and "--src-root" not in plain and plain[-1] == "--verify-only"
 
@@ -203,10 +205,10 @@ def test_run_stops_at_the_first_incomplete_plate(tmp_path, monkeypatch):
 # memory budget, mount
 # --------------------------------------------------------------------------- #
 def test_memory_budget_is_workers_times_limit_plus_reserve(tmp_path):
-    config = _config(str(tmp_path))                                  # 5 x 30 + 25
-    assert rd.memory_budget(config, total_gb=261.0) == (175, 261.0, True)
-    assert rd.memory_budget(dict(config, workers=8), total_gb=261.0) == (265, 261.0, False)
-    assert rd.memory_budget(dict(config, workers=8, max_fov_rss_gb=28), total_gb=261.0)[2] is True
+    config = _config(str(tmp_path))                                  # 8 x 28 + 25
+    assert rd.memory_budget(config, total_gb=261.0) == (249, 261.0, True)
+    assert rd.memory_budget(dict(config, max_fov_rss_gb=30), total_gb=261.0) == (265, 261.0, False)
+    assert rd.memory_budget(dict(config, workers=5, max_fov_rss_gb=30), total_gb=261.0)[2] is True
     assert rd.memory_budget(dict(config, max_fov_rss_gb=0), total_gb=261.0)[2] is False   # no limit, no bound
 
 
@@ -250,7 +252,8 @@ def test_committed_config_lists_every_feature_setting_and_the_channels():
     config = rd.load_config(CONFIG)
     feat = config["features"]
     current = get_config(feat["profile"]).as_dict()
-    assert current.pop("profile") == "443screen2_v1" and feat["settings"] == current
+    assert current.pop("profile") == "443screen2-2_v1" and feat["settings"] == current
+    assert feat["settings"]["spike_snr_threshold"] == 4.0 and feat["folder"] == "TraceAnalysis_443screen2-2_v1"
     assert rd.feature_overrides(config) == []
     assert (feat["stimulus_channel"], feat["illumination_channel"], feat["trigger_channel"]) == \
         ("Blue LED 488", "White LED", "Cam Trigger")
@@ -270,11 +273,11 @@ def test_feature_commands(tmp_path):
     config = _config(str(tmp_path))
     cmd = rd.featurize_command(config, 2, "/s/master.csv", ["spike_snr_threshold=5.0"])
     assert cmd[0].endswith("featurize_plate.py") and cmd[cmd.index("--plate") + 1] == "2"
-    assert cmd[cmd.index("--out") + 1].endswith("/analysis_outputs/plate_2/raw/TraceAnalysis_443screen2_v1")
+    assert cmd[cmd.index("--out") + 1].endswith("/analysis_outputs/plate_2/raw/TraceAnalysis_443screen2-2_v1")
     assert cmd[cmd.index("--stimulus-channel") + 1] == "Blue LED 488"
     assert cmd[cmd.index("--illumination-channel") + 1] == "White LED"
     assert cmd[cmd.index("--trigger-channel") + 1] == "Cam Trigger"
-    assert cmd[cmd.index("--s3-mount") + 1] == "/mnt/s3ab" and cmd[cmd.index("--profile") + 1] == "443screen2_v1"
+    assert cmd[cmd.index("--s3-mount") + 1] == "/mnt/s3ab" and cmd[cmd.index("--profile") + 1] == "443screen2-2_v1"
     assert cmd[-2:] == ["--set", "spike_snr_threshold=5.0"]
     config = rd.load_config(CONFIG)
     inv = rd.inventory_outputs_command(config, "/s/run.csv", "/s/master.csv")

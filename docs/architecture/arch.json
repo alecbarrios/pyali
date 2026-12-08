@@ -1229,7 +1229,7 @@
    "dst": "pyali.features.config.FeatureConfig",
    "dst_module": "pyali.features.config",
    "lazy": false,
-   "line": 130,
+   "line": 133,
    "src": "pyali.features.config.get_config",
    "src_module": "pyali.features.config"
   },
@@ -5990,7 +5990,7 @@
    "dst": "pyali.features.config.get_config",
    "dst_module": "pyali.features.config",
    "lazy": true,
-   "line": 147,
+   "line": 148,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -5999,7 +5999,7 @@
    "dst": "pyali.features.io.write_well",
    "dst_module": "pyali.features.io",
    "lazy": true,
-   "line": 207,
+   "line": 208,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6008,7 +6008,7 @@
    "dst": "scripts.featurize_plate.git_sha",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 192,
+   "line": 193,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6017,7 +6017,7 @@
    "dst": "scripts.featurize_plate.plate_rows",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 158,
+   "line": 159,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6026,7 +6026,7 @@
    "dst": "scripts.featurize_plate.sh",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 155,
+   "line": 156,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6035,7 +6035,7 @@
    "dst": "scripts.featurize_plate.to_local",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 185,
+   "line": 186,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -11017,21 +11017,21 @@
   {
    "dst": "pyali.features.config",
    "lazy": true,
-   "line": 139,
+   "line": 140,
    "name": "pyali.features.config.SOURCE",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.features.config",
    "lazy": true,
-   "line": 139,
+   "line": 140,
    "name": "pyali.features.config.VERSION",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.features.config",
    "lazy": true,
-   "line": 139,
+   "line": 140,
    "name": "pyali.features.config.get_config",
    "src": "scripts.featurize_plate"
   },
@@ -11052,7 +11052,7 @@
   {
    "dst": "pyali.features.io",
    "lazy": true,
-   "line": 138,
+   "line": 139,
    "name": "pyali.features.io",
    "src": "scripts.featurize_plate"
   },
@@ -12734,7 +12734,7 @@
    "file": "inventory_in.csv",
    "func": "scripts.featurize_plate.main",
    "kind": "read",
-   "line": 158,
+   "line": 159,
    "loc": "summary",
    "module": "scripts.featurize_plate"
   },
@@ -12742,7 +12742,7 @@
    "file": "*.csv",
    "func": "scripts.featurize_plate.main",
    "kind": "write",
-   "line": 246,
+   "line": 247,
    "loc": "summary",
    "module": "scripts.featurize_plate"
   },
@@ -12750,7 +12750,7 @@
    "file": "*.json",
    "func": "scripts.featurize_plate.main",
    "kind": "write",
-   "line": 246,
+   "line": 247,
    "loc": "summary",
    "module": "scripts.featurize_plate"
   },
@@ -16801,23 +16801,23 @@
    "defs": [
     {
      "doc": "",
-     "end": 101,
+     "end": 103,
      "kind": "class",
-     "line": 28,
+     "line": 30,
      "name": "FeatureConfig"
     },
     {
      "doc": "",
-     "end": 101,
+     "end": 103,
      "kind": "function",
-     "line": 100,
+     "line": 102,
      "name": "FeatureConfig.as_dict"
     },
     {
      "doc": "Settings of a named profile, with optional ``{name: value}`` overrides (typed from the",
-     "end": 133,
+     "end": 136,
      "kind": "function",
-     "line": 110,
+     "line": 113,
      "name": "get_config"
     }
    ],
@@ -16826,21 +16826,21 @@
    "imports": [
     {
      "lazy": false,
-     "line": 20,
+     "line": 22,
      "target": "dataclasses"
     },
     {
      "lazy": false,
-     "line": 21,
+     "line": 23,
      "target": "dataclasses.dataclass"
     },
     {
      "lazy": false,
-     "line": 21,
+     "line": 23,
      "target": "dataclasses.asdict"
     }
    ],
-   "loc": 134,
+   "loc": 137,
    "path": "pyali/features/config.py"
   },
   "pyali.features.io": {
@@ -18092,51 +18092,51 @@
    "defs": [
     {
      "doc": "",
-     "end": 213,
+     "end": 216,
      "kind": "class",
      "line": 14,
      "name": "Params"
     },
     {
      "doc": "Baseline frames as a 0-indexed concatenated array (from ``std_ranges``).",
-     "end": 115,
+     "end": 116,
      "kind": "function",
-     "line": 112,
+     "line": 113,
      "name": "Params.std_frames_index"
     },
     {
      "doc": "Legacy **6GP002** batch: 312x1200, 16-bit, ~6389 frames. These are the dataclass",
-     "end": 124,
+     "end": 125,
      "kind": "function",
-     "line": 121,
+     "line": 122,
      "name": "Params.profile_6GP002"
     },
     {
      "doc": "**6GP002** 8-bit variant (the 20260401 ``*_8bit_*`` runs): 1080x1080, 6399 frames.",
-     "end": 136,
+     "end": 137,
      "kind": "function",
-     "line": 127,
+     "line": 128,
      "name": "Params.profile_6GP002_8bit"
     },
     {
      "doc": "**443screen1** batch (20260611/12; the directories name it ``443GP`` \u2014 same batch):",
-     "end": 155,
+     "end": 156,
      "kind": "function",
-     "line": 139,
+     "line": 140,
      "name": "Params.profile_443screen1"
     },
     {
      "doc": "**443screen2** batch: 800x800, 8-bit, fps=800, 8399 frames (~10.5 s), blue-stimulus.",
-     "end": 193,
+     "end": 194,
      "kind": "function",
-     "line": 158,
+     "line": 159,
      "name": "Params.profile_443screen2"
     },
     {
      "doc": "**443screen2-2** batch (20261203 / 05 / 06): 1024x1024, 8-bit, fps=800, 8399 frames.",
-     "end": 213,
+     "end": 216,
      "kind": "function",
-     "line": 196,
+     "line": 197,
      "name": "Params.profile_443screen2_2"
     }
    ],
@@ -18160,11 +18160,11 @@
     },
     {
      "lazy": true,
-     "line": 114,
+     "line": 115,
      "target": "numpy"
     }
    ],
-   "loc": 214,
+   "loc": 217,
    "path": "pyali/params.py"
   },
   "pyali.pipeline": {
@@ -22845,7 +22845,7 @@
     },
     {
      "doc": "",
-     "end": 268,
+     "end": 269,
      "kind": "function",
      "line": 109,
      "name": "main"
@@ -22921,22 +22921,22 @@
     },
     {
      "lazy": true,
-     "line": 138,
+     "line": 139,
      "target": "pyali.features.io"
     },
     {
      "lazy": true,
-     "line": 139,
+     "line": 140,
      "target": "pyali.features.config.SOURCE"
     },
     {
      "lazy": true,
-     "line": 139,
+     "line": 140,
      "target": "pyali.features.config.VERSION"
     },
     {
      "lazy": true,
-     "line": 139,
+     "line": 140,
      "target": "pyali.features.config.get_config"
     },
     {
@@ -22945,7 +22945,7 @@
      "target": "pyali.features.config.get_config"
     }
    ],
-   "loc": 273,
+   "loc": 274,
    "path": "scripts/featurize_plate.py"
   },
   "scripts.find_video_dims": {

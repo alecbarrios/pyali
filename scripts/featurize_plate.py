@@ -119,7 +119,8 @@ def main(argv=None):
     ap.add_argument("--baseline", choices=("pyali", "package-rule"), default="pyali")
     ap.add_argument("--profile", required=True,
                     help="settings profile (pyali.features.config.PROFILES): 'package' = the MATLAB package's "
-                         "settings, '443screen2_v1' = the tuned profile. Required: there is no silent default.")
+                         "settings, '443screen2_v1' = 4.5 sigma detection, '443screen2-2_v1' = 4 sigma. Required: there is no "
+                         "silent default.")
     ap.add_argument("--set", dest="overrides", action="append", default=[], metavar="NAME=VALUE",
                     help="override one setting of the profile (repeatable); the profile is then recorded as "
                          "'<profile>+custom'")

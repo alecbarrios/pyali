@@ -56,14 +56,16 @@ the `.fig`.
 
 ```
 date,folder,column,value,reason
-20261203,162348_P01_C3_443-30k_DIV34_443screen2-2_test,condition,443,typo in the folder name
+20261203,102442test,well,A1,folder name has no plate or well
 20261203,173040_P01_C2_443-30k_DIV34_443screen2-2__burst1,include,False,aborted acquisition
 ```
 
 `column` is one of `plate, well, condition, days_in_vitro, batch, fov_id, burst, include`. The
 file is applied on every run, the folder on disk is not renamed, and each corrected row says what
 was corrected and why in `note`. `include = False` keeps the row and marks it as not to be
-analysed; `scripts/run_dates.py` skips it.
+analysed; `scripts/run_dates.py` skips it. A folder that has been renamed on disk needs no line
+here (three test folders were renamed on 2026-12-08: P01 C3 `443-30k` to `443`, twice, and P02 B4
+`443` to `WT`).
 
 ## Positions from the `.fig`
 

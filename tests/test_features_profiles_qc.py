@@ -22,6 +22,9 @@ def test_profiles():
     assert v1.profile == "443screen2_v1" and v1.spike_snr_threshold == 4.5 and v1.kernel_fallback == "delta"
     changed = {k for k, v in v1.as_dict().items() if v != pkg.as_dict()[k]}
     assert changed == {"profile"} | set(PROFILES["443screen2_v1"])              # nothing else differs from the package
+    v2 = get_config("443screen2-2_v1")                                          # the 443screen2-2 batch: 4 sigma
+    assert v2.profile == "443screen2-2_v1" and v2.spike_snr_threshold == 4.0
+    assert {k for k, v in v2.as_dict().items() if pkg.as_dict()[k] != v} == {"profile", "spike_snr_threshold"}
     c = get_config("package", {"spike_snr_threshold": "5", "min_peak_distance_frames": "4"})
     assert (c.profile, c.spike_snr_threshold, c.min_peak_distance_frames) == ("package+custom", 5.0, 4)
     for bad in ({"nope": "1"}, {"profile": "x"}, {"kernel_fallback": "mean"}, {"min_peak_distance_frames": "x"}):

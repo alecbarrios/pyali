@@ -16,6 +16,8 @@ Profiles (:data:`PROFILES`, :func:`get_config`):
                     3 well C3 and not adopted: it found 27% more spikes at a similar noise share
                     but missed 8% of the peaks of 6 sigma or more that the plain threshold finds
                     in the cells it applies to. It remains available as a setting.
+``443screen2-2_v1`` detection threshold 4 sigma (user decision, 2026-12-08, for the 443screen2-2
+                    batch). Nothing else differs from the package.
 """
 import dataclasses
 from dataclasses import dataclass, asdict
@@ -104,6 +106,7 @@ class FeatureConfig:
 PROFILES = {
     "package": {},
     "443screen2_v1": dict(spike_snr_threshold=4.5),
+    "443screen2-2_v1": dict(spike_snr_threshold=4.0),
 }
 
 
