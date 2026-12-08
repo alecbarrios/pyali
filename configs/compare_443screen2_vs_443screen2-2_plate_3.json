@@ -1,0 +1,39 @@
+{
+  "name": "443screen2_vs_443screen2-2_plate_3",
+  "out": "s3://spatial-technology-platform/AB/pyali/443screen2-2/analysis_outputs/comparison_443screen2_plate_3",
+  "work": "/home/jovyan/pyali_scratch_compare_plate_3",
+  "mount": {
+    "bucket": "spatial-technology-platform",
+    "path": "/mnt/s3ab"
+  },
+  "snr_metric": "SNR_spike",
+  "snr_label": "Spike SNR",
+  "batches": [
+    {
+      "label": "443screen2",
+      "analysis_outputs": "s3://spatial-technology-platform/AB/pyali/443screen2/analysis_outputs",
+      "plates": [3],
+      "feature_folder": "TraceAnalysis_443screen2_v1",
+      "frame_px": [800, 800],
+      "field": {"plate": 3, "well": "C3", "fov": 43}
+    },
+    {
+      "label": "443screen2-2",
+      "analysis_outputs": "s3://spatial-technology-platform/AB/pyali/443screen2-2/analysis_outputs",
+      "plates": [3],
+      "feature_folder": "TraceAnalysis_443screen2-2_v1",
+      "frame_px": [1024, 1024],
+      "field": {"plate": 3, "well": "C3", "fov": 46}
+    }
+  ],
+  "quartile_sheets": {
+    "cells_per_quartile": 10,
+    "crop_px": 48,
+    "dpi": 300,
+    "max_png_mb": 24
+  },
+  "figures": {
+    "dpi": 300,
+    "snr_axis_max": 30
+  }
+}

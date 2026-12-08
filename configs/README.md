@@ -184,6 +184,10 @@ to be higher at 4 σ.
 Read by `scripts/compare_batches.py` (its docstring lists the outputs). Nothing is recomputed: it reads
 the feature folders of the two batches and writes tables and figures to `out`.
 
+`compare_443screen2_vs_443screen2-2_plate_3.json` is the same comparison for plate 3 of both batches
+(sheet fields: plate 3 C3 field 43 and plate 3 C3 field 46), written to its own folder
+`.../443screen2-2/analysis_outputs/comparison_443screen2_plate_3`. The table below lists the first config.
+
 | Setting | Value | Meaning |
 |---|---|---|
 | `out` | `.../443screen2-2/analysis_outputs/comparison_443screen2` | where the tables and PNGs are uploaded |
