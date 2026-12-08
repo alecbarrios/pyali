@@ -16,10 +16,14 @@ the date folder itself::
     python inventory/make_inventory.py /path/to/AB/20261203 /path/to/AB/20261205
 
 Columns: ``date, folder, timestamp, plate, well, condition, days_in_vitro, batch, fov_id,
-burst, frames1_bin, size_bytes, positions_fig, nominal_x, nominal_y, note``. ``frames1_bin`` is
-the absolute path. ``nominal_x`` / ``nominal_y`` are the planned stage coordinates of a burst,
-read from the well's ``.fig`` (see ``fig_positions.py``); they are blank for ``test`` videos and
-for wells without a ``.fig``. ``note`` is blank unless something is off (see the README).
+burst, frames1_bin, size_bytes, positions_fig, nominal_x, nominal_y, include, note``.
+``frames1_bin`` is the absolute path. ``nominal_x`` / ``nominal_y`` are the planned stage
+coordinates of a burst, read from the well's ``.fig`` (see ``fig_positions.py``); they are blank
+for ``test`` videos and for wells without a ``.fig``. ``include`` is ``True`` unless a correction
+excludes the video from analysis. ``note`` is blank unless something is off (see the README).
+
+``corrections.csv`` (next to this script) holds what the folder names get wrong: one line per
+value to replace, ``date, folder, column, value, reason``. It is applied on every run.
 """
 import csv
 import os
@@ -31,9 +35,11 @@ from fig_positions import read_fig_positions                              # noqa
 
 MOVIE = "frames1.bin"
 INVENTORY = "inventory.csv"
+CORRECTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "corrections.csv")
 COLUMNS = ["date", "folder", "timestamp", "plate", "well", "condition", "days_in_vitro", "batch",
            "fov_id", "burst", "frames1_bin", "size_bytes", "positions_fig", "nominal_x",
-           "nominal_y", "note"]
+           "nominal_y", "include", "note"]
+CORRECTABLE = ["plate", "well", "condition", "days_in_vitro", "batch", "fov_id", "burst", "include"]
 
 FOLDER_NAME = re.compile(r"^(?P<timestamp>\d{6})_(?P<plate>P\d+)_(?P<well>[A-H]\d+)"
                          r"_(?P<condition>.+)_DIV(?P<days_in_vitro>\d+)_(?P<batch>[^_]+)"
@@ -86,8 +92,49 @@ def add_note(row, text):
     row["note"] = f"{row['note']}; {text}" if row["note"] else text
 
 
-def build_inventory(date_dir):
-    """Inventory rows (dicts keyed by ``COLUMNS``) for one date folder, in acquisition order."""
+def read_corrections(path=CORRECTIONS):
+    """Rows of ``corrections.csv`` (``date, folder, column, value, reason``); ``[]`` if absent."""
+    if not os.path.isfile(path):
+        return []
+    with open(path, newline="") as f:
+        corrections = list(csv.DictReader(f))
+    for c in corrections:
+        if c["column"] not in CORRECTABLE:
+            raise ValueError(f"{path}: column {c['column']!r} cannot be corrected; use one of {CORRECTABLE}")
+    return corrections
+
+
+def apply_corrections(rows, corrections):
+    """Replace the corrected values in ``rows`` and say so in each row's ``note``.
+
+    ``include = False`` takes a video out of the analysis; the reason becomes its note.
+    A correction for a folder that is not in ``rows`` (same date) is reported, not ignored.
+    """
+    by_folder = {(r["date"], r["folder"]): r for r in rows}
+    dates = {r["date"] for r in rows}
+    changed = {}
+    for c in corrections:
+        row = by_folder.get((c["date"], c["folder"]))
+        if row is None:
+            if c["date"] in dates:
+                print(f"  WARNING correction for a folder that is not there: {c['date']}/{c['folder']}")
+            continue
+        column, value = c["column"], c["value"].strip()
+        if column == "include":
+            row["include"] = value.lower() not in ("false", "no", "0")
+            add_note(row, ("included: " if row["include"] else "excluded: ") + c["reason"])
+            continue
+        row[column] = int(value) if column in ("days_in_vitro", "burst") and value else value
+        changed.setdefault((c["date"], c["folder"], c["reason"]), []).append(column)
+    for (date, folder, reason), columns in changed.items():
+        add_note(by_folder[(date, folder)], f"{', '.join(columns)} corrected: {reason}")
+
+
+def build_inventory(date_dir, corrections=None):
+    """Inventory rows (dicts keyed by ``COLUMNS``) for one date folder, in acquisition order.
+
+    ``corrections`` defaults to the rows of ``corrections.csv``; pass ``[]`` for none.
+    """
     date_dir = os.path.abspath(date_dir)
     date = os.path.basename(date_dir)
 
@@ -95,9 +142,10 @@ def build_inventory(date_dir):
     for folder in find_videos(date_dir):
         path = os.path.join(date_dir, folder, MOVIE)
         row = dict(date=date, folder=folder, frames1_bin=path, size_bytes=os.path.getsize(path),
-                   positions_fig="", nominal_x="", nominal_y="")
+                   positions_fig="", nominal_x="", nominal_y="", include=True)
         row.update(parse_folder_name(folder))
         rows.append(row)
+    apply_corrections(rows, read_corrections() if corrections is None else corrections)
 
     sizes = [r["size_bytes"] for r in rows]
     usual_size = max(set(sizes), key=sizes.count) if sizes else 0
@@ -138,9 +186,9 @@ def write_inventory(rows, out_csv):
         w.writerows(rows)
 
 
-def inventory_date(date_dir):
+def inventory_date(date_dir, corrections=None):
     """Build ``<date_dir>/inventory.csv`` and print a one-line-per-well summary. Returns the rows."""
-    rows = build_inventory(date_dir)
+    rows = build_inventory(date_dir, corrections)
     out_csv = os.path.join(os.path.abspath(date_dir), INVENTORY)
     write_inventory(rows, out_csv)
     print(f"{out_csv}: {len(rows)} videos")
@@ -151,7 +199,8 @@ def inventory_date(date_dir):
         n_burst = sum(r["burst"] != "" for r in rs)
         n_pos = sum(r["nominal_x"] != "" for r in rs)
         print(f"  {plate or '?':<4} {well or '?':<3} {condition:<10} burst={n_burst:<3} "
-              f"test={len(rs) - n_burst:<2} with_position={n_pos}")
+              f"test={len(rs) - n_burst:<2} with_position={n_pos:<3} "
+              f"excluded={sum(not r['include'] for r in rs)}")
     for r in rows:
         if r["note"]:
             print(f"  NOTE {r['folder']}: {r['note']}")

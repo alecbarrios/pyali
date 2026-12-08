@@ -44,7 +44,7 @@ def test_inventory_date_writes_one_csv_in_the_date_folder(tmp_path):
     _video(date_dir, "135547_P02_A3_443_DIV36_443screen2-2_test")
     os.makedirs(os.path.join(date_dir, "Snaps"))                                      # no movie: skipped
 
-    mi.inventory_date(date_dir)
+    mi.inventory_date(date_dir, corrections=[])
     with open(os.path.join(date_dir, "inventory.csv"), newline="") as f:
         rows = list(csv.DictReader(f))
 
@@ -54,8 +54,39 @@ def test_inventory_date_writes_one_csv_in_the_date_folder(tmp_path):
     assert rows[1]["frames1_bin"] == os.path.join(
         date_dir, "144301_P02_A3_443_DIV36_443screen2-2__burst1", "frames1.bin")
     assert rows[1]["note"] == "" and rows[1]["nominal_x"] == ""                      # no .fig here
+    assert all(r["include"] == "True" for r in rows)
     assert "size differs" in rows[2]["note"]
     assert "same plate/well/burst as 144324" in rows[3]["note"]
+
+
+def test_corrections_replace_values_exclude_and_are_noted(tmp_path):
+    date_dir = str(tmp_path / "20261203")
+    _video(date_dir, "102442test")
+    _video(date_dir, "162348_P01_C3_443-30k_DIV34_443screen2-2_test")
+    _video(date_dir, "173040_P01_C2_443-30k_DIV34_443screen2-2__burst1")
+    fix = lambda folder, column, value, reason: dict(date="20261203", folder=folder, column=column,
+                                                     value=value, reason=reason)
+    rows = mi.build_inventory(date_dir, corrections=[
+        fix("102442test", "plate", "P01", "stage position"),
+        fix("102442test", "well", "A1", "stage position"),
+        fix("102442test", "days_in_vitro", "34", "stage position"),
+        fix("162348_P01_C3_443-30k_DIV34_443screen2-2_test", "condition", "443", "typo"),
+        fix("173040_P01_C2_443-30k_DIV34_443screen2-2__burst1", "include", "False", "aborted"),
+        fix("999999_not_there", "well", "A1", "x"),
+        dict(date="20261299", folder="other_date", column="well", value="A1", reason="x")])
+    a, b, c = rows
+    assert (a["plate"], a["well"], a["days_in_vitro"], a["include"]) == ("P01", "A1", 34, True)
+    assert a["note"] == ("folder name does not follow the convention; "
+                         "plate, well, days_in_vitro corrected: stage position")
+    assert (b["condition"], b["note"], b["include"]) == ("443", "condition corrected: typo", True)
+    assert (c["include"], c["note"], c["condition"]) == (False, "excluded: aborted", "443-30k")
+    assert mi.build_inventory(date_dir, corrections=[])[1]["condition"] == "443-30k"
+
+
+def test_committed_corrections_file_is_valid():
+    corrections = mi.read_corrections()
+    assert corrections and all(c["reason"] and c["date"] and c["folder"] for c in corrections)
+    assert mi.read_corrections(os.path.join(os.path.dirname(mi.CORRECTIONS), "no_such_file.csv")) == []
 
 
 def test_read_fig_positions_real_figure():

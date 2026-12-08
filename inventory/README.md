@@ -40,7 +40,8 @@ This is the same folder pyali analyses: `scripts/run_pyali.py` takes the folder 
 | `size_bytes` | size of `frames1.bin` |
 | `positions_fig` | absolute path of the well's `.fig`, blank if there is none |
 | `nominal_x`, `nominal_y` | planned stage position of the burst from the `.fig`; blank for tests and for wells without a `.fig` |
-| `note` | blank unless something is off |
+| `include` | `True` unless a correction takes the video out of the analysis |
+| `note` | blank unless something is off or corrected |
 
 Rows are sorted by folder name, which is acquisition order within a date.
 
@@ -48,6 +49,21 @@ Rows are sorted by folder name, which is acquisition order within a date.
 stay blank), a `frames1.bin` whose size differs from the usual size of that date (an aborted or
 empty acquisition), a plate/well/burst acquired a second time, and a burst with no position in
 the `.fig`.
+
+## Corrections
+
+`corrections.csv` holds what the folder names get wrong, one line per value:
+
+```
+date,folder,column,value,reason
+20261203,162348_P01_C3_443-30k_DIV34_443screen2-2_test,condition,443,typo in the folder name
+20261203,173040_P01_C2_443-30k_DIV34_443screen2-2__burst1,include,False,aborted acquisition
+```
+
+`column` is one of `plate, well, condition, days_in_vitro, batch, fov_id, burst, include`. The
+file is applied on every run, the folder on disk is not renamed, and each corrected row says what
+was corrected and why in `note`. `include = False` keeps the row and marks it as not to be
+analysed; `scripts/run_dates.py` skips it.
 
 ## Positions from the `.fig`
 
@@ -59,6 +75,7 @@ within 0.2 stage units of the position recorded in that burst's `output_data.mat
 ## Files
 
 - `make_inventory.py`: the driver (`parse_folder_name`, `find_videos`, `find_position_figs`,
-  `build_inventory`, `write_inventory`, `inventory_date`).
+  `read_corrections`, `apply_corrections`, `build_inventory`, `write_inventory`, `inventory_date`).
+- `corrections.csv`: the corrections above.
 - `fig_positions.py`: `read_fig_positions(fig)` gives `[(x, y), ...]` in acquisition order.
 - `test_make_inventory.py`: `python -m pytest inventory/ -q`.
