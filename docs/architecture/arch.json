@@ -4628,6 +4628,276 @@
   },
   {
    "defined": true,
+   "dst": "scripts.compare_batches.feature_root",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 99,
+   "src": "scripts.compare_batches.complete_wells",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches._clean",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 409,
+   "src": "scripts.compare_batches.counts_figure",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches._pyplot",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 386,
+   "src": "scripts.compare_batches.counts_figure",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.save_capped",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 415,
+   "src": "scripts.compare_batches.counts_figure",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.to_local",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 92,
+   "src": "scripts.compare_batches.feature_root",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.to_local",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 186,
+   "src": "scripts.compare_batches.field_result_dir",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.feature_root",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 205,
+   "src": "scripts.compare_batches.load_field",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.field_result_dir",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 203,
+   "src": "scripts.compare_batches.load_field",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.complete_wells",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 443,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.counts_figure",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 479,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.git_state",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 505,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.load_cells",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 462,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.load_config",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 436,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.load_field",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 489,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.megapixels",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 463,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.pick_cells",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 488,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.quartile_cuts",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 469,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.quartile_sheet",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 498,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.snr_figure",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 477,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.summarize",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 466,
+   "src": "scripts.compare_batches.main",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.assign_quartile",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 170,
+   "src": "scripts.compare_batches.pick_cells",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches._clean",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 335,
+   "src": "scripts.compare_batches.quartile_sheet",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches._pyplot",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 287,
+   "src": "scripts.compare_batches.quartile_sheet",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.crop_origin",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 311,
+   "src": "scripts.compare_batches.quartile_sheet",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.footprint_centre",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 311,
+   "src": "scripts.compare_batches.quartile_sheet",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.save_capped",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 342,
+   "src": "scripts.compare_batches.quartile_sheet",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches._clean",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 365,
+   "src": "scripts.compare_batches.snr_figure",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches._pyplot",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 348,
+   "src": "scripts.compare_batches.snr_figure",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches.save_capped",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 380,
+   "src": "scripts.compare_batches.snr_figure",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.compare_batches._stats",
+   "dst_module": "scripts.compare_batches",
+   "lazy": false,
+   "line": 163,
+   "src": "scripts.compare_batches.summarize",
+   "src_module": "scripts.compare_batches"
+  },
+  {
+   "defined": true,
    "dst": "pyali.registration.coordinates.apply_dihedral_image",
    "dst_module": "pyali.registration.coordinates",
    "lazy": false,
@@ -12387,6 +12657,70 @@
    "module": "scripts.cell_profile_to_corpus"
   },
   {
+   "file": "cells_analysis.parquet",
+   "func": "scripts.compare_batches.load_cells",
+   "kind": "read",
+   "line": 115,
+   "loc": "summary",
+   "module": "scripts.compare_batches"
+  },
+  {
+   "file": "stimulus_epochs.parquet",
+   "func": "scripts.compare_batches.load_field",
+   "kind": "read",
+   "line": 226,
+   "loc": "summary",
+   "module": "scripts.compare_batches"
+  },
+  {
+   "file": "*.csv",
+   "func": "scripts.compare_batches.main",
+   "kind": "write",
+   "line": 468,
+   "loc": "summary",
+   "module": "scripts.compare_batches"
+  },
+  {
+   "file": "*.png",
+   "func": "scripts.compare_batches.main",
+   "kind": "write",
+   "line": 468,
+   "loc": "summary",
+   "module": "scripts.compare_batches"
+  },
+  {
+   "file": "compare_run.json",
+   "func": "scripts.compare_batches.main",
+   "kind": "write",
+   "line": 509,
+   "loc": "summary",
+   "module": "scripts.compare_batches"
+  },
+  {
+   "file": "counts_by_well.png",
+   "func": "scripts.compare_batches.main",
+   "kind": "write",
+   "line": 479,
+   "loc": "summary",
+   "module": "scripts.compare_batches"
+  },
+  {
+   "file": "quartile_cells.csv",
+   "func": "scripts.compare_batches.main",
+   "kind": "write",
+   "line": 502,
+   "loc": "summary",
+   "module": "scripts.compare_batches"
+  },
+  {
+   "file": "snr_distribution.png",
+   "func": "scripts.compare_batches.main",
+   "kind": "write",
+   "line": 477,
+   "loc": "summary",
+   "module": "scripts.compare_batches"
+  },
+  {
    "file": "fov_metadata.json",
    "func": "scripts.experiments.d2.oracle_compare.main",
    "kind": "read",
@@ -13744,6 +14078,68 @@
    "returns": [],
    "write": [
     "out_root",
+    "path"
+   ]
+  },
+  "scripts.compare_batches.counts_figure": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "path"
+   ]
+  },
+  "scripts.compare_batches.load_cells": {
+   "read": [],
+   "returns": [
+    "cells_analysis.parquet"
+   ],
+   "write": []
+  },
+  "scripts.compare_batches.load_config": {
+   "read": [
+    "path"
+   ],
+   "returns": [],
+   "write": []
+  },
+  "scripts.compare_batches.load_field": {
+   "read": [
+    "batch",
+    "mount"
+   ],
+   "returns": [
+    "spike_events.parquet",
+    "stimulus_epochs.parquet"
+   ],
+   "write": []
+  },
+  "scripts.compare_batches.main": {
+   "read": [
+    "argv"
+   ],
+   "returns": [],
+   "write": [
+    "argv"
+   ]
+  },
+  "scripts.compare_batches.quartile_sheet": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "path"
+   ]
+  },
+  "scripts.compare_batches.save_capped": {
+   "read": [],
+   "returns": [],
+   "write": [
+    "path"
+   ]
+  },
+  "scripts.compare_batches.snr_figure": {
+   "read": [],
+   "returns": [],
+   "write": [
     "path"
    ]
   },
@@ -20836,6 +21232,262 @@
    ],
    "loc": 195,
    "path": "scripts/cell_profile_to_corpus.py"
+  },
+  "scripts.compare_batches": {
+   "defs": [
+    {
+     "doc": "",
+     "end": 78,
+     "kind": "function",
+     "line": 67,
+     "name": "load_config"
+    },
+    {
+     "doc": "``s3://bucket/key`` -> ``<mount path>/key``; other paths unchanged.",
+     "end": 88,
+     "kind": "function",
+     "line": 81,
+     "name": "to_local"
+    },
+    {
+     "doc": "",
+     "end": 92,
+     "kind": "function",
+     "line": 91,
+     "name": "feature_root"
+    },
+    {
+     "doc": "``[(plate, well, folder)]`` of the batch's wells whose features are complete.",
+     "end": 102,
+     "kind": "function",
+     "line": 95,
+     "name": "complete_wells"
+    },
+    {
+     "doc": "",
+     "end": 106,
+     "kind": "function",
+     "line": 105,
+     "name": "megapixels"
+    },
+    {
+     "doc": "One row per cell of the batch's complete wells (``CELL_COLUMNS`` plus ``batch``).",
+     "end": 120,
+     "kind": "function",
+     "line": 112,
+     "name": "load_cells"
+    },
+    {
+     "doc": "The 25th / 50th / 75th percentile of the finite ``values``.",
+     "end": 126,
+     "kind": "function",
+     "line": 123,
+     "name": "quartile_cuts"
+    },
+    {
+     "doc": "1..4 by the cut points (a value equal to a cut point goes to the upper quartile); 0 where",
+     "end": 134,
+     "kind": "function",
+     "line": 129,
+     "name": "assign_quartile"
+    },
+    {
+     "doc": "",
+     "end": 154,
+     "kind": "function",
+     "line": 137,
+     "name": "_stats"
+    },
+    {
+     "doc": "Counts and SNR per group of ``by`` (a list of columns).",
+     "end": 164,
+     "kind": "function",
+     "line": 157,
+     "name": "summarize"
+    },
+    {
+     "doc": "``n`` cells of the field in ``quartile`` (by the batch's ``cuts``), at evenly spaced ranks of",
+     "end": 175,
+     "kind": "function",
+     "line": 167,
+     "name": "pick_cells"
+    },
+    {
+     "doc": "The extraction result folder of the batch's ``field`` and its ``fov_name`` (from the",
+     "end": 193,
+     "kind": "function",
+     "line": 181,
+     "name": "field_result_dir"
+    },
+    {
+     "doc": "What the sheets draw for the ``picked`` cells of the batch's field: ``reference`` image,",
+     "end": 230,
+     "kind": "function",
+     "line": 196,
+     "name": "load_field"
+    },
+    {
+     "doc": "",
+     "end": 244,
+     "kind": "function",
+     "line": 236,
+     "name": "_pyplot"
+    },
+    {
+     "doc": "",
+     "end": 252,
+     "kind": "function",
+     "line": 247,
+     "name": "_clean"
+    },
+    {
+     "doc": "Save ``fig``; lower the resolution by 15 % at a time until the file is under ``max_mb``.",
+     "end": 263,
+     "kind": "function",
+     "line": 255,
+     "name": "save_capped"
+    },
+    {
+     "doc": "``(row, col)`` of the footprint's weighted centre (0-indexed); the frame centre when empty.",
+     "end": 272,
+     "kind": "function",
+     "line": 266,
+     "name": "footprint_centre"
+    },
+    {
+     "doc": "Top-left ``(r0, c0)`` and side of a ``size`` crop centred on the 0-indexed ``centre``",
+     "end": 281,
+     "kind": "function",
+     "line": 275,
+     "name": "crop_origin"
+    },
+    {
+     "doc": "One PNG: for each batch (``sides``: label, colour, field text, band text, picked, data) a",
+     "end": 344,
+     "kind": "function",
+     "line": 284,
+     "name": "quartile_sheet"
+    },
+    {
+     "doc": "",
+     "end": 382,
+     "kind": "function",
+     "line": 347,
+     "name": "snr_figure"
+    },
+    {
+     "doc": "",
+     "end": 417,
+     "kind": "function",
+     "line": 385,
+     "name": "counts_figure"
+    },
+    {
+     "doc": "",
+     "end": 427,
+     "kind": "function",
+     "line": 423,
+     "name": "git_state"
+    },
+    {
+     "doc": "",
+     "end": 516,
+     "kind": "function",
+     "line": 430,
+     "name": "main"
+    }
+   ],
+   "doc": "Compare two featurized batches: cell counts, spike SNR, and cells by SNR quartile.",
+   "group": "scripts",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 36,
+     "target": "argparse"
+    },
+    {
+     "lazy": false,
+     "line": 37,
+     "target": "glob"
+    },
+    {
+     "lazy": false,
+     "line": 38,
+     "target": "json"
+    },
+    {
+     "lazy": false,
+     "line": 39,
+     "target": "os"
+    },
+    {
+     "lazy": false,
+     "line": 40,
+     "target": "subprocess"
+    },
+    {
+     "lazy": false,
+     "line": 41,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 42,
+     "target": "time"
+    },
+    {
+     "lazy": false,
+     "line": 44,
+     "target": "numpy"
+    },
+    {
+     "lazy": true,
+     "line": 114,
+     "target": "pandas"
+    },
+    {
+     "lazy": true,
+     "line": 159,
+     "target": "pandas"
+    },
+    {
+     "lazy": true,
+     "line": 184,
+     "target": "pandas"
+    },
+    {
+     "lazy": true,
+     "line": 200,
+     "target": "h5py"
+    },
+    {
+     "lazy": true,
+     "line": 201,
+     "target": "pandas"
+    },
+    {
+     "lazy": true,
+     "line": 202,
+     "target": "pyarrow.dataset"
+    },
+    {
+     "lazy": true,
+     "line": 237,
+     "target": "matplotlib"
+    },
+    {
+     "lazy": true,
+     "line": 239,
+     "target": "matplotlib.pyplot"
+    },
+    {
+     "lazy": true,
+     "line": 459,
+     "target": "pandas"
+    }
+   ],
+   "loc": 521,
+   "path": "scripts/compare_batches.py"
   },
   "scripts.dev_smoke_registration": {
    "defs": [

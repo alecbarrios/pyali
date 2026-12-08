@@ -176,3 +176,26 @@ to be higher at 4 σ.
 - Per-field QC sheets (`scripts/qc_features.py`, `scripts/qc_footprints.py`) and the embedding
   and clustering of cycle G3 (`scripts/experiments/g3/`).
 - The cell-to-guide mapping (pyreg) and the population stage that depends on it.
+
+## Comparing two batches: `compare_443screen2_vs_443screen2-2.json`
+
+    python scripts/compare_batches.py configs/compare_443screen2_vs_443screen2-2.json
+
+Read by `scripts/compare_batches.py` (its docstring lists the outputs). Nothing is recomputed: it reads
+the feature folders of the two batches and writes tables and figures to `out`.
+
+| Setting | Value | Meaning |
+|---|---|---|
+| `out` | `.../443screen2-2/analysis_outputs/comparison_443screen2` | where the tables and PNGs are uploaded |
+| `work` | `/home/jovyan/pyali_scratch_compare` | local scratch |
+| `snr_metric`, `snr_label` | `SNR_spike`, `Spike SNR` | the `cells_analysis.parquet` column the quartiles are made from, and its name on the figures |
+| `batches[].plates` | `[3]` and `[2]` | plates compared; only wells with `analysis_complete.txt` are used |
+| `batches[].feature_folder` | `TraceAnalysis_443screen2_v1`, `TraceAnalysis_443screen2-2_v1` | the feature run of each batch |
+| `batches[].frame_px` | `[800, 800]`, `[1024, 1024]` | frame size, for cells per megapixel |
+| `batches[].field` | plate 3 C3 field 43; plate 2 C3 field 46 | the field whose cells are drawn in the quartile sheets |
+| `quartile_sheets.cells_per_quartile` | 10 | cells per batch in each quartile PNG |
+| `quartile_sheets.crop_px` | 48 | side of the image crop around a cell |
+| `quartile_sheets.dpi`, `max_png_mb` | 300, 24 | resolution; lowered by 15 % at a time while a PNG is over the size limit |
+| `figures.dpi`, `snr_axis_max` | 300, 30 | resolution and SNR axis limit of the two summary figures |
+
+Add plates to `batches[].plates` and run the same command again when more plates are featurized.
