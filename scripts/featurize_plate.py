@@ -8,7 +8,9 @@
 For every inventory row of the plate with ``pyali_status == done`` it featurizes the field
 (:func:`pyali.features.pipeline.featurize_fov`): the stimulus is read from the field's own
 ``output_data.mat`` (inventory column ``raw_output_data_mat``) and the baseline windows, frame
-rate and frame count from its ``fov_metadata.json``. Fields run in parallel, each into its own
+rate and frame count from its ``fov_metadata.json``. The DAQ channel names of the recording are
+options (``--stimulus-channel``, ``--illumination-channel``, ``--trigger-channel``): 443screen2
+names the blue stimulus ``Red LED 615``, 443screen2-2 names it ``Blue LED 488``. Fields run in parallel, each into its own
 folder under ``--work``; a well is then assembled into ``<out>/Well_<well>/`` (files listed in
 :mod:`pyali.features.io`) and, when ``--out`` is an ``s3://`` prefix, uploaded. A run record goes
 to ``<out>/_runs/`` (``featurize_run.json``, ``featurize_fields.csv``).
@@ -85,13 +87,14 @@ def run_field(job):
     try:
         from pyali.features.config import get_config
         cfg = get_config(job["profile"], job["overrides"])
-        settings = dict(cfg.as_dict(), baseline_windows_from=job["baseline"])
+        settings = dict(cfg.as_dict(), baseline_windows_from=job["baseline"], channels=job["channels"])
         if not job["force"] and fio.fov_is_done(job["folder"], settings):
             done = json.load(open(os.path.join(job["folder"], fio.DONE)))
             rec["status"] = "skipped (done)"
         else:
             hook = package_rule_baseline if job["baseline"] == "package-rule" else None
-            out = featurize_fov(job["results_dir"], job["output_data_mat"], cfg=cfg, protocol_hook=hook)
+            out = featurize_fov(job["results_dir"], job["output_data_mat"], cfg=cfg, protocol_hook=hook,
+                                channels=job["channels"])
             done = fio.save_fov(out, job["folder"], job["fov_name"], settings)
         rec.update(done["summary"])
         rec["stimulus_signature"] = json.dumps(done["stimulus_signature"])
@@ -120,8 +123,17 @@ def main(argv=None):
     ap.add_argument("--set", dest="overrides", action="append", default=[], metavar="NAME=VALUE",
                     help="override one setting of the profile (repeatable); the profile is then recorded as "
                          "'<profile>+custom'")
+    ap.add_argument("--stimulus-channel", default="Red LED 615",
+                    help="DAQ channel of the blue stimulus command in output_data.mat (443screen2: 'Red LED 615', "
+                         "443screen2-2: 'Blue LED 488')")
+    ap.add_argument("--illumination-channel", default=None,
+                    help="DAQ channel of the imaging illumination (e.g. 'White LED'); checked to be in every "
+                         "recording and its level recorded. Default: not read")
+    ap.add_argument("--trigger-channel", default="Cam Trigger", help="DAQ channel with one pulse per camera frame")
     ap.add_argument("--force", action="store_true", help="redo fields and wells that are already done")
     a = ap.parse_args(argv)
+    channels = dict(stim_channel=a.stimulus_channel, trigger_channel=a.trigger_channel,
+                    illumination_channel=a.illumination_channel)
 
     from pyali.features import io as fio
     from pyali.features.config import SOURCE, VERSION, get_config
@@ -172,7 +184,8 @@ def main(argv=None):
                              results_dir=to_local(r["out_s3_dir"], a.s3_mount).rstrip("/"),
                              output_data_mat=to_local(r["raw_output_data_mat"], a.s3_mount),
                              folder=os.path.join(a.work, "fields", f"Well_{w}", r["fov_name"]),
-                             baseline=a.baseline, force=a.force, profile=a.profile, overrides=overrides))
+                             baseline=a.baseline, force=a.force, profile=a.profile, overrides=overrides,
+                             channels=channels))
     for j in jobs:
         if not j["output_data_mat"]:
             raise SystemExit(f"{j['fov_name']}: no output_data.mat in the inventory")
@@ -193,7 +206,8 @@ def main(argv=None):
         well_dir = os.path.join(local_out, f"Well_{well}")
         meta = fio.write_well(folders, well_dir, dict(
             plate=str(a.plate), well=well, analysis_version=VERSION, source=SOURCE, pyali_features_git=sha,
-            baseline_windows_from=a.baseline, profile=cfg.profile, settings=cfg.as_dict(), inventory=a.inventory,
+            baseline_windows_from=a.baseline, profile=cfg.profile, settings=cfg.as_dict(), channels=channels,
+            inventory=a.inventory,
             command=[os.path.relpath(__file__, _REPO)] + list(sys.argv[1:])))
         if to_s3:
             dest = f"{a.out.rstrip('/')}/Well_{well}/"
@@ -237,7 +251,7 @@ def main(argv=None):
     summary = dict(plate=str(a.plate), out=a.out, started=started,
                    finished=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), minutes=round((time.time() - t0) / 60, 2),
                    pyali_features_git=sha, analysis_version=VERSION, source=SOURCE, baseline_windows_from=a.baseline,
-                   profile=cfg.profile, settings=cfg.as_dict(),
+                   profile=cfg.profile, settings=cfg.as_dict(), channels=channels,
                    jobs=a.jobs, n_fields=len(jobs), n_failed=n_failed,
                    failed=[dict(fov_name=r["fov_name"], error=r["error"], traceback=r.get("traceback", ""))
                            for r in records if r["status"] == "FAILED"],

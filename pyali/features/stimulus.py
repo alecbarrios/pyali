@@ -4,9 +4,15 @@
 ``Device_Data`` is a cell array of device structs; the one with ``deviceType == 'DAQ'`` holds the
 waveforms the DAQ played at ``global_props.rate`` (100 kHz) in ``buffered_tasks(k).channels``:
 
-* ``'Red LED 615'`` (analog out ao0) -- the blue optogenetic stimulus command (legacy name);
-* ``'White LED'`` (ao1) -- constant imaging illumination;
+* the blue optogenetic stimulus command (analog out ao0), named ``'Red LED 615'`` in the
+  443screen2 recordings (a legacy name) and ``'Blue LED 488'`` in the 443screen2-2 recordings;
+* ``'White LED'`` (ao1) -- the imaging illumination of the red voltage channel, constant during
+  a recording; its level sets the pixel brightness;
 * ``'Cam Trigger'`` (digital out) -- one pulse per camera frame (external trigger).
+
+The channel names are arguments (``stim_channel``, ``trigger_channel``,
+``illumination_channel``), set per experiment by ``scripts/featurize_plate.py``; the defaults
+are the 443screen2 names.
 
 Frame k starts at the k-th rising edge of ``'Cam Trigger'`` and integrates for the camera's
 ``exposuretime``. For each frame this gives the fraction of the exposure during which the
@@ -48,9 +54,18 @@ def read_daq(mat_path):
 
 
 def frames_from_channels(channels, rate, exposure_s, stim_channel=STIM_CHANNEL,
-                         trigger_channel=TRIGGER_CHANNEL):
+                         trigger_channel=TRIGGER_CHANNEL, illumination_channel=None):
     """Per-frame stimulus from DAQ waveforms: dict with ``on`` (bool), ``on_fraction``,
-    ``command_v`` (mean command over the exposure), ``fps`` and ``start_sample``."""
+    ``command_v`` (mean command over the exposure), ``fps`` and ``start_sample``.
+
+    ``channels_used`` records the channel names. With ``illumination_channel`` the dict also
+    has ``illumination_v``, the median command of the imaging light over the recording; the
+    channel must exist. A name that is not in the recording is an error that lists the names
+    that are."""
+    used = dict(stimulus=stim_channel, trigger=trigger_channel, illumination=illumination_channel)
+    for role, name in used.items():
+        if name is not None and name not in channels:
+            raise KeyError(f"{role} channel {name!r} is not in the recording; it has {sorted(channels)}")
     trig = np.asarray(channels[trigger_channel]) > 0.5
     starts = np.flatnonzero(trig[1:] & ~trig[:-1]) + 1
     if trig[0]:
@@ -61,13 +76,18 @@ def frames_from_channels(channels, rate, exposure_s, stim_channel=STIM_CHANNEL,
     win = stim[np.minimum(idx, stim.size - 1)]                              # (frames, exposure samples)
     on_fraction = (win > 0).mean(axis=1)
     fps = rate / float(np.median(np.diff(starts))) if starts.size > 1 else float("nan")
-    return dict(on=on_fraction >= 0.5, on_fraction=on_fraction, command_v=win.mean(axis=1),
-                fps=fps, start_sample=starts, rate=rate, exposure_s=exposure_s)
+    out = dict(on=on_fraction >= 0.5, on_fraction=on_fraction, command_v=win.mean(axis=1),
+               fps=fps, start_sample=starts, rate=rate, exposure_s=exposure_s, channels_used=used)
+    if illumination_channel is not None:
+        out["illumination_v"] = float(np.median(np.asarray(channels[illumination_channel], dtype=np.float64)))
+    return out
 
 
-def frame_stimulus(mat_path):
+def frame_stimulus(mat_path, stim_channel=STIM_CHANNEL, trigger_channel=TRIGGER_CHANNEL,
+                   illumination_channel=None):
     """Per-frame stimulus of one acquisition (see :func:`frames_from_channels`)."""
-    return frames_from_channels(*read_daq(mat_path))
+    return frames_from_channels(*read_daq(mat_path), stim_channel=stim_channel,
+                                trigger_channel=trigger_channel, illumination_channel=illumination_channel)
 
 
 def epochs_from_frames(on, command_v):

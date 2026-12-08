@@ -33,6 +33,20 @@ def test_frames_from_daq_waveforms():
     assert [(e["first"], e["last"], e["type"]) for e in ep] == [(10, 19, "step"), (30, 49, "ramp")]
     assert ep[0]["command_v_max"] == pytest.approx(0.2)
     assert ep[1]["command_v_max"] == pytest.approx(0.4, rel=0.05)      # mean over the last exposure of the ramp
+    assert f["channels_used"] == dict(stimulus=st.STIM_CHANNEL, trigger=st.TRIGGER_CHANNEL, illumination=None)
+    assert "illumination_v" not in f
+
+    # the channel names of another experiment (443screen2-2), with the imaging illumination
+    named = {"Blue LED 488": stim, "Cam Trigger": trig, "White LED": np.full(n, 1.4)}
+    g = st.frames_from_channels(named, rate, exposure_s=0.008, stim_channel="Blue LED 488",
+                                illumination_channel="White LED")
+    assert np.array_equal(g["on"], f["on"]) and np.array_equal(g["command_v"], f["command_v"])
+    assert g["illumination_v"] == pytest.approx(1.4) and g["channels_used"]["illumination"] == "White LED"
+    with pytest.raises(KeyError, match="Red LED 615.*Blue LED 488"):   # the old name on a new recording
+        st.frames_from_channels(named, rate, exposure_s=0.008)
+    with pytest.raises(KeyError, match="illumination channel 'Red light'"):
+        st.frames_from_channels(named, rate, exposure_s=0.008, stim_channel="Blue LED 488",
+                                illumination_channel="Red light")
     assert ep[1]["command_v_start"] < 0.03
 
 

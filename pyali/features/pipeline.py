@@ -185,8 +185,13 @@ def _featurize_traces(cells, traces, protocol, cfg, keep_intermediates=False):
     return out
 
 
-def featurize_fov(results_dir, output_data_mat, cfg=None, protocol_hook=None, keep_intermediates=False):
+def featurize_fov(results_dir, output_data_mat, cfg=None, protocol_hook=None, keep_intermediates=False,
+                  channels=None):
     """Featurize one pyali output folder with the stimulus recorded in ``output_data_mat``.
+
+    ``channels`` names the DAQ channels of the recording: a dict with any of ``stim_channel``,
+    ``trigger_channel`` and ``illumination_channel`` (:func:`pyali.features.stimulus.frame_stimulus`;
+    default: the 443screen2 names).
 
     ``protocol_hook`` (optional) maps the field's protocol to the one to analyse with; it exists
     for the baseline-window comparison and is not used in production. Returns the
@@ -194,7 +199,7 @@ def featurize_fov(results_dir, output_data_mat, cfg=None, protocol_hook=None, ke
     """
     t0 = time.time()
     cells, traces, meta = read_fov(results_dir)
-    stim = frame_stimulus(output_data_mat)
+    stim = frame_stimulus(output_data_mat, **(channels or {}))
     protocol = build_protocol(stim, meta)
     if protocol_hook is not None:
         protocol = protocol_hook(protocol)

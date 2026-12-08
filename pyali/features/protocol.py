@@ -130,7 +130,9 @@ def build_protocol(stim, fov_metadata, fps_tolerance=0.01):
                                 fps="fov_metadata.json params.fps",
                                 n_frames="fov_metadata.json n_frames_analyzed",
                                 trigger_fps=float(stim.get("fps", np.nan)),
-                                recorded_frames=int(np.asarray(stim["on"]).size)))
+                                recorded_frames=int(np.asarray(stim["on"]).size),
+                                channels=stim.get("channels_used"),
+                                illumination_v=stim.get("illumination_v")))
 
 
 def package_rule_baseline(protocol, pre_first_start=50, pre_onset=50, tail_start_after=600, tail_end_before=20):
