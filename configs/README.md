@@ -143,6 +143,7 @@ checked in all 30 test videos and two bursts of each of the 25 wells, read from 
 | `stimulus_channel` | DAQ channel of the blue stimulus command in `output_data.mat` | `Blue LED 488` |
 | `illumination_channel` | DAQ channel of the imaging light of the red voltage channel; checked to be in every recording and its level recorded. `null` = not read | `White LED` |
 | `trigger_channel` | DAQ channel with one pulse per camera frame | `Cam Trigger` |
+| `frames_per_recording` | frames a field must have been analysed with (the inventory's `n_frames_analyzed`). A field with another count is left out of its well: no features are computed for it, its well's `analysis_metadata.json` names it in `fields_left_out`, the master inventory lists it as `left out` and the report lists it under "Fields left out" | 8389 |
 | `settings` | every field of `FeatureConfig`; must equal the profile. A different value is a new profile in `pyali/features/config.py`, and with it a new folder | the profile's values |
 
 The 443screen2 recordings name the stimulus channel `Red LED 615`; a recording that lacks the
@@ -199,6 +200,7 @@ five steps in order and stops at the first that fails: preflight, acceptance, pl
 | `features.jobs` | 58 | fields featurized at a time |
 | `features.baseline` | `pyali` | baseline windows from the extraction's own metadata |
 | `features.*_channel` | `Red LED 615`, none, `Cam Trigger` | DAQ channels of the stimulus, the illumination (not read) and the camera trigger |
+| `features.frames_per_recording` | 8389 | frames a field must have been analysed with; a field with another count is left out of its well and recorded as such (section 4) |
 | `features.settings` | every setting of the profile | must equal the profile; a different value is a new profile, and with it a new folder |
 
 Outputs, per plate: `plate_<N>/raw/TraceAnalysis_443screen2_v1/Well_<well>/` and, in its `_runs/`,
@@ -216,4 +218,6 @@ the run records on S3 (`pyali/features/run_report.py`), and is the record of wha
 hand.
 
 Decisions behind the values: the 4.5 sigma detection threshold of `443screen2_v1` (Alec, 2026-11-30); plates 1, 2, 4
-and 5 get the settings plate 3 was featurized with (Alec, 2026-12-21).
+and 5 get the settings plate 3 was featurized with (Alec, 2026-12-21); recordings shorter than 8,389 analysed frames
+are left out (Alec, 2026-12-21; two fields: plate 2 well C3 burst 26 with 7,849 frames, plate 5 well C4 burst 22 with
+8,285).

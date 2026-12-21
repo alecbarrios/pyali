@@ -49,6 +49,11 @@ RUNS_DIRECTORY = "_runs"
 REPORTS_DIRECTORY = "reports"
 LOGS_DIRECTORY = "logs"
 
+INVENTORY_FEATURES_DONE = "done"
+INVENTORY_FEATURES_LEFT_OUT = "left out"
+INVENTORY_FEATURES_NOT_RUN = "not run"
+INVENTORY_FEATURES_INCOMPLETE = "INCOMPLETE"
+
 _PLATE = r"plate_(?P<plate>\d+)"
 _VARIANT = r"(?P<variant>" + "|".join(re.escape(v) for v in VARIANTS) + ")"
 _WELL = r"Well_(?P<well>[A-Z]\d+)"

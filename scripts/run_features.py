@@ -67,7 +67,8 @@ def featurize_arguments(features, out_root, variant, plate, inventory_csv, work,
     args = ["--inventory", inventory_csv, "--out-root", out_root, "--variant", variant, "--plate", str(plate),
             "--profile", features.profile, "--work", work, "--jobs", str(features.jobs),
             "--baseline", features.baseline, "--stimulus-channel", features.stimulus_channel,
-            "--trigger-channel", features.trigger_channel, "--s3-mount", mount_path]
+            "--trigger-channel", features.trigger_channel,
+            "--frames-per-recording", str(features.frames_per_recording), "--s3-mount", mount_path]
     if features.illumination_channel:
         args += ["--illumination-channel", features.illumination_channel]
     if wells:
@@ -134,12 +135,17 @@ def inventory_rows(inventory_csv, plate, well=None):
 
 
 def plate_state(config, inventory_csv, plate):
-    """``(wells, n_fields, complete_wells)`` of a plate: what the inventory lists and what is published."""
-    rows = inventory_rows(inventory_csv, plate)
+    """``(wells, n_fields, n_left_out, complete_wells)`` of a plate: what the inventory lists and what is published.
+
+    ``n_fields`` counts the fields that are featurized; ``n_left_out`` the extracted fields that
+    are not, for their frame count.
+    """
+    rows, left_out = featurize_plate.split_by_frame_count(inventory_rows(inventory_csv, plate),
+                                                          config.features.frames_per_recording)
     wells = sorted({r["well"] for r in rows})
     features = PlateOutputs(config.out_root, plate, config.variant).features(config.features.profile)
     complete = [w for w in wells if featurize_plate.well_is_complete(features, w)]
-    return wells, len(rows), complete
+    return wells, len(rows), len(left_out), complete
 
 
 def preflight(config, commit, inventory_csv, mount_expected):
@@ -164,10 +170,12 @@ def preflight(config, commit, inventory_csv, mount_expected):
     checks.append(("free scratch", free_gb >= config.min_free_scratch_gb,
                    f"{free_gb:.0f} GB free in {config.scratch}, {config.min_free_scratch_gb} GB needed"))
     for plate in config.plates:
-        rows = inventory_rows(inventory_csv, plate)
+        rows, left_out = featurize_plate.split_by_frame_count(inventory_rows(inventory_csv, plate),
+                                                              config.features.frames_per_recording)
         without_stimulus = sum(not r["raw_output_data_mat"] for r in rows)
         checks.append((f"plate {plate} inputs", bool(rows) and without_stimulus == 0,
-                       f"{len(rows)} extracted fields, {without_stimulus} without output_data.mat"))
+                       f"{len(rows)} fields of {config.features.frames_per_recording} frames, {without_stimulus} "
+                       f"without output_data.mat; {len(left_out)} left out for their frame count"))
     accepted = config.acceptance
     published = PlateOutputs(config.out_root, accepted.plate, config.variant).features(config.features.profile)
     checks.append((f"published acceptance well plate {accepted.plate} {accepted.well}",
@@ -231,7 +239,7 @@ def featurize_and_upload_log(config, plate, inventory_csv):
     """Featurizes one plate and uploads its log.
 
     Returns:
-        True when every field of the plate succeeded.
+        True when every well of the plate is written.
     """
     work = os.path.join(run_scratch(config), "featurize", str(plate))
     log_path = os.path.join(run_scratch(config), "logs", f"{plate}.log")
@@ -362,12 +370,12 @@ def print_plan(config, commit, inventory_csv):
     print(f"inventory {config.inventory()}")
     print(f"features: profile {features.profile}, {features.jobs} fields at a time, baseline {features.baseline}, "
           f"stimulus {features.stimulus_channel!r}, illumination {features.illumination_channel!r}, "
-          f"trigger {features.trigger_channel!r}")
+          f"trigger {features.trigger_channel!r}, {features.frames_per_recording} frames per recording")
     for plate in config.plates:
-        wells, n_fields, complete = plate_state(config, inventory_csv, plate)
+        wells, n_fields, n_left_out, complete = plate_state(config, inventory_csv, plate)
         target = PlateOutputs(config.out_root, plate, config.variant).features(features.profile)
-        print(f"plate {plate}: {n_fields} fields in {len(wells)} wells, {len(complete)} wells already complete "
-              f"-> {target.directory()}")
+        print(f"plate {plate}: {n_fields} fields in {len(wells)} wells, {n_left_out} fields left out, "
+              f"{len(complete)} wells already complete -> {target.directory()}")
     accepted = config.acceptance
     published = PlateOutputs(config.out_root, accepted.plate, config.variant).features(features.profile)
     earlier = s3_read_json(published.acceptance_record(accepted.well, commit)) if commit else None
@@ -408,8 +416,8 @@ def main(argv=None):
     inventory_ok = publish_inventory(config)
     report_ok = inventory_ok and publish_report(config, commit)
     for plate in config.plates:
-        wells, n_fields, complete = plate_state(config, inventory_csv, plate)
-        log(f"plate {plate}: {len(complete)} of {len(wells)} wells complete ({n_fields} fields)")
+        wells, n_fields, n_left_out, complete = plate_state(config, inventory_csv, plate)
+        log(f"plate {plate}: {len(complete)} of {len(wells)} wells complete ({n_fields} fields, {n_left_out} left out)")
     if failed_plates:
         log(f"features failed on plate(s) {failed_plates}; run the same command again to resume")
     if not inventory_ok:

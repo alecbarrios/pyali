@@ -72,6 +72,7 @@
     "stimulus_channel": "Blue LED 488",
     "illumination_channel": "White LED",
     "trigger_channel": "Cam Trigger",
+    "frames_per_recording": 8389,
     "settings": {
       "median_filter_size": 80,
       "exp_model": "exp2",

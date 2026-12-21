@@ -46,6 +46,8 @@ class FeatureSettings:
         stimulus_channel: DAQ channel of the stimulus command.
         illumination_channel: DAQ channel of the imaging illumination, or ``None`` when not read.
         trigger_channel: DAQ channel with one pulse per camera frame.
+        frames_per_recording: frames a field must have been analysed with (the inventory's
+            ``n_frames_analyzed``); a field with another count is left out of its well.
         settings: every field of the profile with its value; must equal the profile.
     """
     profile: str
@@ -54,6 +56,7 @@ class FeatureSettings:
     stimulus_channel: str
     illumination_channel: Optional[str]
     trigger_channel: str
+    frames_per_recording: int
     settings: Dict[str, Any]
 
 
@@ -155,6 +158,8 @@ def validate_feature_settings(features: FeatureSettings) -> None:
         raise ConfigError(f"features.baseline {features.baseline!r} is not one of {list(BASELINES)}")
     if features.jobs < 1:
         raise ConfigError(f"features.jobs must be at least 1, got {features.jobs}")
+    if features.frames_per_recording < 1:
+        raise ConfigError(f"features.frames_per_recording must be at least 1, got {features.frames_per_recording}")
     profile_settings = json.loads(json.dumps(get_config(features.profile).as_dict()))
     profile_settings.pop("profile")
     unknown = sorted(set(features.settings) - set(profile_settings))

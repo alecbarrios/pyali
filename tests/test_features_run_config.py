@@ -27,7 +27,7 @@ def test_committed_config_loads_and_derives_its_inventory():
     config = run_config.load(CONFIG)
     assert config.plates == (1, 2, 4, 5) and (config.acceptance.plate, config.acceptance.well) == (3, "C3")
     assert config.features.profile == "443screen2_v1" and config.features.settings["spike_snr_threshold"] == 4.5
-    assert config.features.illumination_channel is None
+    assert config.features.illumination_channel is None and config.features.frames_per_recording == 8389
     assert config.inventory() == config.out_root + "/inventory/inventory_443screen2.csv"
     assert len(config.sha256()) == 64
 

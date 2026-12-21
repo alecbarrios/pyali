@@ -11,12 +11,14 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from pyali import output_layout
 from pyali.features.config import get_config
+from pyali.output_layout import INVENTORY_FEATURES_DONE as FEATURES_DONE
+from pyali.output_layout import INVENTORY_FEATURES_LEFT_OUT as FEATURES_LEFT_OUT
 from pyali.output_layout import PACKAGE_PROFILE
 
 QC_COUNTS = ("n_exp_fit_fail", "n_normalization_fail", "n_residual_drift_fail", "n_abnormal_snr", "n_low_step_snr",
              "n_low_spike_snr", "n_no_detected_spike", "n_mixed_trace", "n_analysis_fail")
 FEATURIZED, WRITTEN_NOT_INVENTORIED, NOT_FEATURIZED = "featurized", "written, not in the inventory", "not featurized"
-WELL_TABLE_COLUMNS = ("plate", "well", "state", "fields_extracted", "fields_featurized", "rows_excluded",
+WELL_TABLE_COLUMNS = ("plate", "well", "state", "fields_extracted", "fields_featurized", "fields_left_out", "rows_excluded",
                       "focus_suspects", "cells", "spikes", "cells_passing_qc", "share_passing_qc",
                       "stimulus_protocols", "features_commit", "extraction_commits") + QC_COUNTS
 
@@ -30,6 +32,10 @@ class WellReport:
         well: well name.
         fields_extracted: inventory rows of the well with extraction outputs.
         fields_featurized: of those, rows the inventory lists as featurized with this profile.
+        fields_left_out: of those, rows the inventory lists as left out of this profile's features.
+        left_out_fields: ``(field name, frames analysed)`` of each field the well's metadata names as left out.
+        frames_per_recording: frames a field of the well had to be analysed with; ``None`` when
+            the well has no features or its metadata does not record the value.
         rows_excluded: inventory rows of the well that were not extracted.
         focus_suspects: extracted fields flagged as possibly out of focus.
         cells: cells in the well's feature tables; ``None`` when the well has no features.
@@ -44,6 +50,9 @@ class WellReport:
     well: str
     fields_extracted: int
     fields_featurized: int
+    fields_left_out: int
+    left_out_fields: Tuple[Tuple[str, int], ...]
+    frames_per_recording: Optional[int]
     rows_excluded: int
     focus_suspects: int
     cells: Optional[int]
@@ -55,8 +64,8 @@ class WellReport:
     qc_counts: Mapping[str, int]
 
     def complete(self) -> bool:
-        """True when the well has features and the inventory lists every extracted field as featurized."""
-        return self.cells is not None and self.fields_featurized == self.fields_extracted
+        """True when the well has features and the inventory lists every extracted field as featurized or left out."""
+        return self.cells is not None and self.fields_featurized + self.fields_left_out == self.fields_extracted
 
     def state(self) -> str:
         """:data:`FEATURIZED`, :data:`WRITTEN_NOT_INVENTORIED` or :data:`NOT_FEATURIZED`."""
@@ -90,7 +99,11 @@ def well_reports(inventory_rows: Sequence[Mapping[str, str]], well_metadata: Map
         fields = metadata.get("fields", []) if metadata else []
         reports.append(WellReport(
             plate=plate, well=well, fields_extracted=len(extracted),
-            fields_featurized=sum(r.get(status_column) == "done" for r in extracted),
+            fields_featurized=sum(r.get(status_column) == FEATURES_DONE for r in extracted),
+            fields_left_out=sum(r.get(status_column) == FEATURES_LEFT_OUT for r in extracted),
+            left_out_fields=tuple((f["fov_name"], f["n_frames_analyzed"])
+                                  for f in (metadata.get("fields_left_out", []) if metadata else [])),
+            frames_per_recording=metadata.get("frames_per_recording") if metadata else None,
             rows_excluded=len(rows) - len(extracted),
             focus_suspects=sum(r.get("suspect_defocus") == "True" for r in extracted),
             cells=metadata["n_cells"] if metadata else None,
@@ -109,7 +122,8 @@ def well_table_rows(wells: Sequence[WellReport]) -> List[Dict[str, Any]]:
     for w in wells:
         share = w.share_passing_qc()
         row = dict(plate=w.plate, well=w.well, state=w.state(), fields_extracted=w.fields_extracted,
-                   fields_featurized=w.fields_featurized, rows_excluded=w.rows_excluded,
+                   fields_featurized=w.fields_featurized, fields_left_out=w.fields_left_out,
+                   rows_excluded=w.rows_excluded,
                    focus_suspects=w.focus_suspects, cells=_blank(w.cells), spikes=_blank(w.spikes),
                    cells_passing_qc=_blank(w.cells_passing_qc), share_passing_qc="" if share is None else f"{share:.4f}",
                    stimulus_protocols=_blank(w.stimulus_protocols), features_commit=w.features_commit,
@@ -180,7 +194,8 @@ def render_report(experiment_id: str, out_root: str, variant: str, profile: str,
              f"**{complete_wells} of {len(wells)} wells are featurized**: "
              f"{sum(w.fields_featurized for w in featurized):,} of {sum(w.fields_extracted for w in wells):,} extracted fields, "
              f"{_count(_sum([w.cells for w in featurized]) or 0)} cells, "
-             f"{_count(_sum([w.spikes for w in featurized]) or 0)} spikes.", "",
+             f"{_count(_sum([w.spikes for w in featurized]) or 0)} spikes. "
+             f"{sum(w.fields_left_out for w in featurized):,} extracted fields of featurized wells were left out.", "",
              "## Plates", ""]
     plate_rows = []
     for plate in plates:
@@ -190,17 +205,17 @@ def render_report(experiment_id: str, out_root: str, variant: str, profile: str,
         run = plate_runs.get(plate, {})
         plate_rows.append([plate, f"{len(done)} of {len(of_plate)}",
                            f"{sum(w.fields_featurized for w in done):,} of {sum(w.fields_extracted for w in of_plate):,}",
-                           _count(cells), _count(_sum([w.spikes for w in done])), _share(passing, cells),
+                           sum(w.fields_left_out for w in done), _count(cells), _count(_sum([w.spikes for w in done])), _share(passing, cells),
                            sum(w.focus_suspects for w in of_plate),
                            " ".join(sorted({_short(w.features_commit) for w in done})),
                            run.get("finished", ""), run.get("minutes", "")])
-    lines += _table(["Plate", "Wells featurized", "Fields featurized", "Cells", "Spikes", "Pass QC", "Focus suspects",
-                     "Features commit", "Last run finished (UTC)", "Minutes"], plate_rows)
+    lines += _table(["Plate", "Wells featurized", "Fields featurized", "Fields left out", "Cells", "Spikes", "Pass QC",
+                     "Focus suspects", "Features commit", "Last run finished (UTC)", "Minutes"], plate_rows)
     lines += ["", "## Wells", ""]
-    lines += _table(["Plate", "Well", "State", "Fields featurized", "Cells", "Spikes", "Pass QC", "Focus suspects",
-                     "Stimulus protocols", "Features commit"],
-                    [[w.plate, w.well, w.state(), f"{w.fields_featurized} of {w.fields_extracted}", _count(w.cells),
-                      _count(w.spikes),
+    lines += _table(["Plate", "Well", "State", "Fields featurized", "Fields left out", "Cells", "Spikes", "Pass QC",
+                     "Focus suspects", "Stimulus protocols", "Features commit"],
+                    [[w.plate, w.well, w.state(), f"{w.fields_featurized} of {w.fields_extracted}", w.fields_left_out,
+                      _count(w.cells), _count(w.spikes),
                       _share(w.cells_passing_qc, w.cells), w.focus_suspects, _blank(w.stimulus_protocols),
                       _short(w.features_commit)] for w in wells])
     unfinished = [w for w in wells if not w.complete()]
@@ -210,6 +225,14 @@ def render_report(experiment_id: str, out_root: str, variant: str, profile: str,
         lines += ["", "Wells that are not featurized:", ""]
         lines += _table(["Plate", "Well", "State", "Recorded error"],
                         [[w.plate, w.well, w.state(), errors.get((w.plate, w.well), "")] for w in unfinished])
+    left_out = [(w, name, frames) for w in wells for name, frames in w.left_out_fields]
+    if left_out:
+        lines += ["", "## Fields left out", "",
+                  "A field analysed with another frame count than the run's `frames_per_recording` is not featurized; "
+                  "its cells are in none of its well's feature tables. Its extraction outputs are unchanged.", ""]
+        lines += _table(["Plate", "Well", "Field", "Frames analysed", "Frames required"],
+                        [[w.plate, w.well, f"`{name}`", f"{frames:,}", f"{w.frames_per_recording:,}"]
+                         for w, name, frames in left_out])
     lines += ["", "## QC flags per plate", "",
               "Cells of featurized wells counted under each flag; one cell can carry several.", ""]
     lines += _table(["Plate"] + [name[2:] for name in QC_COUNTS],

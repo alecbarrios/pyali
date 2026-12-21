@@ -2,10 +2,13 @@
 """Per-cell electrophysiology features for one plate, from pyali outputs (``pyali.features``).
 
     python scripts/featurize_plate.py --inventory <inventory.csv | s3://...> --out-root <analysis_outputs> \\
-        --plate 3 --profile 443screen2_v1 --work <scratch> [--wells C3] [--bursts 43,22] [--jobs 56]
+        --plate 3 --profile 443screen2_v1 --frames-per-recording 8389 --work <scratch> \\
+        [--wells C3] [--bursts 43,22] [--jobs 56]
 
-Every inventory row of the plate with ``pyali_status == done`` is featurized
-(:func:`pyali.features.pipeline.featurize_fov`). Fields run in parallel, each into its own folder
+Every inventory row of the plate with ``pyali_status == done`` and ``n_frames_analyzed`` equal to
+``--frames-per-recording`` is featurized (:func:`pyali.features.pipeline.featurize_fov`). A done
+row with another frame count is left out: it is named in its well's metadata
+(``fields_left_out``), in the per-field table and in the run record. Fields run in parallel, each into its own folder
 under ``--work``. A well whose fields all succeeded is assembled, written to the feature folder
 of the plate (:class:`pyali.output_layout.FeatureOutputs`) and, when ``--out-root`` is an
 ``s3://`` URI, uploaded with its completion marker last. The run record and the per-field table
@@ -46,6 +49,7 @@ FIELD_RECORD_COLUMNS = [
     "n_abnormal_snr", "n_low_step_snr", "n_low_spike_snr", "n_kernel_available", "n_no_detected_spike",
     "n_mixed_trace", "n_analysis_fail", "stimulus_signature"]
 WELL_SUMMARY_KEYS = ("n_cells", "n_fovs", "n_spikes", "n_qc_pass", "n_distinct_stimulus_protocols")
+LEFT_OUT = "left out"
 
 
 def sh(cmd):
@@ -80,6 +84,25 @@ def plate_rows(inventory, plate, wells=None, bursts=None):
         rows = [r for r in rows if int(r["burst"]) in bursts]
     rows.sort(key=lambda r: (r["well"], int(r["fov"]), r["fov_name"]))
     return rows
+
+
+def split_by_frame_count(rows, frames_per_recording):
+    """``(featurized, left_out)``: the rows analysed with ``frames_per_recording`` frames, and the others."""
+    featurized = [r for r in rows if int(r["n_frames_analyzed"]) == frames_per_recording]
+    left_out = [r for r in rows if int(r["n_frames_analyzed"]) != frames_per_recording]
+    return featurized, left_out
+
+
+def left_out_field(row):
+    """A left-out inventory row as it is recorded in the well's metadata and the run record."""
+    return dict(well=row["well"], fov=int(row["fov"]), fov_name=row["fov_name"], fov_id=row["fov_id"],
+                n_frames_analyzed=int(row["n_frames_analyzed"]))
+
+
+def left_out_record(row, frames_per_recording):
+    """A left-out inventory row as a row of the per-field table."""
+    return dict(well=row["well"], fov=int(row["fov"]), fov_name=row["fov_name"], fov_id=row["fov_id"],
+                status=LEFT_OUT, error=f"{row['n_frames_analyzed']} frames analysed, {frames_per_recording} required")
 
 
 def field_scratch_folder(work, well, fov_name):
@@ -179,6 +202,8 @@ def parse_arguments(argv):
     ap.add_argument("--variant", default="raw", choices=output_layout.VARIANTS)
     ap.add_argument("--plate", required=True)
     ap.add_argument("--profile", required=True, help="settings profile (pyali.features.config.PROFILES)")
+    ap.add_argument("--frames-per-recording", required=True, type=int,
+                    help="frames a field must have been analysed with; a field with another count is left out")
     ap.add_argument("--work", required=True, help="local scratch folder")
     ap.add_argument("--wells", default="", help="comma-separated wells (default: all of the plate)")
     ap.add_argument("--bursts", default="", help="comma-separated burst numbers (default: all)")
@@ -214,10 +239,14 @@ def main(argv=None):
         sh(["aws", "s3", "cp", a.inventory, inventory, "--only-show-errors"])
     wells = [w for w in a.wells.split(",") if w]
     bursts = [int(b) for b in a.bursts.split(",") if b]
-    rows = plate_rows(inventory, a.plate, wells, bursts)
+    rows, left_out_rows = split_by_frame_count(plate_rows(inventory, a.plate, wells, bursts), a.frames_per_recording)
     if not rows:
-        print(f"[features] plate {a.plate}: no rows with pyali_status == done", flush=True)
+        print(f"[features] plate {a.plate}: no rows with pyali_status == done and {a.frames_per_recording} frames",
+              flush=True)
         return 1
+    left_out = {}
+    for r in left_out_rows:
+        left_out.setdefault(r["well"], []).append(r)
 
     published = PlateOutputs(a.out_root, a.plate, a.variant).features(a.profile)
     to_s3 = output_layout.is_s3_uri(a.out_root)
@@ -251,7 +280,9 @@ def main(argv=None):
           f"kernel fallback {cfg.kernel_fallback}); commit {commit[:7]}{'-dirty' if commit.endswith('-dirty') else ''}",
           flush=True)
 
-    records = []
+    records = [left_out_record(r, a.frames_per_recording) for w in todo for r in left_out.get(w, [])]
+    for rec in records:
+        print(f"[features] left out {rec['fov_name']}: {rec['error']}", flush=True)
     fields_left = {w: len(rs) for w, rs in todo.items()}
     failed_wells = set()
     assembly_errors = {}
@@ -262,12 +293,15 @@ def main(argv=None):
         meta = fio.write_well(folders, staged.well_directory(well), dict(
             plate=str(a.plate), well=well, analysis_version=VERSION, source=SOURCE, pyali_features_git=commit,
             baseline_windows_from=a.baseline, profile=cfg.profile, settings=cfg.as_dict(), channels=channels,
+            frames_per_recording=a.frames_per_recording,
+            fields_left_out=[left_out_field(r) for r in left_out.get(well, [])],
             inventory=a.inventory, command=command))
         if to_s3:
             upload_well(staged, published, well)
         assembled[well] = {k: meta[k] for k in WELL_SUMMARY_KEYS}
         print(f"[features] well {well}: {meta['n_cells']} cells, {meta['n_spikes']} spikes, "
-              f"{meta['n_qc_pass']} pass QC, {meta['n_distinct_stimulus_protocols']} stimulus protocol(s)", flush=True)
+              f"{meta['n_qc_pass']} pass QC, {meta['n_distinct_stimulus_protocols']} stimulus protocol(s), "
+              f"{len(meta['fields_left_out'])} field(s) left out", flush=True)
 
     with ProcessPoolExecutor(a.jobs) as ex:
         futures = [ex.submit(run_field, j) for j in jobs]
@@ -303,6 +337,8 @@ def main(argv=None):
                    minutes=round((time.time() - t0) / 60, 2), pyali_features_git=commit, analysis_version=VERSION,
                    source=SOURCE, baseline_windows_from=a.baseline, profile=cfg.profile, settings=cfg.as_dict(),
                    channels=channels, jobs=a.jobs, n_fields=len(jobs), n_failed=n_failed,
+                   frames_per_recording=a.frames_per_recording,
+                   fields_left_out=[left_out_field(r) for r in left_out_rows],
                    failed=[dict(fov_name=r["fov_name"], error=r["error"], traceback=r.get("traceback", ""))
                            for r in records if r["status"] == "FAILED"],
                    wells={w: published_well_summary(published, w) for w in complete_wells},

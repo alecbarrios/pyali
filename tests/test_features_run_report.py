@@ -58,8 +58,8 @@ def test_a_well_with_metadata_but_unlisted_fields_is_not_complete():
     (well,) = run_report.well_reports(rows, METADATA, PROFILE)
     assert well.cells == 100 and not well.complete() and well.state() == "written, not in the inventory"
     text = _render(wells=[well])
-    assert "**0 of 1 wells are featurized**: 0 of 2 extracted fields, 0 cells, 0 spikes." in text
-    assert "| 3 | C3 | written, not in the inventory | 1 of 2 | 100 |" in text
+    assert "**0 of 1 wells are featurized**: 0 of 2 extracted fields, 0 cells, 0 spikes. 0 extracted fields" in text
+    assert "| 3 | C3 | written, not in the inventory | 1 of 2 | 0 | 100 |" in text
 
 
 def test_table_rows_have_exactly_the_declared_columns():
@@ -77,9 +77,11 @@ def test_profile_differences_name_what_the_profile_changes():
 
 def test_report_states_the_published_state():
     text = _render()
-    assert "**1 of 2 wells are featurized**: 2 of 4 extracted fields, 100 cells, 3,000 spikes." in text
-    assert "| 3 | 1 of 1 | 2 of 2 | 100 | 3,000 | 90.0% | 1 | 611650e | 2026-12-21T17:40:13Z | 35.73 |" in text
-    assert "| 10 | 0 of 1 | 0 of 2 |  |  |  | 0 |  |  |  |" in text
+    assert ("**1 of 2 wells are featurized**: 2 of 4 extracted fields, 100 cells, 3,000 spikes. "
+            "0 extracted fields of featurized wells were left out.") in text
+    assert "| 3 | 1 of 1 | 2 of 2 | 0 | 100 | 3,000 | 90.0% | 1 | 611650e | 2026-12-21T17:40:13Z | 35.73 |" in text
+    assert "| 10 | 0 of 1 | 0 of 2 | 0 |  |  |  | 0 |  |  |  |" in text
+    assert "## Fields left out" not in text
     assert "`spike_snr_threshold` 4.5 (package 6.0)" in text
     assert "| 3 | C3 | 611650e | 498e237 | passed | 1 of 1 | 2026-12-21T17:04:20Z |" in text
     assert f"`{ROOT}/plate_10/raw/TraceAnalysis_443screen2_v1/`" in text
@@ -93,3 +95,20 @@ def test_report_is_the_same_for_the_same_inputs_and_lists_failed_fields():
     assert "| 3 | b | ValueError: x |" in _render(runs={"3": failed})
     unassembled = {"10": dict(RUNS["3"], assembly_errors={"A1": "ValueError: frame counts"})}
     assert "| 10 | A1 | not featurized | ValueError: frame counts |" in _render(runs=unassembled)
+
+
+def test_a_well_with_a_left_out_field_is_featurized_and_the_field_is_listed():
+    rows = [_row("3", "C3", "a"), _row("3", "C3", "short", features="left out")]
+    metadata = {("3", "C3"): dict(_metadata(100), frames_per_recording=8389,
+                                  fields_left_out=[dict(fov_name="short", n_frames_analyzed=7849)])}
+    (well,) = run_report.well_reports(rows, metadata, PROFILE)
+    assert (well.fields_extracted, well.fields_featurized, well.fields_left_out) == (2, 1, 1)
+    assert well.complete() and well.state() == "featurized" and well.left_out_fields == (("short", 7849),)
+    assert run_report.well_table_rows([well])[0]["fields_left_out"] == 1
+    text = _render(wells=[well])
+    assert ("**1 of 1 wells are featurized**: 1 of 2 extracted fields, 100 cells, 3,000 spikes. "
+            "1 extracted fields of featurized wells were left out.") in text
+    assert "| 3 | C3 | featurized | 1 of 2 | 1 | 100 |" in text
+    assert "| 3 | C3 | `short` | 7,849 | 8,389 |" in text
+    unlisted = run_report.well_reports([_row("3", "C3", "a"), _row("3", "C3", "short", features="not run")], metadata, PROFILE)
+    assert not unlisted[0].complete()

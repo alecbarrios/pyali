@@ -20,11 +20,12 @@ existing column and row as it is and appends, per row:
 * ``pyali_git, profile, ws_percentile, n_frames_analyzed, n_cells`` from ``fov_metadata.json``;
 * ``focus_well_median, suspect_defocus`` from ``_runs/focus_report.csv``, which also fills the
   inventory's own ``focus`` column;
-* ``features_status`` (``done`` / ``not run``), ``features_s3_dir`` and one column per feature
+* ``features_status`` (``done`` / ``left out`` / ``not run``), ``features_s3_dir`` and one column per feature
   file (``features_parquet`` ...), for the per-cell features of ``scripts/featurize_plate.py`` in
   ``<out-root>/plate_<N>/raw/TraceAnalysis/Well_<well>/``. These files hold a whole well, so a
   well's rows share the same paths; a row is ``done`` when its well is complete and the well's
-  ``analysis_metadata.json`` lists the field. ``features_git`` is the commit that made them and
+  ``analysis_metadata.json`` lists the field, and ``left out`` (its other feature columns blank)
+  when that file names the field in ``fields_left_out``. ``features_git`` is the commit that made them and
   ``features_profile`` the settings profile (``package`` = the MATLAB package's settings).
   A second feature run kept next to the first, in ``TraceAnalysis_<name>/``, gets the same set
   of columns under the prefix ``features_<name>_`` (e.g. ``features_443screen2_v1_parquet``).
@@ -47,6 +48,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pyali import output_layout
 from pyali.output_layout import (EXTRACTION_METADATA, FEATURE_COMPLETE_MARKER, FEATURE_METADATA, FOV_INDEX,
                                  PACKAGE_PROFILE, PlateOutputs)
+from pyali.output_layout import INVENTORY_FEATURES_DONE as FEATURES_DONE
+from pyali.output_layout import INVENTORY_FEATURES_INCOMPLETE as FEATURES_INCOMPLETE
+from pyali.output_layout import INVENTORY_FEATURES_LEFT_OUT as FEATURES_LEFT_OUT
+from pyali.output_layout import INVENTORY_FEATURES_NOT_RUN as FEATURES_NOT_RUN
 
 RAW_FILES = (("raw_frames_bin", "frames1.bin"), ("raw_dropped_frames_txt", "frames1_dropped_frames.txt"),
              ("raw_output_data_mat", "output_data.mat"))
@@ -178,12 +183,15 @@ def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, ou
         frows = []
         for r in m.itertuples():
             d = {c: "" for c in cols}
-            d[f"{p}_status"] = "not run"
+            d[f"{p}_status"] = FEATURES_NOT_RUN
             fm = feature_meta.get((folder, r.plate, r.well))
             wd = PlateOutputs(out_key, r.plate, VARIANT).features(profile).well_directory(r.well) + "/"
-            if (fm is not None and r.include == "True" and outs.get(wd + FEATURE_COMPLETE_MARKER, 0) > 0
-                    and r.fov_name in {f["fov_name"] for f in fm.get("fields", [])}):
-                d[f"{p}_status"] = "done" if all(outs.get(wd + f, 0) > 0 for _, f in FEATURE_FILES) else "INCOMPLETE"
+            well_complete = fm is not None and r.include == "True" and outs.get(wd + FEATURE_COMPLETE_MARKER, 0) > 0
+            if well_complete and r.fov_name in {f["fov_name"] for f in fm.get("fields_left_out", [])}:
+                d[f"{p}_status"] = FEATURES_LEFT_OUT
+            elif well_complete and r.fov_name in {f["fov_name"] for f in fm.get("fields", [])}:
+                d[f"{p}_status"] = (FEATURES_DONE if all(outs.get(wd + f, 0) > 0 for _, f in FEATURE_FILES)
+                                    else FEATURES_INCOMPLETE)
                 d[f"{p}_s3_dir"] = bk + wd
                 for c, f in FEATURE_FILES:
                     d[f"{p}_{c}"] = bk + wd + f if (wd + f) in outs else ""
@@ -254,16 +262,19 @@ def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key, feature_m
         fst = master[f"{p}_status"].value_counts().to_dict()
         prof = sorted(set(master[f"{p}_profile"]) - {""})
         line(f"{folder}: status {fst}; profile {prof}; commit {sorted({g[:7] for g in master[f'{p}_git'] if g})}",
-             "INCOMPLETE" not in fst)
+             FEATURES_INCOMPLETE not in fst)
     for (folder, plate, well), fm in sorted((feature_meta or {}).items()):
         p = feature_prefix(folder)
         rows = master[(master.plate == plate) & (master.well == well)]
-        fdone = rows[rows[f"{p}_status"] == "done"]
+        fdone = rows[rows[f"{p}_status"] == FEATURES_DONE]
+        n_left_out = int((rows[f"{p}_status"] == FEATURES_LEFT_OUT).sum())
         n_cells = int(fdone.n_cells.astype(int).sum()) if len(fdone) else 0
-        ok = (len(fdone) == int((rows.pyali_status == "done").sum()) == int(fm.get("n_fovs", -1))
+        ok = (len(fdone) + n_left_out == int((rows.pyali_status == "done").sum())
+              and len(fdone) == int(fm.get("n_fovs", -1)) and n_left_out == len(fm.get("fields_left_out", []))
               and n_cells == int(fm.get("n_cells", -1)))
-        line(f"{folder} plate {plate} well {well}: {len(fdone)} fields, {n_cells} cells "
-             f"(metadata: {fm.get('n_fovs')} fields, {fm.get('n_cells')} cells)", ok)
+        line(f"{folder} plate {plate} well {well}: {len(fdone)} fields, {n_left_out} left out, {n_cells} cells "
+             f"(metadata: {fm.get('n_fovs')} fields, {len(fm.get('fields_left_out', []))} left out, "
+             f"{fm.get('n_cells')} cells)", ok)
     feat_objs = {bk + k for k, o in parsed.items() if o.kind == "feature_file" and o.variant == VARIANT
                  and o.file != FEATURE_COMPLETE_MARKER}
     flisted = set(master[fcols].values.ravel())

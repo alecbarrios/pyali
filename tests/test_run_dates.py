@@ -238,6 +238,7 @@ def test_committed_config_lists_every_feature_setting_and_the_channels():
     assert feat["settings"]["spike_snr_threshold"] == 4.0 and "folder" not in feat
     assert (feat["stimulus_channel"], feat["illumination_channel"], feat["trigger_channel"]) == \
         ("Blue LED 488", "White LED", "Cam Trigger")
+    assert feat["frames_per_recording"] == 8389
 
 
 def test_feature_settings_must_equal_the_profile(tmp_path):

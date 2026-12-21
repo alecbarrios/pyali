@@ -136,3 +136,20 @@ def test_a_second_feature_run_gets_its_own_columns():
     back = io_.add_columns(m, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT,
                            {k: v for k, v in fm.items() if k[0] == "TraceAnalysis"})
     assert list(back.columns) == list(inv.columns) + io_.NEW_COLS
+
+
+def test_a_field_the_well_metadata_names_as_left_out_is_listed_as_left_out():
+    inv, raw, outs, fov_index, meta, focus = _fixture()
+    names = list(inv.fov_name)
+    fm = _with_features(outs, names, n_fovs=1, n_cells=int(meta[("1", "A1", names[0])]["n_cells"]),
+                        fields=[dict(fov_name=names[0])],
+                        fields_left_out=[dict(fov_name=names[1], n_frames_analyzed=7849)])
+    m = io_.add_columns(inv, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm)
+    assert list(m.features_status) == ["done", "left out", "not run"]
+    assert m.features_parquet[0] != "" and m.features_parquet[1] == "" and m.features_git[1] == ""
+    assert io_.check(inv, m, raw, outs, meta, "bucket", MOUNT, OUT, fm) == 0
+    assert io_.add_columns(m, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm).equals(m)
+    fm[("TraceAnalysis", "1", "A1")]["fields_left_out"] = []
+    unexplained = io_.add_columns(inv, raw, outs, fov_index, meta, focus, "bucket", MOUNT, OUT, fm)
+    assert list(unexplained.features_status) == ["done", "not run", "not run"]
+    assert io_.check(inv, unexplained, raw, outs, meta, "bucket", MOUNT, OUT, fm) > 0

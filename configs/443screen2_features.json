@@ -26,6 +26,7 @@
     "stimulus_channel": "Red LED 615",
     "illumination_channel": null,
     "trigger_channel": "Cam Trigger",
+    "frames_per_recording": 8389,
     "settings": {
       "median_filter_size": 80,
       "exp_model": "exp2",

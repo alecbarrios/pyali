@@ -47,3 +47,19 @@ def test_a_well_summary_is_read_from_the_wells_own_metadata(tmp_path):
         n_cells=5, n_fovs=2, n_spikes=40, n_qc_pass=4, n_distinct_stimulus_protocols=1,
         pyali_features_git="abc", profile="443screen2_v1")
     assert fp.read_text(features.well_file("A1", FEATURE_METADATA)) is None
+
+
+def test_fields_with_another_frame_count_are_left_out_and_recorded():
+    rows = [dict(well="C3", fov="25", fov_name="b25", fov_id="id25", n_frames_analyzed="8389"),
+            dict(well="C3", fov="26", fov_name="b26", fov_id="id26", n_frames_analyzed="7849"),
+            dict(well="C4", fov="1", fov_name="c1", fov_id="id1", n_frames_analyzed="8389")]
+    featurized, left_out = fp.split_by_frame_count(rows, 8389)
+    assert [r["fov_name"] for r in featurized] == ["b25", "c1"] and [r["fov_name"] for r in left_out] == ["b26"]
+    assert fp.split_by_frame_count(rows, 7849) == ([rows[1]], [rows[0], rows[2]])
+    assert fp.left_out_field(rows[1]) == dict(well="C3", fov=26, fov_name="b26", fov_id="id26", n_frames_analyzed=7849)
+    record = fp.left_out_record(rows[1], 8389)
+    assert (record["status"], record["error"]) == ("left out", "7849 frames analysed, 8389 required")
+    assert set(record) <= set(fp.FIELD_RECORD_COLUMNS)
+    merged = fp.merged_field_rows([dict(well="C3", fov="26", status="ok")], [record, dict(well="C3", fov=25, status="ok")],
+                                  {"C3"})
+    assert [(r["fov"], r["status"]) for r in merged] == [(25, "ok"), (26, "left out")]

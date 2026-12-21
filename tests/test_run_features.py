@@ -23,10 +23,11 @@ def _config(tmp_path):
     return run_config.load(str(path))
 
 
-def _inventory(tmp_path, plates=(1, 2, 3, 4, 5), mat="s3://b/raw/output_data.mat"):
+def _inventory(tmp_path, plates=(1, 2, 3, 4, 5), mat="s3://b/raw/output_data.mat", short_plates=()):
     path = tmp_path / "inventory.csv"
-    lines = ["plate,well,fov,burst,fov_name,pyali_status,raw_output_data_mat,out_s3_dir,fov_id"]
-    lines += [f"{p},C3,1,1,field{p},done,{mat},s3://b/out/{p}/,id{p}" for p in plates]
+    lines = ["plate,well,fov,burst,fov_name,pyali_status,raw_output_data_mat,out_s3_dir,fov_id,n_frames_analyzed"]
+    lines += [f"{p},C3,1,1,field{p},done,{mat},s3://b/out/{p}/,id{p},8389" for p in plates]
+    lines += [f"{p},C3,2,2,short{p},done,{mat},s3://b/out/{p}/,short_id{p},7849" for p in short_plates]
     path.write_text("\n".join(lines) + "\n")
     return str(path)
 
@@ -39,6 +40,7 @@ def test_featurize_arguments_carry_values_not_paths(tmp_path):
     assert pairs["--out-root"] == config.out_root and pairs["--plate"] == "4" and pairs["--variant"] == "raw"
     assert pairs["--profile"] == "443screen2_v1" and pairs["--jobs"] == "58" and pairs["--wells"] == "C3"
     assert pairs["--stimulus-channel"] == "Red LED 615" and "--illumination-channel" not in args
+    assert pairs["--frames-per-recording"] == "8389"
     assert "--out" not in args and "--set" not in args
 
 
@@ -57,6 +59,11 @@ def test_preflight_refuses_a_dirty_commit_and_missing_inputs(tmp_path, monkeypat
     assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path, plates=(1, 2, 3, 5)), True)) == ["plate 4 inputs"]
     assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path, mat=""), True)) == \
         [f"plate {p} inputs" for p in (1, 2, 4, 5)]
+    with_short = rf.preflight(config, COMMIT, _inventory(tmp_path, short_plates=(2,)), True)
+    assert failed(with_short) == []
+    assert [detail for name, _, detail in with_short if name == "plate 2 inputs"] == \
+        ["1 fields of 8389 frames, 0 without output_data.mat; 1 left out for their frame count"]
+    assert rf.plate_state(config, _inventory(tmp_path, short_plates=(2,)), 2) == (["C3"], 1, 1, ["C3"])
     monkeypatch.setattr(rf.os.path, "ismount", lambda path: False)
     assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path), mount_expected=True)) == ["bucket mount"]
     assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path), mount_expected=False)) == []
@@ -164,7 +171,7 @@ def test_report_is_built_from_the_published_records_and_uploaded(tmp_path, monke
     assert rf.publish_report(config, COMMIT) is True
     report = uploads[config.out_root + "/reports/features_443screen2_v1.md"]
     table = uploads[config.out_root + "/reports/features_443screen2_v1.csv"]
-    assert "**1 of 2 wells are featurized**" in report and table.splitlines()[1].startswith("3,C3,featurized,1,1,0,0,10,50,9,0.9000")
+    assert "**1 of 2 wells are featurized**" in report and table.splitlines()[1].startswith("3,C3,featurized,1,1,0,0,0,10,50,9,0.9000")
     monkeypatch.setattr(rf, "s3_copy", lambda source, destination: False)
     assert rf.publish_report(config, COMMIT) is False
 
