@@ -102,7 +102,7 @@ def control_counts(conv, noise, cfg, thresholds=(3.5, 4.5, 6.0), rows=None, guar
         nf, nh = peaks_by_height(conv[i], noise[i], cfg, min_sigma=lo, flip=True)
         near = np.zeros(T + 2 * guard + 2, bool)
         for f in pf:
-            near[f:f + 2 * guard + 1] = True                     # frames f-guard .. f+guard, shifted by guard
+            near[f:f + 2 * guard + 1] = True
         near = near[guard + 1:guard + 1 + T]
         keep = ~near & ~excl
         expo = keep.sum() / n_in

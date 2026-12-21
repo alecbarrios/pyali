@@ -26,10 +26,10 @@ import numpy as np
 @dataclass
 class Epoch:
     name: str
-    type: str                       # 'step' | 'ramp' | 'blue_off'
-    start_frame: int                # 1-based, inclusive
+    type: str
+    start_frame: int
     end_frame: int
-    level: float = float("nan")     # peak command as a fraction of the recording's largest command
+    level: float = float("nan")
     command_v_start: float = float("nan")
     command_v_max: float = float("nan")
     command_v_end: float = float("nan")
@@ -39,9 +39,9 @@ class Epoch:
 class Protocol:
     fps: float
     n_frames: int
-    epochs: List[Epoch]                                  # stimulus and blue-off epochs, time order
-    baseline_periods: List[np.ndarray]                   # 1-based frames of each baseline window
-    command_frac: np.ndarray = field(default=None, repr=False)   # per frame, fraction of full scale
+    epochs: List[Epoch]
+    baseline_periods: List[np.ndarray]
+    command_frac: np.ndarray = field(default=None, repr=False)
     full_scale_v: float = float("nan")
     source: dict = field(default_factory=dict)
 
@@ -141,8 +141,8 @@ def package_rule_baseline(protocol, pre_first_start=50, pre_onset=50, tail_start
     ``pre_onset`` frames before each later stimulus, and after the last stimulus from
     ``tail_start_after`` frames past its end to ``tail_end_before`` frames before the last frame.
 
-    Used only to report how much the choice of baseline windows matters (the production run uses
-    pyali's own windows). Returns a copy of ``protocol`` with these periods."""
+    Returns:
+        A copy of ``protocol`` with these periods."""
     import copy
     stim = protocol.stim_epochs
     periods = [np.arange(pre_first_start, stim[0].start_frame)]

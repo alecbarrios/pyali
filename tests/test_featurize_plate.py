@@ -21,3 +21,29 @@ def test_plate_rows_selects_done_rows_in_field_order(tmp_path):
     assert [r["fov_name"] for r in fp.plate_rows(str(p), 3)] == ["a1", "b2", "b10"]
     assert [r["fov_name"] for r in fp.plate_rows(str(p), "3", wells=["C3"], bursts=[10])] == ["b10"]
     assert fp.plate_rows(str(p), 9) == []
+
+
+def test_field_table_keeps_earlier_wells_and_replaces_rerun_wells():
+    earlier = [dict(well="A1", fov="2", status="ok"), dict(well="A1", fov="1", status="ok"),
+               dict(well="C3", fov="1", status="FAILED")]
+    new = [dict(well="C3", fov=2, status="ok"), dict(well="C3", fov=1, status="ok")]
+    merged = fp.merged_field_rows(earlier, new, {"C3"})
+    assert [(r["well"], int(r["fov"]), r["status"]) for r in merged] == \
+        [("A1", 1, "ok"), ("A1", 2, "ok"), ("C3", 1, "ok"), ("C3", 2, "ok")]
+    assert fp.merged_field_rows([], new, {"C3"}) == [new[1], new[0]]
+
+
+def test_a_well_summary_is_read_from_the_wells_own_metadata(tmp_path):
+    import json
+
+    from pyali.output_layout import FEATURE_METADATA, PlateOutputs
+    features = PlateOutputs(str(tmp_path), 3, "raw").features("443screen2_v1")
+    os.makedirs(features.well_directory("C3"))
+    meta = dict(n_cells=5, n_fovs=2, n_spikes=40, n_qc_pass=4, n_distinct_stimulus_protocols=1,
+                pyali_features_git="abc", profile="443screen2_v1", settings={})
+    with open(features.well_file("C3", FEATURE_METADATA), "w") as f:
+        json.dump(meta, f)
+    assert fp.published_well_summary(features, "C3") == dict(
+        n_cells=5, n_fovs=2, n_spikes=40, n_qc_pass=4, n_distinct_stimulus_protocols=1,
+        pyali_features_git="abc", profile="443screen2_v1")
+    assert fp.read_text(features.well_file("A1", FEATURE_METADATA)) is None

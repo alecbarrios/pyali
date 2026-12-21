@@ -96,7 +96,6 @@ def write_well(fov_folders, well_dir, metadata):
     if ca["cell_id"].duplicated().any():
         raise ValueError("duplicate cell_id within the well")
 
-    # analysis_row and the spike index range (E:415-420, save_spike_tables_v26.m:43-55)
     pos = ca.columns.get_loc("SNR_step")
     ca.insert(pos, "analysis_row", np.arange(1, n_cells + 1, dtype=np.uint32))
     ca.insert(pos + 1, "well_analysis_row", np.arange(1, n_cells + 1, dtype=np.uint32))
@@ -112,7 +111,6 @@ def write_well(fov_folders, well_dir, metadata):
         if not np.array_equal(expected, ev["cell_id"].to_numpy()):
             raise ValueError("spike events are not in cell order")
     ev["event_row"] = np.arange(1, len(ev) + 1, dtype=np.uint64)
-    # qc_* columns after the others, then the spike index columns (E:848-866, SST:53-55)
     qc_cols = [c for c in ca.columns if c.startswith("qc_")]
     tail = ["n_spikes", "spike_start_idx", "spike_end_idx"]
     ca = ca[[c for c in ca.columns if c not in qc_cols and c not in tail] + qc_cols + tail]
@@ -125,7 +123,6 @@ def write_well(fov_folders, well_dir, metadata):
     pd.concat([pd.read_parquet(os.path.join(f, "stimulus_epochs.parquet")) for f in fov_folders],
               ignore_index=True).to_parquet(os.path.join(well_dir, "stimulus_epochs.parquet"), index=False)
 
-    # spike_waveforms.h5 (SST:112-130)
     n_ev = len(ev)
     wf = os.path.join(well_dir, "spike_waveforms.h5")
     with h5py.File(wf, "w") as f:
@@ -150,7 +147,6 @@ def write_well(fov_folders, well_dir, metadata):
         f.attrs["n_spikes"] = np.uint64(n_ev)
         f.attrs["waveform_width"] = np.uint32(width)
 
-    # processed_signals.h5 (E:1048-1105)
     n_frames = {d["n_frames"] for d in dones}
     if len(n_frames) != 1:
         raise ValueError(f"fields of one well have different frame counts: {sorted(n_frames)}")

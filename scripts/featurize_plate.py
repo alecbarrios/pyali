@@ -36,7 +36,8 @@ _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, _REPO)
 
 from pyali import output_layout
-from pyali.output_layout import FEATURE_COMPLETE_MARKER, FEATURE_WELL_FILES, PlateOutputs
+from pyali.output_layout import (FEATURE_COMPLETE_MARKER, FEATURE_METADATA, FEATURE_WELL_FILES, PACKAGE_PROFILE,
+                                 PlateOutputs)
 
 FIELD_RECORD_COLUMNS = [
     "well", "fov", "fov_name", "fov_id", "status", "error", "wall_s", "seconds", "n_cells", "n_spikes",
@@ -124,6 +125,41 @@ def well_is_complete(features, well):
         r = subprocess.run(["aws", "s3", "ls", marker], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         return r.returncode == 0 and bool(r.stdout.strip())
     return os.path.isfile(marker)
+
+
+def read_text(path):
+    """The text at ``path`` (local or ``s3://``), or ``None`` when it does not exist."""
+    if output_layout.is_s3_uri(path):
+        r = subprocess.run(["aws", "s3", "cp", path, "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           universal_newlines=True)
+        return r.stdout if r.returncode == 0 else None
+    if not os.path.isfile(path):
+        return None
+    with open(path) as f:
+        return f.read()
+
+
+def published_well_summary(features, well):
+    """A complete well's counts, commit and profile, read from its own metadata file."""
+    meta = json.loads(read_text(features.well_file(well, FEATURE_METADATA)))
+    summary = {k: meta[k] for k in WELL_SUMMARY_KEYS}
+    summary.update(pyali_features_git=meta.get("pyali_features_git", ""), profile=meta.get("profile", PACKAGE_PROFILE))
+    return summary
+
+
+def merged_field_rows(earlier_rows, new_rows, rerun_wells):
+    """The per-field table after a run: earlier rows of wells that were not rerun, then the new rows.
+
+    Args:
+        earlier_rows: rows of the table published before this run.
+        new_rows: rows of the fields this run processed.
+        rerun_wells: wells this run processed; their earlier rows are dropped.
+
+    Returns:
+        The rows in (well, fov) order.
+    """
+    kept = [r for r in earlier_rows if r["well"] not in rerun_wells]
+    return sorted(kept + list(new_rows), key=lambda r: (r["well"], int(r["fov"])))
 
 
 def upload_well(staged, published, well):
@@ -244,21 +280,24 @@ def main(argv=None):
             if fields_left[w] == 0 and w not in failed_wells:
                 assemble(w)
 
-    records.sort(key=lambda r: (r["well"], r["fov"]))
-    record_wells = sorted(todo) if wells else ()
+    record_wells = sorted(by_well) if wells else ()
+    earlier_table = read_text(published.fields_record(record_wells))
+    earlier_rows = list(csv.DictReader(earlier_table.splitlines())) if earlier_table else []
     os.makedirs(staged.records_directory(), exist_ok=True)
     with open(staged.fields_record(record_wells), "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=FIELD_RECORD_COLUMNS, extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(records)
+        writer.writerows(merged_field_rows(earlier_rows, records, set(todo)))
     n_failed = sum(r["status"] == "FAILED" for r in records)
+    complete_wells = [w for w in sorted(by_well) if w in assembled or w not in todo]
     summary = dict(plate=str(a.plate), out=published.directory(), started=started, finished=utc_now(),
                    minutes=round((time.time() - t0) / 60, 2), pyali_features_git=commit, analysis_version=VERSION,
                    source=SOURCE, baseline_windows_from=a.baseline, profile=cfg.profile, settings=cfg.as_dict(),
                    channels=channels, jobs=a.jobs, n_fields=len(jobs), n_failed=n_failed,
                    failed=[dict(fov_name=r["fov_name"], error=r["error"], traceback=r.get("traceback", ""))
                            for r in records if r["status"] == "FAILED"],
-                   wells=assembled, wells_not_assembled=sorted(failed_wells),
+                   wells={w: published_well_summary(published, w) for w in complete_wells},
+                   wells_written_by_this_run=sorted(assembled), wells_not_assembled=sorted(failed_wells),
                    n_distinct_stimulus_protocols=len({r.get("stimulus_signature") for r in records
                                                       if r.get("stimulus_signature")}),
                    command=command)

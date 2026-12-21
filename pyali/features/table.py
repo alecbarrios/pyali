@@ -18,17 +18,14 @@ SPIKE_FIELDS = ("spike_frames", "onset_frames",
                 "width20_frames", "width20_rise_frames", "width20_fall_frames",
                 "width50_frames", "width50_rise_frames", "width50_fall_frames",
                 "width80_frames", "width80_rise_frames", "width80_fall_frames",
-                "height", "AHP", "AHP_delay_frames", "upstroke", "downstroke")   # TEF:496-513
+                "height", "AHP", "AHP_delay_frames", "upstroke", "downstroke")
 _INT16_FIELDS = ("spike_frames", "onset_frames", "AHP_delay_frames")
 ADAPT_PROPS = (("AP_height", "per_ms", ""), ("AP_width20", "ms_per_ms", "ms"), ("AP_width50", "ms_per_ms", "ms"),
                ("AP_width80", "ms_per_ms", "ms"), ("AP_width50_rise", "ms_per_ms", "ms"),
                ("AP_width50_fall", "ms_per_ms", "ms"), ("AP_AHP_delay", "ms_per_ms", "ms"),
-               ("AP_AHP_depth", "per_ms", ""))                                    # TEF:1422-1444
+               ("AP_AHP_depth", "per_ms", ""))
 
 
-# --------------------------------------------------------------------------- #
-# helpers (TEF local functions)
-# --------------------------------------------------------------------------- #
 def linear_fit_columns(x, Y, min_points):
     """Least-squares line of each column of ``Y`` against ``x`` over its finite rows
     (``local_linear_fit_columns``, TEF:1628-1691). Returns ``(slope, intercept)`` per column,
@@ -152,7 +149,7 @@ def decay_tau_batch(Y, t_sec, valid_rows, tau_grid_ms):
             tau[r] = np.exp(log_tau[j[r]] + delta * dlog)
         tau_ms[rf[good]] = tau[good]
         ok[rf[good]] = True
-    for r in rows[~full]:                                                  # rows with some NaN (TEF:1819-1838)
+    for r in rows[~full]:
         y = Y[r]
         v = np.isfinite(y) & np.isfinite(t)
         if v.sum() < 5:
@@ -194,9 +191,6 @@ def detect_firing_pauses(spike_frames, fps, n_neighbor, min_gap_ms, ratio_thresh
     return s[p], s[p + 1], isi[p], ratio[p]
 
 
-# --------------------------------------------------------------------------- #
-# main
-# --------------------------------------------------------------------------- #
 def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_conv=False):
     """Detect spikes and compute every per-cell feature for one field.
 
@@ -227,14 +221,13 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
     if kernel.shape[0] != n_cells:
         raise ValueError("kernel must have one row per cell")
 
-    epochs = sorted(protocol.epochs, key=lambda e: e.start_frame)             # TEF:264-266
+    epochs = sorted(protocol.epochs, key=lambda e: e.start_frame)
     stim = [e for e in epochs if e.type in ("step", "ramp")]
     steps = [e for e in epochs if e.type == "step"]
     ramps = [e for e in epochs if e.type == "ramp"]
     offs = [e for e in epochs if e.type == "blue_off"]
     n_stim = len(stim)
 
-    # decay windows: the first blue-off epoch starting after each stimulus (TEF:286-321)
     decay_frames, decay_t = [], []
     for e in stim:
         cand = [o for o in offs if o.start_frame > e.end_frame]
@@ -250,14 +243,13 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
         fr = np.arange(a, b + 1)
         decay_frames.append(fr)
         decay_t.append((fr - o.start_frame) / fps)
-    tau_min = max(1000.0 / fps, 1.0)                                          # TEF:219
+    tau_min = max(1000.0 / fps, 1.0)
     tau_grid = np.logspace(np.log10(tau_min), np.log10(cfg.decay_tau_hard_max_ms), int(round(cfg.decay_tau_grid_points)))
 
-    bin_start = np.arange(1, n_frames + 1, cfg.ap_count_bin_frames)           # TEF:328-334
+    bin_start = np.arange(1, n_frames + 1, cfg.ap_count_bin_frames)
     n_bins = bin_start.size
     bin_edges = np.r_[bin_start, n_frames + 1].astype(np.float64)
 
-    # matched filter and its noise (TEF:345-373)
     conv = np.full(X.shape, np.nan, dtype=np.float32)
     finite_any = np.isfinite(X).any(axis=1)
     for i in range(n_cells):
@@ -307,7 +299,6 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
               AHP_unavailable_close_spike_count=np.zeros(n_cells, np.int64),
               decay_fit_fail=np.zeros((n_cells, n_stim), bool), detection_noise_std=noise)
 
-    # decay time constants on the low-pass trace (TEF:618-656)
     decay_tau = nan_cols(n_stim)
     for k in range(n_stim):
         if decay_frames[k] is None:
@@ -334,7 +325,7 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
 
     for i in range(n_cells):
         if not valid_cell[i]:
-            qc["invalid_input"][i] = True                                     # TEF:667-669
+            qc["invalid_input"][i] = True
             continue
         det = conv[i].astype(np.float64)
         det[~np.isfinite(det)] = 0.0
@@ -346,7 +337,7 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
         if spikes.size == 0:
             qc["no_spike"][i] = True
         hp = highpass[i]
-        if spikes.size:                                                       # refine to the high-pass maximum
+        if spikes.size:
             idx = np.clip(spikes[:, None] + offsets[None, :], 1, n_frames)
             choice = np.argmax(hp[idx - 1], axis=1)
             spikes = np.unique(idx[np.arange(idx.shape[0]), choice])
@@ -381,7 +372,7 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
             for pct, name in ((0.20, "width20"), (0.50, "width50"), (0.80, "width80")):
                 wd, rise, fall = width_at_level(w, I, peak_idx, onset_v + pct * height)
                 loc[name + "_frames"][k], loc[name + "_rise_frames"][k], loc[name + "_fall_frames"][k] = wd, rise, fall
-            nominal = min(ahp_post, wave_len - peak_idx)                      # TEF:881-941
+            nominal = min(ahp_post, wave_len - peak_idx)
             if np.isfinite(next_delay[k]):
                 allowed = int(np.floor(next_delay[k])) - 1
                 ahp_max = min(nominal, allowed)
@@ -396,7 +387,7 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
                 loc["AHP_delay_frames"][k] = j + 1
             else:
                 qc["AHP_unavailable_close_spike_count"][i] += 1
-            d1 = np.diff(w) * fps / 1000.0                                    # d1[j] = d1_per_ms(j+1), TEF:951-972
+            d1 = np.diff(w) * fps / 1000.0
             up_end = min(peak_idx - 1, wave_len - 1)
             loc["upstroke"][k] = np.max(d1[I - 1:up_end]) if up_end >= I else np.nan
             dn_end = min(peak_idx + cfg.downstroke_search_frames, wave_len - 1)
@@ -414,7 +405,6 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
             qc["spike_shape_unavailable"][i] = True
         n_spikes[i] = n
 
-        # the package stores per-spike values as single before summarising them (TEF:978-994, 1033-1041)
         w20, w50, w80, w50r, w50f = (np.float32(loc[k_]).astype(np.float64) * ms for k_ in (
             "width20_frames", "width50_frames", "width80_frames", "width50_rise_frames", "width50_fall_frames"))
         ahp_delay = np.where(loc["AHP_delay_frames"] < 0, np.nan, loc["AHP_delay_frames"].astype(np.float64)) * ms
@@ -436,7 +426,7 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
         whole["AP_upstroke_median"][i] = nan_median(up32)
         whole["AP_downstroke_median"][i] = nan_median(dn32)
 
-        if valid_rows.any():                                                  # median waveform (TEF:1060-1163)
+        if valid_rows.any():
             sta = np.median(wav[valid_rows].astype(np.float64), axis=0)
             so, fail, _fb = detect_ap_onset(sta, peak_idx, cfg)
             if fail or not np.isfinite(so) or so >= peak_idx:
@@ -468,7 +458,7 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
                 whole["AP_STA_upstroke"][i] = np.max(d1[so - 1:up_end]) if up_end >= so else np.nan
                 whole["AP_STA_downstroke"][i] = np.min(d1[peak_idx - 1:dn_end]) if dn_end >= peak_idx else np.nan
 
-        for k, e in enumerate(stim):                                          # adaptation fits (TEF:1173-1235)
+        for k, e in enumerate(stim):
             ev = (spikes >= e.start_frame) & (spikes <= e.end_frame)
             if not ev.any():
                 continue
@@ -476,9 +466,9 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
             Y = np.column_stack([h32[ev], w20[ev], w50[ev], w80[ev], w50r[ev], w50f[ev], ahp_delay[ev], ahp32[ev]])
             adapt_slope[i, k], adapt_icpt[i, k] = linear_fit_columns(t_ms, Y, cfg.min_aps_for_adaptation_fit)
 
-        count_bin[i] = np.histogram(spikes.astype(np.float64), bins=bin_edges)[0]   # TEF:1241
+        count_bin[i] = np.histogram(spikes.astype(np.float64), bins=bin_edges)[0]
 
-        for k, e in enumerate(ramps):                                         # rheobase (TEF:1252-1261) + additions
+        for k, e in enumerate(ramps):
             se = spikes[(spikes >= e.start_frame) & (spikes <= e.end_frame)]
             if se.size:
                 rheobase_frame[i, k] = se[0]
@@ -486,7 +476,7 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
                 if cmd is not None:
                     rheobase_frac[i, k] = cmd[int(se[0]) - 1]
 
-        for k, e in enumerate(stim):                                          # firing and pauses (TEF:1266-1355)
+        for k, e in enumerate(stim):
             se = spikes[(spikes >= e.start_frame) & (spikes <= e.end_frame)].astype(np.float64)
             ne = se.size
             row = dict(cell=i, epoch_index=k + 1, epoch_name=e.name, epoch_type=e.type, start_frame=e.start_frame,
@@ -518,7 +508,6 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
                 firing["frequency_time_slope_Hz_per_s"][i, k], firing["frequency_time_intercept_Hz"][i, k] = \
                     linear_fit((mid - e.start_frame) / fps, fps / isi, 3)
 
-    # invalid cells still get a row per stimulus epoch in the pause table, not evaluable (TEF:537-559)
     done = {(r["cell"], r["epoch_index"]) for r in pause_epochs}
     for i in np.flatnonzero(~valid_cell):
         for k, e in enumerate(stim):
@@ -528,7 +517,6 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
                                          n_spikes=0, pause_count=0))
     pause_epochs.sort(key=lambda r: (r["cell"], r["epoch_index"]))
 
-    # ---- feature columns in the package's order (TEF:1386-1497) ---- #
     cols = {}
     for b in range(n_bins):
         cols[f"AP_count_bin_{b + 1:03d}"] = count_bin[:, b]
@@ -558,7 +546,7 @@ def extract_features(traces_nm, lowpass, highpass, kernel, protocol, cfg, keep_c
     for k, e in enumerate(stim):
         cols[f"decay_tau_{e.name}_ms"] = decay_tau[:, k]
     added = {}
-    for k, e in enumerate(ramps):                                             # not in the package
+    for k, e in enumerate(ramps):
         added[f"rheobase_ms_{e.name}"] = rheobase_ms[:, k]
         added[f"rheobase_stim_frac_{e.name}"] = rheobase_frac[:, k]
 
