@@ -12,11 +12,12 @@ of the plate (:class:`pyali.output_layout.FeatureOutputs`) and, when ``--out-roo
 go to the feature folder's records directory.
 
 Inputs are read through ``--s3-mount``. Wells that are already complete are skipped unless
-``--force``. A field that fails is recorded and its well is left unassembled; the other wells
-continue.
+``--force``. A field that fails, or a well that cannot be assembled, is recorded and that well is
+left unwritten; the other wells continue. Field results in ``--work`` are reused only by the
+commit that wrote them.
 
 Returns:
-    Exit status 0 when every field succeeded, 1 otherwise.
+    Exit status 0 when every well was written, 1 otherwise.
 """
 import os
 
@@ -99,7 +100,8 @@ def run_field(job):
     rec = dict(well=job["well"], fov=job["fov"], fov_name=job["fov_name"], fov_id=job["fov_id"], status="ok", error="")
     try:
         cfg = get_config(job["profile"])
-        settings = dict(cfg.as_dict(), baseline_windows_from=job["baseline"], channels=job["channels"])
+        settings = dict(cfg.as_dict(), baseline_windows_from=job["baseline"], channels=job["channels"],
+                        pyali_features_git=job["commit"])
         if not job["force"] and fio.fov_is_done(job["folder"], settings):
             with open(os.path.join(job["folder"], fio.DONE)) as fh:
                 done = json.load(fh)
@@ -230,6 +232,7 @@ def main(argv=None):
     if not todo:
         print(f"[features] plate {a.plate}: every well is complete; nothing to do", flush=True)
         return 0
+    commit = git_commit()
     jobs = []
     for w, rs in todo.items():
         for r in rs:
@@ -239,8 +242,8 @@ def main(argv=None):
                              results_dir=output_layout.through_mount(r["out_s3_dir"], a.s3_mount).rstrip("/"),
                              output_data_mat=output_layout.through_mount(r["raw_output_data_mat"], a.s3_mount),
                              folder=field_scratch_folder(a.work, w, r["fov_name"]),
-                             baseline=a.baseline, force=a.force, profile=a.profile, channels=channels))
-    commit = git_commit()
+                             baseline=a.baseline, force=a.force, profile=a.profile, channels=channels,
+                             commit=commit))
     started = utc_now()
     t0 = time.time()
     print(f"[features] plate {a.plate}: {len(jobs)} fields in {len(todo)} wells, {a.jobs} at a time; "
@@ -251,6 +254,7 @@ def main(argv=None):
     records = []
     fields_left = {w: len(rs) for w, rs in todo.items()}
     failed_wells = set()
+    assembly_errors = {}
     assembled = {}
 
     def assemble(well):
@@ -278,7 +282,12 @@ def main(argv=None):
             elif n_done % 20 == 0 or n_done == len(jobs):
                 print(f"[features] {n_done}/{len(jobs)} fields ({time.time() - t0:.0f} s)", flush=True)
             if fields_left[w] == 0 and w not in failed_wells:
-                assemble(w)
+                try:
+                    assemble(w)
+                except Exception as e:
+                    failed_wells.add(w)
+                    assembly_errors[w] = f"{type(e).__name__}: {e}"
+                    print(f"[features] FAILED to assemble well {w}: {assembly_errors[w]}", flush=True)
 
     record_wells = sorted(by_well) if wells else ()
     earlier_table = read_text(published.fields_record(record_wells))
@@ -298,6 +307,7 @@ def main(argv=None):
                            for r in records if r["status"] == "FAILED"],
                    wells={w: published_well_summary(published, w) for w in complete_wells},
                    wells_written_by_this_run=sorted(assembled), wells_not_assembled=sorted(failed_wells),
+                   assembly_errors=assembly_errors,
                    n_distinct_stimulus_protocols=len({r.get("stimulus_signature") for r in records
                                                       if r.get("stimulus_signature")}),
                    command=command)
@@ -309,8 +319,8 @@ def main(argv=None):
         sh(["aws", "s3", "cp", staged.run_record(record_wells), published.run_record(record_wells),
             "--only-show-errors"])
     print(f"[features] finished: {len(jobs) - n_failed} fields ok, {n_failed} failed, {len(assembled)} wells written, "
-          f"{summary['minutes']} min", flush=True)
-    return 1 if n_failed else 0
+          f"{len(failed_wells)} wells not written, {summary['minutes']} min", flush=True)
+    return 1 if failed_wells else 0
 
 
 if __name__ == "__main__":

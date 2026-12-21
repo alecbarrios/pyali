@@ -11,16 +11,19 @@ The run does these steps in order and stops at the first that fails:
 3. plates: ``scripts/featurize_plate.py`` for each plate of the config; its log is uploaded
    beside its records;
 4. inventory: ``scripts/inventory_outputs.py`` recomputes and checks the master inventory, which
-   then replaces the one on S3 (a copy of the previous one is kept).
+   then replaces the one on S3 (a copy of the previous one is kept);
+5. report: the report of the profile's feature runs is rebuilt from the inventory, the wells'
+   metadata and the run records on S3 (:mod:`pyali.features.run_report`).
 
 Running the same command again resumes: a passed acceptance, complete wells and an up-to-date
 inventory are not redone.
 
 Returns:
     Exit status 0 when every step passed, 2 for a failed preflight, 3 for a failed acceptance,
-    1 for a failed plate or inventory.
+    1 for a failed plate, inventory or report.
 """
 import argparse
+import csv
 import json
 import os
 import shutil
@@ -35,8 +38,8 @@ sys.path.insert(0, _HERE)
 import featurize_plate
 from pyali import output_layout
 from pyali.features import acceptance as acceptance_comparison
-from pyali.features import run_config
-from pyali.output_layout import FEATURE_COMPLETE_MARKER, PlateOutputs
+from pyali.features import run_config, run_report
+from pyali.output_layout import FEATURE_COMPLETE_MARKER, FEATURE_METADATA, PlateOutputs
 
 EXIT_OK, EXIT_FAILED, EXIT_PREFLIGHT, EXIT_ACCEPTANCE = 0, 1, 2, 3
 INVENTORY_PUBLISH_ATTEMPTS = 2
@@ -280,6 +283,79 @@ def publish_inventory(config):
     return False
 
 
+def read_published_feature_records(config, plates, mirror_root):
+    """Downloads and reads the feature records of ``plates`` for the config's profile.
+
+    Returns:
+        ``(well_metadata, plate_runs, acceptance_records)``: ``{(plate, well): metadata}``,
+        ``{plate: whole-plate run record}`` and the list of acceptance records.
+    """
+    profile = config.features.profile
+    for plate in plates:
+        published = PlateOutputs(config.out_root, plate, config.variant).features(profile)
+        listing = subprocess.run(["aws", "s3", "ls", published.directory() + "/"], stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, universal_newlines=True)
+        if listing.returncode != 0 or not listing.stdout.strip():
+            continue
+        metadata_files = output_layout.relative_key(published.directory(), published.well_file("*", FEATURE_METADATA))
+        record_files = output_layout.relative_key(published.directory(), published.records_directory()) + "/*"
+        featurize_plate.sh(["aws", "s3", "cp", published.directory() + "/",
+                            PlateOutputs(mirror_root, plate, config.variant).features(profile).directory(),
+                            "--recursive", "--only-show-errors", "--exclude", "*", "--include", metadata_files,
+                            "--include", record_files])
+    well_metadata, plate_runs, acceptance_records = {}, {}, []
+    for folder, _, names in os.walk(mirror_root):
+        for name in sorted(names):
+            path = os.path.join(folder, name)
+            parsed = output_layout.parse_output_key(output_layout.relative_key(mirror_root, path))
+            if parsed is None or not path.endswith(".json"):
+                continue
+            with open(path) as f:
+                record = json.load(f)
+            if parsed.kind == "feature_file" and parsed.file == FEATURE_METADATA:
+                well_metadata[(parsed.plate, parsed.well)] = record
+            elif parsed.kind == "feature_run_record" and not parsed.wells:
+                plate_runs[parsed.plate] = record
+            elif parsed.kind == "feature_acceptance_record":
+                acceptance_records.append(record)
+    return well_metadata, plate_runs, acceptance_records
+
+
+def publish_report(config, commit):
+    """Rebuilds the profile's report from what is published and uploads it.
+
+    Returns:
+        True when the report and its per-well table are on S3.
+    """
+    work = os.path.join(run_scratch(config), "report")
+    shutil.rmtree(work, ignore_errors=True)
+    os.makedirs(work)
+    inventory_csv = os.path.join(work, "inventory.csv")
+    if not s3_copy(config.inventory(), inventory_csv):
+        return False
+    with open(inventory_csv, newline="") as f:
+        inventory_rows = list(csv.DictReader(f))
+    plates = sorted({r["plate"] for r in inventory_rows if r["pyali_status"] == "done"}, key=int)
+    well_metadata, plate_runs, acceptance_records = read_published_feature_records(
+        config, plates, os.path.join(work, "records"))
+    profile = config.features.profile
+    wells = run_report.well_reports(inventory_rows, well_metadata, profile)
+    report_path, table_path = os.path.join(work, "report.md"), os.path.join(work, "wells.csv")
+    with open(report_path, "w") as f:
+        f.write(run_report.render_report(config.experiment_id, config.out_root, config.variant, profile,
+                                         config.sha256(), commit, wells, plate_runs, acceptance_records))
+    with open(table_path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=run_report.WELL_TABLE_COLUMNS)
+        writer.writeheader()
+        writer.writerows(run_report.well_table_rows(wells))
+    report_uri = output_layout.features_report_path(config.out_root, profile)
+    uploaded = s3_copy(report_path, report_uri) and s3_copy(
+        table_path, output_layout.features_report_wells_path(config.out_root, profile))
+    log(f"report: {sum(w.complete() for w in wells)} of {len(wells)} wells featurized -> {report_uri}"
+        if uploaded else f"report: could not upload {report_uri}")
+    return uploaded
+
+
 def print_plan(config, commit, inventory_csv):
     features = config.features
     print(f"experiment {config.experiment_id}; config sha256 {config.sha256()[:12]}; commit {commit}")
@@ -330,14 +406,17 @@ def main(argv=None):
         return EXIT_ACCEPTANCE
     failed_plates = [plate for plate in config.plates if not featurize_and_upload_log(config, plate, inventory_csv)]
     inventory_ok = publish_inventory(config)
+    report_ok = inventory_ok and publish_report(config, commit)
     for plate in config.plates:
         wells, n_fields, complete = plate_state(config, inventory_csv, plate)
         log(f"plate {plate}: {len(complete)} of {len(wells)} wells complete ({n_fields} fields)")
     if failed_plates:
         log(f"features failed on plate(s) {failed_plates}; run the same command again to resume")
     if not inventory_ok:
-        log("the master inventory on S3 was not updated")
-    return EXIT_FAILED if failed_plates or not inventory_ok else EXIT_OK
+        log("the master inventory on S3 was not updated; the report was not rebuilt")
+    elif not report_ok:
+        log("the report on S3 was not rebuilt")
+    return EXIT_FAILED if failed_plates or not report_ok else EXIT_OK
 
 
 if __name__ == "__main__":

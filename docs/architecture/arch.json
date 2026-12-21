@@ -1676,6 +1676,141 @@
   },
   {
    "defined": true,
+   "dst": "pyali.features.config.get_config",
+   "dst_module": "pyali.features.config",
+   "lazy": false,
+   "line": 124,
+   "src": "pyali.features.run_report.profile_differences",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report._blank",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 204,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report._count",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 182,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report._share",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 193,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report._short",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 177,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report._sum",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 189,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report._table",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 197,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report.profile_differences",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 218,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.PlateOutputs",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 251,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.features_report_wells_path",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 253,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.inventory_file",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 247,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.inventory_path",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 247,
+   "src": "pyali.features.run_report.render_report",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report.WellReport",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 91,
+   "src": "pyali.features.run_report.well_reports",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.inventory_feature_column_prefix",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 80,
+   "src": "pyali.features.run_report.well_reports",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report._blank",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 113,
+   "src": "pyali.features.run_report.well_table_rows",
+   "src_module": "pyali.features.run_report"
+  },
+  {
+   "defined": true,
    "dst": "pyali.features.matlab_compat.gradient",
    "dst_module": "pyali.features.matlab_compat",
    "lazy": false,
@@ -2183,7 +2318,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 226,
+   "line": 246,
    "src": "pyali.output_layout.FeatureOutputs.acceptance_record",
    "src_module": "pyali.output_layout"
   },
@@ -2192,7 +2327,7 @@
    "dst": "pyali.output_layout.feature_folder",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 203,
+   "line": 223,
    "src": "pyali.output_layout.FeatureOutputs.directory",
    "src_module": "pyali.output_layout"
   },
@@ -2201,7 +2336,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 203,
+   "line": 223,
    "src": "pyali.output_layout.FeatureOutputs.directory",
    "src_module": "pyali.output_layout"
   },
@@ -2210,7 +2345,7 @@
    "dst": "pyali.output_layout._wells_tag",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 219,
+   "line": 239,
    "src": "pyali.output_layout.FeatureOutputs.fields_record",
    "src_module": "pyali.output_layout"
   },
@@ -2219,7 +2354,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 219,
+   "line": 239,
    "src": "pyali.output_layout.FeatureOutputs.fields_record",
    "src_module": "pyali.output_layout"
   },
@@ -2228,7 +2363,7 @@
    "dst": "pyali.output_layout._wells_tag",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 222,
+   "line": 242,
    "src": "pyali.output_layout.FeatureOutputs.log",
    "src_module": "pyali.output_layout"
   },
@@ -2237,7 +2372,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 222,
+   "line": 242,
    "src": "pyali.output_layout.FeatureOutputs.log",
    "src_module": "pyali.output_layout"
   },
@@ -2246,7 +2381,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 212,
+   "line": 232,
    "src": "pyali.output_layout.FeatureOutputs.records_directory",
    "src_module": "pyali.output_layout"
   },
@@ -2255,7 +2390,7 @@
    "dst": "pyali.output_layout._wells_tag",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 216,
+   "line": 236,
    "src": "pyali.output_layout.FeatureOutputs.run_record",
    "src_module": "pyali.output_layout"
   },
@@ -2264,7 +2399,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 216,
+   "line": 236,
    "src": "pyali.output_layout.FeatureOutputs.run_record",
    "src_module": "pyali.output_layout"
   },
@@ -2273,7 +2408,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 206,
+   "line": 226,
    "src": "pyali.output_layout.FeatureOutputs.well_directory",
    "src_module": "pyali.output_layout"
   },
@@ -2282,7 +2417,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 209,
+   "line": 229,
    "src": "pyali.output_layout.FeatureOutputs.well_file",
    "src_module": "pyali.output_layout"
   },
@@ -2291,7 +2426,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 155,
+   "line": 175,
    "src": "pyali.output_layout.PlateOutputs.directory",
    "src_module": "pyali.output_layout"
   },
@@ -2300,7 +2435,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 164,
+   "line": 184,
    "src": "pyali.output_layout.PlateOutputs.extraction_file",
    "src_module": "pyali.output_layout"
   },
@@ -2309,7 +2444,7 @@
    "dst": "pyali.output_layout.FeatureOutputs",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 188,
+   "line": 208,
    "src": "pyali.output_layout.PlateOutputs.features",
    "src_module": "pyali.output_layout"
   },
@@ -2318,7 +2453,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 161,
+   "line": 181,
    "src": "pyali.output_layout.PlateOutputs.field_directory",
    "src_module": "pyali.output_layout"
   },
@@ -2327,7 +2462,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 173,
+   "line": 193,
    "src": "pyali.output_layout.PlateOutputs.focus_report",
    "src_module": "pyali.output_layout"
   },
@@ -2336,7 +2471,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 176,
+   "line": 196,
    "src": "pyali.output_layout.PlateOutputs.plate_inventory",
    "src_module": "pyali.output_layout"
   },
@@ -2345,7 +2480,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 170,
+   "line": 190,
    "src": "pyali.output_layout.PlateOutputs.plate_summary",
    "src_module": "pyali.output_layout"
   },
@@ -2354,7 +2489,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 167,
+   "line": 187,
    "src": "pyali.output_layout.PlateOutputs.runs_directory",
    "src_module": "pyali.output_layout"
   },
@@ -2363,7 +2498,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 158,
+   "line": 178,
    "src": "pyali.output_layout.PlateOutputs.well_directory",
    "src_module": "pyali.output_layout"
   },
@@ -2372,7 +2507,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 179,
+   "line": 199,
    "src": "pyali.output_layout.PlateOutputs.well_run_directory",
    "src_module": "pyali.output_layout"
   },
@@ -2381,7 +2516,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 185,
+   "line": 205,
    "src": "pyali.output_layout.PlateOutputs.well_run_log",
    "src_module": "pyali.output_layout"
   },
@@ -2390,7 +2525,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 182,
+   "line": 202,
    "src": "pyali.output_layout.PlateOutputs.well_run_record",
    "src_module": "pyali.output_layout"
   },
@@ -2399,7 +2534,25 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 134,
+   "line": 149,
+   "src": "pyali.output_layout.features_report_path",
+   "src_module": "pyali.output_layout"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.join",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 154,
+   "src": "pyali.output_layout.features_report_wells_path",
+   "src_module": "pyali.output_layout"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.join",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 144,
    "src": "pyali.output_layout.inventory_backup_path",
    "src_module": "pyali.output_layout"
   },
@@ -2408,7 +2561,7 @@
    "dst": "pyali.output_layout.join",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 128,
+   "line": 138,
    "src": "pyali.output_layout.inventory_path",
    "src_module": "pyali.output_layout"
   },
@@ -2417,7 +2570,7 @@
    "dst": "pyali.output_layout.ParsedOutput",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 265,
+   "line": 286,
    "src": "pyali.output_layout.parse_output_key",
    "src_module": "pyali.output_layout"
   },
@@ -2426,7 +2579,7 @@
    "dst": "pyali.output_layout.feature_profile",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 265,
+   "line": 286,
    "src": "pyali.output_layout.parse_output_key",
    "src_module": "pyali.output_layout"
   },
@@ -2435,7 +2588,7 @@
    "dst": "pyali.output_layout.is_s3_uri",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 117,
+   "line": 127,
    "src": "pyali.output_layout.through_mount",
    "src_module": "pyali.output_layout"
   },
@@ -2444,7 +2597,7 @@
    "dst": "pyali.output_layout.split_s3_uri",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 119,
+   "line": 129,
    "src": "pyali.output_layout.through_mount",
    "src_module": "pyali.output_layout"
   },
@@ -6422,7 +6575,7 @@
    "dst": "scripts.featurize_plate.sh",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 60,
+   "line": 61,
    "src": "scripts.featurize_plate.git_commit",
    "src_module": "scripts.featurize_plate"
   },
@@ -6431,7 +6584,7 @@
    "dst": "pyali.features.config.get_config",
    "dst_module": "pyali.features.config",
    "lazy": true,
-   "line": 203,
+   "line": 205,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6440,7 +6593,7 @@
    "dst": "pyali.features.io.write_well",
    "dst_module": "pyali.features.io",
    "lazy": true,
-   "line": 258,
+   "line": 262,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6449,7 +6602,7 @@
    "dst": "pyali.output_layout.PlateOutputs",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 220,
+   "line": 222,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6458,7 +6611,7 @@
    "dst": "pyali.output_layout.is_s3_uri",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 210,
+   "line": 212,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6467,7 +6620,7 @@
    "dst": "pyali.output_layout.through_mount",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 240,
+   "line": 243,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6476,7 +6629,7 @@
    "dst": "scripts.featurize_plate.field_scratch_folder",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 257,
+   "line": 261,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6485,7 +6638,7 @@
    "dst": "scripts.featurize_plate.git_commit",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 243,
+   "line": 235,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6494,7 +6647,7 @@
    "dst": "scripts.featurize_plate.merged_field_rows",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 290,
+   "line": 299,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6503,7 +6656,7 @@
    "dst": "scripts.featurize_plate.parse_arguments",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 200,
+   "line": 202,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6512,7 +6665,7 @@
    "dst": "scripts.featurize_plate.plate_rows",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 215,
+   "line": 217,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6521,7 +6674,7 @@
    "dst": "scripts.featurize_plate.published_well_summary",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 299,
+   "line": 308,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6530,7 +6683,7 @@
    "dst": "scripts.featurize_plate.read_text",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 284,
+   "line": 293,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6539,7 +6692,7 @@
    "dst": "scripts.featurize_plate.sh",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 212,
+   "line": 214,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6548,7 +6701,7 @@
    "dst": "scripts.featurize_plate.upload_well",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 263,
+   "line": 267,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6557,7 +6710,7 @@
    "dst": "scripts.featurize_plate.utc_now",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 244,
+   "line": 247,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6566,7 +6719,7 @@
    "dst": "scripts.featurize_plate.well_is_complete",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 227,
+   "line": 229,
    "src": "scripts.featurize_plate.main",
    "src_module": "scripts.featurize_plate"
   },
@@ -6575,7 +6728,7 @@
    "dst": "scripts.featurize_plate.read_text",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 144,
+   "line": 146,
    "src": "scripts.featurize_plate.published_well_summary",
    "src_module": "scripts.featurize_plate"
   },
@@ -6584,7 +6737,7 @@
    "dst": "pyali.output_layout.is_s3_uri",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 132,
+   "line": 134,
    "src": "scripts.featurize_plate.read_text",
    "src_module": "scripts.featurize_plate"
   },
@@ -6593,7 +6746,7 @@
    "dst": "pyali.features.config.get_config",
    "dst_module": "pyali.features.config",
    "lazy": true,
-   "line": 101,
+   "line": 102,
    "src": "scripts.featurize_plate.run_field",
    "src_module": "scripts.featurize_plate"
   },
@@ -6602,7 +6755,7 @@
    "dst": "pyali.features.io.fov_is_done",
    "dst_module": "pyali.features.io",
    "lazy": true,
-   "line": 103,
+   "line": 105,
    "src": "scripts.featurize_plate.run_field",
    "src_module": "scripts.featurize_plate"
   },
@@ -6611,7 +6764,7 @@
    "dst": "pyali.features.io.save_fov",
    "dst_module": "pyali.features.io",
    "lazy": true,
-   "line": 111,
+   "line": 113,
    "src": "scripts.featurize_plate.run_field",
    "src_module": "scripts.featurize_plate"
   },
@@ -6620,7 +6773,7 @@
    "dst": "pyali.features.pipeline.featurize_fov",
    "dst_module": "pyali.features.pipeline",
    "lazy": true,
-   "line": 109,
+   "line": 111,
    "src": "scripts.featurize_plate.run_field",
    "src_module": "scripts.featurize_plate"
   },
@@ -6629,7 +6782,7 @@
    "dst": "scripts.featurize_plate.sh",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 169,
+   "line": 171,
    "src": "scripts.featurize_plate.upload_well",
    "src_module": "scripts.featurize_plate"
   },
@@ -6638,7 +6791,7 @@
    "dst": "pyali.output_layout.is_s3_uri",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 124,
+   "line": 126,
    "src": "scripts.featurize_plate.well_is_complete",
    "src_module": "scripts.featurize_plate"
   },
@@ -6728,7 +6881,7 @@
    "dst": "pyali.output_layout.PlateOutputs",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 152,
+   "line": 151,
    "src": "scripts.inventory_outputs.add_columns",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6737,7 +6890,7 @@
    "dst": "pyali.output_layout.feature_profile",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 177,
+   "line": 176,
    "src": "scripts.inventory_outputs.add_columns",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6746,7 +6899,7 @@
    "dst": "scripts.inventory_outputs.feature_cols",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 178,
+   "line": 177,
    "src": "scripts.inventory_outputs.add_columns",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6755,7 +6908,7 @@
    "dst": "scripts.inventory_outputs.feature_folders",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 174,
+   "line": 173,
    "src": "scripts.inventory_outputs.add_columns",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6764,7 +6917,7 @@
    "dst": "scripts.inventory_outputs.feature_prefix",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 176,
+   "line": 175,
    "src": "scripts.inventory_outputs.add_columns",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6773,7 +6926,7 @@
    "dst": "scripts.inventory_outputs.feature_folders",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 221,
+   "line": 220,
    "src": "scripts.inventory_outputs.check",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6782,7 +6935,7 @@
    "dst": "scripts.inventory_outputs.feature_prefix",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 254,
+   "line": 253,
    "src": "scripts.inventory_outputs.check",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6791,7 +6944,7 @@
    "dst": "scripts.inventory_outputs.parsed_outputs",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 227,
+   "line": 226,
    "src": "scripts.inventory_outputs.check",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6800,7 +6953,7 @@
    "dst": "scripts.inventory_outputs.feature_prefix",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 75,
+   "line": 74,
    "src": "scripts.inventory_outputs.feature_cols",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6809,7 +6962,7 @@
    "dst": "pyali.output_layout.feature_folder",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 82,
+   "line": 81,
    "src": "scripts.inventory_outputs.feature_folders",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6818,7 +6971,7 @@
    "dst": "scripts.inventory_outputs.parsed_outputs",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 82,
+   "line": 81,
    "src": "scripts.inventory_outputs.feature_folders",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6833,10 +6986,19 @@
   },
   {
    "defined": true,
+   "dst": "pyali.output_layout.inventory_feature_column_prefix",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 70,
+   "src": "scripts.inventory_outputs.feature_prefix",
+   "src_module": "scripts.inventory_outputs"
+  },
+  {
+   "defined": true,
    "dst": "pyali.output_layout.PlateOutputs",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 309,
+   "line": 308,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6845,7 +7007,7 @@
    "dst": "pyali.output_layout.feature_folder",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 316,
+   "line": 315,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6854,7 +7016,7 @@
    "dst": "pyali.output_layout.parse_output_key",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 323,
+   "line": 322,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6863,7 +7025,7 @@
    "dst": "pyali.output_layout.relative_key",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 315,
+   "line": 314,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6872,7 +7034,7 @@
    "dst": "scripts.inventory_outputs.add_columns",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 337,
+   "line": 336,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6881,7 +7043,7 @@
    "dst": "scripts.inventory_outputs.check",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 342,
+   "line": 341,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6890,7 +7052,7 @@
    "dst": "scripts.inventory_outputs.s3_listing",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 305,
+   "line": 304,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6899,7 +7061,7 @@
    "dst": "scripts.inventory_outputs.sh",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 298,
+   "line": 297,
    "src": "scripts.inventory_outputs.main",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6908,7 +7070,7 @@
    "dst": "pyali.output_layout.parse_output_key",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 89,
+   "line": 88,
    "src": "scripts.inventory_outputs.parsed_outputs",
    "src_module": "scripts.inventory_outputs"
   },
@@ -6917,7 +7079,7 @@
    "dst": "scripts.inventory_outputs.sh",
    "dst_module": "scripts.inventory_outputs",
    "lazy": false,
-   "line": 108,
+   "line": 107,
    "src": "scripts.inventory_outputs.s3_listing",
    "src_module": "scripts.inventory_outputs"
   },
@@ -8069,7 +8231,7 @@
    "dst": "pyali.output_layout.PlateOutputs",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 238,
+   "line": 241,
    "src": "scripts.run_features.featurize_and_upload_log",
    "src_module": "scripts.run_features"
   },
@@ -8078,7 +8240,7 @@
    "dst": "scripts.run_features.featurize_arguments",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 235,
+   "line": 238,
    "src": "scripts.run_features.featurize_and_upload_log",
    "src_module": "scripts.run_features"
   },
@@ -8087,7 +8249,7 @@
    "dst": "scripts.run_features.run_logged",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 237,
+   "line": 240,
    "src": "scripts.run_features.featurize_and_upload_log",
    "src_module": "scripts.run_features"
   },
@@ -8096,7 +8258,7 @@
    "dst": "scripts.run_features.run_scratch",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 233,
+   "line": 236,
    "src": "scripts.run_features.featurize_and_upload_log",
    "src_module": "scripts.run_features"
   },
@@ -8105,7 +8267,7 @@
    "dst": "scripts.run_features.s3_copy",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 239,
+   "line": 242,
    "src": "scripts.run_features.featurize_and_upload_log",
    "src_module": "scripts.run_features"
   },
@@ -8114,7 +8276,7 @@
    "dst": "scripts.featurize_plate.plate_rows",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 130,
+   "line": 133,
    "src": "scripts.run_features.inventory_rows",
    "src_module": "scripts.run_features"
   },
@@ -8123,7 +8285,7 @@
    "dst": "scripts.featurize_plate.utc_now",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 46,
+   "line": 49,
    "src": "scripts.run_features.log",
    "src_module": "scripts.run_features"
   },
@@ -8132,7 +8294,7 @@
    "dst": "pyali.features.run_config.load",
    "dst_module": "pyali.features.run_config",
    "lazy": false,
-   "line": 308,
+   "line": 384,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8141,7 +8303,7 @@
    "dst": "scripts.featurize_plate.git_commit",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 312,
+   "line": 388,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8150,7 +8312,7 @@
    "dst": "scripts.run_features.ensure_mount",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 313,
+   "line": 389,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8159,7 +8321,7 @@
    "dst": "scripts.run_features.featurize_and_upload_log",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 331,
+   "line": 407,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8168,7 +8330,7 @@
    "dst": "scripts.run_features.log",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 326,
+   "line": 402,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8177,7 +8339,7 @@
    "dst": "scripts.run_features.plate_state",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 334,
+   "line": 411,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8186,7 +8348,7 @@
    "dst": "scripts.run_features.preflight",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 322,
+   "line": 398,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8195,7 +8357,7 @@
    "dst": "scripts.run_features.print_checks",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 322,
+   "line": 398,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8204,7 +8366,7 @@
    "dst": "scripts.run_features.print_plan",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 321,
+   "line": 397,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8213,7 +8375,16 @@
    "dst": "scripts.run_features.publish_inventory",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 332,
+   "line": 408,
+   "src": "scripts.run_features.main",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_features.publish_report",
+   "dst_module": "scripts.run_features",
+   "lazy": false,
+   "line": 409,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8222,7 +8393,7 @@
    "dst": "scripts.run_features.run_acceptance",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 328,
+   "line": 404,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8231,7 +8402,7 @@
    "dst": "scripts.run_features.run_scratch",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 316,
+   "line": 392,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8240,7 +8411,7 @@
    "dst": "scripts.run_features.s3_copy",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 318,
+   "line": 394,
    "src": "scripts.run_features.main",
    "src_module": "scripts.run_features"
   },
@@ -8249,7 +8420,7 @@
    "dst": "pyali.output_layout.PlateOutputs",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 137,
+   "line": 140,
    "src": "scripts.run_features.plate_state",
    "src_module": "scripts.run_features"
   },
@@ -8257,6 +8428,15 @@
    "defined": true,
    "dst": "scripts.featurize_plate.well_is_complete",
    "dst_module": "scripts.featurize_plate",
+   "lazy": false,
+   "line": 141,
+   "src": "scripts.run_features.plate_state",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_features.inventory_rows",
+   "dst_module": "scripts.run_features",
    "lazy": false,
    "line": 138,
    "src": "scripts.run_features.plate_state",
@@ -8264,19 +8444,10 @@
   },
   {
    "defined": true,
-   "dst": "scripts.run_features.inventory_rows",
-   "dst_module": "scripts.run_features",
-   "lazy": false,
-   "line": 135,
-   "src": "scripts.run_features.plate_state",
-   "src_module": "scripts.run_features"
-  },
-  {
-   "defined": true,
    "dst": "pyali.output_layout.PlateOutputs",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 169,
+   "line": 172,
    "src": "scripts.run_features.preflight",
    "src_module": "scripts.run_features"
   },
@@ -8285,7 +8456,7 @@
    "dst": "scripts.featurize_plate.well_is_complete",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 172,
+   "line": 175,
    "src": "scripts.run_features.preflight",
    "src_module": "scripts.run_features"
   },
@@ -8294,7 +8465,7 @@
    "dst": "scripts.run_features.inventory_rows",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 164,
+   "line": 167,
    "src": "scripts.run_features.preflight",
    "src_module": "scripts.run_features"
   },
@@ -8303,7 +8474,7 @@
    "dst": "pyali.output_layout.PlateOutputs",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 296,
+   "line": 372,
    "src": "scripts.run_features.print_plan",
    "src_module": "scripts.run_features"
   },
@@ -8312,7 +8483,7 @@
    "dst": "scripts.run_features.plate_state",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 291,
+   "line": 367,
    "src": "scripts.run_features.print_plan",
    "src_module": "scripts.run_features"
   },
@@ -8321,7 +8492,7 @@
    "dst": "scripts.run_features.s3_read_json",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 297,
+   "line": 373,
    "src": "scripts.run_features.print_plan",
    "src_module": "scripts.run_features"
   },
@@ -8330,7 +8501,7 @@
    "dst": "pyali.output_layout.inventory_backup_path",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 270,
+   "line": 273,
    "src": "scripts.run_features.publish_inventory",
    "src_module": "scripts.run_features"
   },
@@ -8339,7 +8510,7 @@
    "dst": "pyali.output_layout.inventory_file",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 271,
+   "line": 274,
    "src": "scripts.run_features.publish_inventory",
    "src_module": "scripts.run_features"
   },
@@ -8348,7 +8519,7 @@
    "dst": "scripts.run_features.log",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 278,
+   "line": 281,
    "src": "scripts.run_features.publish_inventory",
    "src_module": "scripts.run_features"
   },
@@ -8357,7 +8528,7 @@
    "dst": "scripts.run_features.run_logged",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 259,
+   "line": 262,
    "src": "scripts.run_features.publish_inventory",
    "src_module": "scripts.run_features"
   },
@@ -8366,7 +8537,7 @@
    "dst": "scripts.run_features.run_scratch",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 251,
+   "line": 254,
    "src": "scripts.run_features.publish_inventory",
    "src_module": "scripts.run_features"
   },
@@ -8375,7 +8546,7 @@
    "dst": "scripts.run_features.s3_copy",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 257,
+   "line": 260,
    "src": "scripts.run_features.publish_inventory",
    "src_module": "scripts.run_features"
   },
@@ -8384,7 +8555,7 @@
    "dst": "scripts.run_features.s3_etag",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 256,
+   "line": 259,
    "src": "scripts.run_features.publish_inventory",
    "src_module": "scripts.run_features"
   },
@@ -8393,8 +8564,125 @@
    "dst": "scripts.run_features.s3_replace_if_unchanged",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 275,
+   "line": 278,
    "src": "scripts.run_features.publish_inventory",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report.render_report",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 345,
+   "src": "scripts.run_features.publish_report",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report.well_reports",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 342,
+   "src": "scripts.run_features.publish_report",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.run_report.well_table_rows",
+   "dst_module": "pyali.features.run_report",
+   "lazy": false,
+   "line": 350,
+   "src": "scripts.run_features.publish_report",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.features_report_path",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 351,
+   "src": "scripts.run_features.publish_report",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.features_report_wells_path",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 353,
+   "src": "scripts.run_features.publish_report",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_features.log",
+   "dst_module": "scripts.run_features",
+   "lazy": false,
+   "line": 354,
+   "src": "scripts.run_features.publish_report",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_features.read_published_feature_records",
+   "dst_module": "scripts.run_features",
+   "lazy": false,
+   "line": 339,
+   "src": "scripts.run_features.publish_report",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_features.run_scratch",
+   "dst_module": "scripts.run_features",
+   "lazy": false,
+   "line": 330,
+   "src": "scripts.run_features.publish_report",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.run_features.s3_copy",
+   "dst_module": "scripts.run_features",
+   "lazy": false,
+   "line": 334,
+   "src": "scripts.run_features.publish_report",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.PlateOutputs",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 295,
+   "src": "scripts.run_features.read_published_feature_records",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.parse_output_key",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 310,
+   "src": "scripts.run_features.read_published_feature_records",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.output_layout.relative_key",
+   "dst_module": "pyali.output_layout",
+   "lazy": false,
+   "line": 300,
+   "src": "scripts.run_features.read_published_feature_records",
+   "src_module": "scripts.run_features"
+  },
+  {
+   "defined": true,
+   "dst": "scripts.featurize_plate.sh",
+   "dst_module": "scripts.featurize_plate",
+   "lazy": false,
+   "line": 302,
+   "src": "scripts.run_features.read_published_feature_records",
    "src_module": "scripts.run_features"
   },
   {
@@ -8402,7 +8690,7 @@
    "dst": "pyali.features.acceptance.compare_wells",
    "dst_module": "pyali.features.acceptance",
    "lazy": false,
-   "line": 203,
+   "line": 206,
    "src": "scripts.run_features.run_acceptance",
    "src_module": "scripts.run_features"
   },
@@ -8411,7 +8699,7 @@
    "dst": "pyali.output_layout.PlateOutputs",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 190,
+   "line": 193,
    "src": "scripts.run_features.run_acceptance",
    "src_module": "scripts.run_features"
   },
@@ -8420,7 +8708,7 @@
    "dst": "pyali.output_layout.through_mount",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 205,
+   "line": 208,
    "src": "scripts.run_features.run_acceptance",
    "src_module": "scripts.run_features"
   },
@@ -8429,7 +8717,7 @@
    "dst": "scripts.featurize_plate.utc_now",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 212,
+   "line": 215,
    "src": "scripts.run_features.run_acceptance",
    "src_module": "scripts.run_features"
   },
@@ -8438,7 +8726,7 @@
    "dst": "scripts.run_features.featurize_arguments",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 199,
+   "line": 202,
    "src": "scripts.run_features.run_acceptance",
    "src_module": "scripts.run_features"
   },
@@ -8447,7 +8735,7 @@
    "dst": "scripts.run_features.log",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 221,
+   "line": 224,
    "src": "scripts.run_features.run_acceptance",
    "src_module": "scripts.run_features"
   },
@@ -8456,7 +8744,7 @@
    "dst": "scripts.run_features.run_logged",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 201,
+   "line": 204,
    "src": "scripts.run_features.run_acceptance",
    "src_module": "scripts.run_features"
   },
@@ -8465,7 +8753,7 @@
    "dst": "scripts.run_features.run_scratch",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 196,
+   "line": 199,
    "src": "scripts.run_features.run_acceptance",
    "src_module": "scripts.run_features"
   },
@@ -8474,7 +8762,7 @@
    "dst": "scripts.run_features.s3_copy",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 216,
+   "line": 219,
    "src": "scripts.run_features.run_acceptance",
    "src_module": "scripts.run_features"
   },
@@ -8483,7 +8771,7 @@
    "dst": "scripts.run_features.s3_read_json",
    "dst_module": "scripts.run_features",
    "lazy": false,
-   "line": 192,
+   "line": 195,
    "src": "scripts.run_features.run_acceptance",
    "src_module": "scripts.run_features"
   },
@@ -8492,7 +8780,7 @@
    "dst": "pyali.output_layout.split_s3_uri",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 106,
+   "line": 109,
    "src": "scripts.run_features.s3_etag",
    "src_module": "scripts.run_features"
   },
@@ -8501,7 +8789,7 @@
    "dst": "scripts.featurize_plate.sh",
    "dst_module": "scripts.featurize_plate",
    "lazy": false,
-   "line": 107,
+   "line": 110,
    "src": "scripts.run_features.s3_etag",
    "src_module": "scripts.run_features"
   },
@@ -8510,7 +8798,7 @@
    "dst": "pyali.output_layout.split_s3_uri",
    "dst_module": "pyali.output_layout",
    "lazy": false,
-   "line": 117,
+   "line": 120,
    "src": "scripts.run_features.s3_replace_if_unchanged",
    "src_module": "scripts.run_features"
   },
@@ -11280,6 +11568,27 @@
    "src": "pyali.features.run_config"
   },
   {
+   "dst": "pyali.features.config",
+   "lazy": false,
+   "line": 13,
+   "name": "pyali.features.config.get_config",
+   "src": "pyali.features.run_report"
+  },
+  {
+   "dst": "pyali.output_layout",
+   "lazy": false,
+   "line": 12,
+   "name": "pyali.output_layout",
+   "src": "pyali.features.run_report"
+  },
+  {
+   "dst": "pyali.output_layout",
+   "lazy": false,
+   "line": 14,
+   "name": "pyali.output_layout.PACKAGE_PROFILE",
+   "src": "pyali.features.run_report"
+  },
+  {
    "dst": "pyali.features.matlab_compat",
    "lazy": false,
    "line": 9,
@@ -12234,105 +12543,105 @@
   {
    "dst": "pyali.features.config",
    "lazy": true,
-   "line": 193,
+   "line": 195,
    "name": "pyali.features.config.PROFILES",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.features.config",
    "lazy": true,
-   "line": 202,
+   "line": 204,
    "name": "pyali.features.config.SOURCE",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.features.config",
    "lazy": true,
-   "line": 202,
+   "line": 204,
    "name": "pyali.features.config.VERSION",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.features.config",
    "lazy": true,
-   "line": 95,
+   "line": 96,
    "name": "pyali.features.config.get_config",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.features.config",
    "lazy": true,
-   "line": 202,
+   "line": 204,
    "name": "pyali.features.config.get_config",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.features.io",
    "lazy": true,
-   "line": 94,
+   "line": 95,
    "name": "pyali.features.io",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.features.io",
    "lazy": true,
-   "line": 201,
+   "line": 203,
    "name": "pyali.features.io",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.features.pipeline",
    "lazy": true,
-   "line": 96,
+   "line": 97,
    "name": "pyali.features.pipeline.featurize_fov",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.features.protocol",
    "lazy": true,
-   "line": 97,
+   "line": 98,
    "name": "pyali.features.protocol.package_rule_baseline",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.output_layout",
    "lazy": false,
-   "line": 38,
+   "line": 39,
    "name": "pyali.output_layout",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.output_layout",
    "lazy": false,
-   "line": 39,
+   "line": 40,
    "name": "pyali.output_layout.FEATURE_COMPLETE_MARKER",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.output_layout",
    "lazy": false,
-   "line": 39,
+   "line": 40,
    "name": "pyali.output_layout.FEATURE_METADATA",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.output_layout",
    "lazy": false,
-   "line": 39,
+   "line": 40,
    "name": "pyali.output_layout.FEATURE_WELL_FILES",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.output_layout",
    "lazy": false,
-   "line": 39,
+   "line": 40,
    "name": "pyali.output_layout.PACKAGE_PROFILE",
    "src": "scripts.featurize_plate"
   },
   {
    "dst": "pyali.output_layout",
    "lazy": false,
-   "line": 39,
+   "line": 40,
    "name": "pyali.output_layout.PlateOutputs",
    "src": "scripts.featurize_plate"
   },
@@ -12654,42 +12963,56 @@
   {
    "dst": "pyali.features.acceptance",
    "lazy": false,
-   "line": 37,
+   "line": 40,
    "name": "pyali.features.acceptance",
    "src": "scripts.run_features"
   },
   {
    "dst": "pyali.features.run_config",
    "lazy": false,
-   "line": 38,
+   "line": 41,
    "name": "pyali.features.run_config",
+   "src": "scripts.run_features"
+  },
+  {
+   "dst": "pyali.features.run_report",
+   "lazy": false,
+   "line": 41,
+   "name": "pyali.features.run_report",
    "src": "scripts.run_features"
   },
   {
    "dst": "pyali.output_layout",
    "lazy": false,
-   "line": 36,
+   "line": 39,
    "name": "pyali.output_layout",
    "src": "scripts.run_features"
   },
   {
    "dst": "pyali.output_layout",
    "lazy": false,
-   "line": 39,
+   "line": 42,
    "name": "pyali.output_layout.FEATURE_COMPLETE_MARKER",
    "src": "scripts.run_features"
   },
   {
    "dst": "pyali.output_layout",
    "lazy": false,
-   "line": 39,
+   "line": 42,
+   "name": "pyali.output_layout.FEATURE_METADATA",
+   "src": "scripts.run_features"
+  },
+  {
+   "dst": "pyali.output_layout",
+   "lazy": false,
+   "line": 42,
    "name": "pyali.output_layout.PlateOutputs",
    "src": "scripts.run_features"
   },
   {
    "dst": "scripts.featurize_plate",
    "lazy": false,
-   "line": 35,
+   "line": 38,
    "name": "scripts.featurize_plate",
    "src": "scripts.run_features"
   },
@@ -14112,7 +14435,7 @@
    "file": "analysis_metadata.json",
    "func": "scripts.featurize_plate.published_well_summary",
    "kind": "read",
-   "line": 144,
+   "line": 146,
    "loc": "summary",
    "module": "scripts.featurize_plate"
   },
@@ -14120,7 +14443,7 @@
    "file": "inventory_in.csv",
    "func": "scripts.featurize_plate.main",
    "kind": "read",
-   "line": 215,
+   "line": 217,
    "loc": "summary",
    "module": "scripts.featurize_plate"
   },
@@ -14128,7 +14451,7 @@
    "file": "inventory_in.csv",
    "func": "scripts.inventory_outputs.main",
    "kind": "read",
-   "line": 299,
+   "line": 298,
    "loc": "summary",
    "module": "scripts.inventory_outputs"
   },
@@ -14336,7 +14659,15 @@
    "file": "current.csv",
    "func": "scripts.run_features.publish_inventory",
    "kind": "read",
-   "line": 266,
+   "line": 269,
+   "loc": "summary",
+   "module": "scripts.run_features"
+  },
+  {
+   "file": "inventory.csv",
+   "func": "scripts.run_features.publish_report",
+   "kind": "read",
+   "line": 336,
    "loc": "summary",
    "module": "scripts.run_features"
   },
@@ -14344,7 +14675,7 @@
    "file": "inventory_in.csv",
    "func": "scripts.run_features.main",
    "kind": "read",
-   "line": 321,
+   "line": 397,
    "loc": "summary",
    "module": "scripts.run_features"
   },
@@ -14352,7 +14683,7 @@
    "file": "recomputed.csv",
    "func": "scripts.run_features.publish_inventory",
    "kind": "read",
-   "line": 266,
+   "line": 269,
    "loc": "summary",
    "module": "scripts.run_features"
   },
@@ -14360,7 +14691,15 @@
    "file": "acceptance.json",
    "func": "scripts.run_features.run_acceptance",
    "kind": "write",
-   "line": 214,
+   "line": 217,
+   "loc": "summary",
+   "module": "scripts.run_features"
+  },
+  {
+   "file": "wells.csv",
+   "func": "scripts.run_features.publish_report",
+   "kind": "write",
+   "line": 347,
    "loc": "summary",
    "module": "scripts.run_features"
   },
@@ -14994,6 +15333,13 @@
    "read": [],
    "returns": [
     "plate_summary.json"
+   ],
+   "write": []
+  },
+  "pyali.output_layout.features_report_wells_path": {
+   "read": [],
+   "returns": [
+    "*.csv"
    ],
    "write": []
   },
@@ -15975,7 +16321,9 @@
     "argv"
    ],
    "returns": [
-    "inventory_in.csv"
+    "*.csv",
+    "inventory_in.csv",
+    "wells.csv"
    ],
    "write": [
     "argv"
@@ -16009,6 +16357,18 @@
     "config"
    ],
    "returns": [],
+   "write": [
+    "config"
+   ]
+  },
+  "scripts.run_features.publish_report": {
+   "read": [
+    "config"
+   ],
+   "returns": [
+    "*.csv",
+    "wells.csv"
+   ],
    "write": [
     "config"
    ]
@@ -19225,6 +19585,174 @@
    "loc": 214,
    "path": "pyali/features/run_config.py"
   },
+  "pyali.features.run_report": {
+   "defs": [
+    {
+     "doc": "What is published for one well.",
+     "end": 68,
+     "kind": "class",
+     "line": 25,
+     "name": "WellReport"
+    },
+    {
+     "doc": "True when the well has features and the inventory lists every extracted field as featurized.",
+     "end": 59,
+     "kind": "function",
+     "line": 57,
+     "name": "WellReport.complete"
+    },
+    {
+     "doc": ":data:`FEATURIZED`, :data:`WRITTEN_NOT_INVENTORIED` or :data:`NOT_FEATURIZED`.",
+     "end": 65,
+     "kind": "function",
+     "line": 61,
+     "name": "WellReport.state"
+    },
+    {
+     "doc": "",
+     "end": 68,
+     "kind": "function",
+     "line": 67,
+     "name": "WellReport.share_passing_qc"
+    },
+    {
+     "doc": "One :class:`WellReport` per well that has extracted fields, in (plate, well) order.",
+     "end": 103,
+     "kind": "function",
+     "line": 71,
+     "name": "well_reports"
+    },
+    {
+     "doc": "The per-well table of the report, one dict per well with the keys :data:`WELL_TABLE_COLUMNS`.",
+     "end": 119,
+     "kind": "function",
+     "line": 106,
+     "name": "well_table_rows"
+    },
+    {
+     "doc": "``{setting: (package value, profile value)}`` for the settings ``profile`` changes.",
+     "end": 125,
+     "kind": "function",
+     "line": 122,
+     "name": "profile_differences"
+    },
+    {
+     "doc": "",
+     "end": 129,
+     "kind": "function",
+     "line": 128,
+     "name": "_blank"
+    },
+    {
+     "doc": "",
+     "end": 133,
+     "kind": "function",
+     "line": 132,
+     "name": "_count"
+    },
+    {
+     "doc": "",
+     "end": 137,
+     "kind": "function",
+     "line": 136,
+     "name": "_share"
+    },
+    {
+     "doc": "",
+     "end": 141,
+     "kind": "function",
+     "line": 140,
+     "name": "_short"
+    },
+    {
+     "doc": "",
+     "end": 146,
+     "kind": "function",
+     "line": 144,
+     "name": "_table"
+    },
+    {
+     "doc": "",
+     "end": 151,
+     "kind": "function",
+     "line": 149,
+     "name": "_sum"
+    },
+    {
+     "doc": "The report as Markdown.",
+     "end": 254,
+     "kind": "function",
+     "line": 154,
+     "name": "render_report"
+    }
+   ],
+   "doc": "The report of an experiment's feature runs of one profile, built from published records.",
+   "group": "core",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 7,
+     "target": "__future__.annotations"
+    },
+    {
+     "lazy": false,
+     "line": 9,
+     "target": "dataclasses.dataclass"
+    },
+    {
+     "lazy": false,
+     "line": 10,
+     "target": "typing.Any"
+    },
+    {
+     "lazy": false,
+     "line": 10,
+     "target": "typing.Dict"
+    },
+    {
+     "lazy": false,
+     "line": 10,
+     "target": "typing.List"
+    },
+    {
+     "lazy": false,
+     "line": 10,
+     "target": "typing.Mapping"
+    },
+    {
+     "lazy": false,
+     "line": 10,
+     "target": "typing.Optional"
+    },
+    {
+     "lazy": false,
+     "line": 10,
+     "target": "typing.Sequence"
+    },
+    {
+     "lazy": false,
+     "line": 10,
+     "target": "typing.Tuple"
+    },
+    {
+     "lazy": false,
+     "line": 12,
+     "target": "pyali.output_layout"
+    },
+    {
+     "lazy": false,
+     "line": 13,
+     "target": "pyali.features.config.get_config"
+    },
+    {
+     "lazy": false,
+     "line": 14,
+     "target": "pyali.output_layout.PACKAGE_PROFILE"
+    }
+   ],
+   "loc": 255,
+   "path": "pyali/features/run_report.py"
+  },
   "pyali.features.spikes": {
    "defs": [
     {
@@ -19946,254 +20474,275 @@
    "defs": [
     {
      "doc": "",
-     "end": 59,
+     "end": 62,
      "kind": "function",
-     "line": 58,
+     "line": 61,
      "name": "_alternatives"
     },
     {
      "doc": "Folder of a feature run: the stem alone for the package profile, else ``<stem>_<profile>``.",
-     "end": 86,
+     "end": 91,
      "kind": "function",
-     "line": 84,
+     "line": 89,
      "name": "feature_folder"
     },
     {
      "doc": "Inverse of :func:`feature_folder`.",
-     "end": 95,
+     "end": 100,
      "kind": "function",
-     "line": 89,
+     "line": 94,
      "name": "feature_profile"
     },
     {
-     "doc": "``root`` and ``parts`` joined with ``/``; works for ``s3://`` URIs and local directories.",
-     "end": 100,
+     "doc": "Prefix of the master inventory's columns for a feature run of ``profile``.",
+     "end": 105,
      "kind": "function",
-     "line": 98,
+     "line": 103,
+     "name": "inventory_feature_column_prefix"
+    },
+    {
+     "doc": "``root`` and ``parts`` joined with ``/``; works for ``s3://`` URIs and local directories.",
+     "end": 110,
+     "kind": "function",
+     "line": 108,
      "name": "join"
     },
     {
      "doc": "``s3://bucket/key`` -> ``(bucket, key)``.",
-     "end": 108,
+     "end": 118,
      "kind": "function",
-     "line": 103,
+     "line": 113,
      "name": "split_s3_uri"
     },
     {
      "doc": "",
-     "end": 112,
+     "end": 122,
      "kind": "function",
-     "line": 111,
+     "line": 121,
      "name": "is_s3_uri"
     },
     {
      "doc": "``s3://bucket/key`` -> ``<bucket_mount>/key``; a local path is returned unchanged.",
-     "end": 119,
+     "end": 129,
      "kind": "function",
-     "line": 115,
+     "line": 125,
      "name": "through_mount"
     },
     {
      "doc": "File name of an experiment's master inventory.",
-     "end": 124,
-     "kind": "function",
-     "line": 122,
-     "name": "inventory_file"
-    },
-    {
-     "doc": "",
-     "end": 128,
-     "kind": "function",
-     "line": 127,
-     "name": "inventory_path"
-    },
-    {
-     "doc": "Path of the copy of an inventory taken at ``utc_stamp`` (``YYYYMMDDTHHMMSSZ``).",
      "end": 134,
      "kind": "function",
-     "line": 131,
-     "name": "inventory_backup_path"
+     "line": 132,
+     "name": "inventory_file"
     },
     {
      "doc": "",
      "end": 138,
      "kind": "function",
      "line": 137,
-     "name": "_wells_tag"
+     "name": "inventory_path"
     },
     {
-     "doc": "The outputs of one plate and variant.",
-     "end": 188,
-     "kind": "class",
-     "line": 142,
-     "name": "PlateOutputs"
-    },
-    {
-     "doc": "",
-     "end": 155,
+     "doc": "Path of the copy of an inventory taken at ``utc_stamp`` (``YYYYMMDDTHHMMSSZ``).",
+     "end": 144,
      "kind": "function",
-     "line": 154,
-     "name": "PlateOutputs.directory"
+     "line": 141,
+     "name": "inventory_backup_path"
+    },
+    {
+     "doc": "Path of the report of an experiment's feature runs of ``profile``.",
+     "end": 149,
+     "kind": "function",
+     "line": 147,
+     "name": "features_report_path"
+    },
+    {
+     "doc": "Path of the per-well table of the report of ``profile``.",
+     "end": 154,
+     "kind": "function",
+     "line": 152,
+     "name": "features_report_wells_path"
     },
     {
      "doc": "",
      "end": 158,
      "kind": "function",
      "line": 157,
+     "name": "_wells_tag"
+    },
+    {
+     "doc": "The outputs of one plate and variant.",
+     "end": 208,
+     "kind": "class",
+     "line": 162,
+     "name": "PlateOutputs"
+    },
+    {
+     "doc": "",
+     "end": 175,
+     "kind": "function",
+     "line": 174,
+     "name": "PlateOutputs.directory"
+    },
+    {
+     "doc": "",
+     "end": 178,
+     "kind": "function",
+     "line": 177,
      "name": "PlateOutputs.well_directory"
     },
     {
      "doc": "",
-     "end": 161,
+     "end": 181,
      "kind": "function",
-     "line": 160,
+     "line": 180,
      "name": "PlateOutputs.field_directory"
     },
     {
      "doc": "",
-     "end": 164,
+     "end": 184,
      "kind": "function",
-     "line": 163,
+     "line": 183,
      "name": "PlateOutputs.extraction_file"
     },
     {
      "doc": "",
-     "end": 167,
+     "end": 187,
      "kind": "function",
-     "line": 166,
+     "line": 186,
      "name": "PlateOutputs.runs_directory"
     },
     {
      "doc": "",
-     "end": 170,
+     "end": 190,
      "kind": "function",
-     "line": 169,
+     "line": 189,
      "name": "PlateOutputs.plate_summary"
     },
     {
      "doc": "",
-     "end": 173,
+     "end": 193,
      "kind": "function",
-     "line": 172,
+     "line": 192,
      "name": "PlateOutputs.focus_report"
     },
     {
      "doc": "",
-     "end": 176,
+     "end": 196,
      "kind": "function",
-     "line": 175,
+     "line": 195,
      "name": "PlateOutputs.plate_inventory"
     },
     {
      "doc": "",
-     "end": 179,
+     "end": 199,
      "kind": "function",
-     "line": 178,
+     "line": 198,
      "name": "PlateOutputs.well_run_directory"
     },
     {
      "doc": "",
-     "end": 182,
+     "end": 202,
      "kind": "function",
-     "line": 181,
+     "line": 201,
      "name": "PlateOutputs.well_run_record"
     },
     {
      "doc": "",
-     "end": 185,
+     "end": 205,
      "kind": "function",
-     "line": 184,
+     "line": 204,
      "name": "PlateOutputs.well_run_log"
     },
     {
      "doc": "",
-     "end": 188,
+     "end": 208,
      "kind": "function",
-     "line": 187,
+     "line": 207,
      "name": "PlateOutputs.features"
     },
     {
      "doc": "The per-cell feature outputs of one plate, variant and settings profile.",
-     "end": 227,
+     "end": 247,
      "kind": "class",
-     "line": 192,
+     "line": 212,
      "name": "FeatureOutputs"
     },
     {
      "doc": "",
-     "end": 203,
+     "end": 223,
      "kind": "function",
-     "line": 202,
+     "line": 222,
      "name": "FeatureOutputs.directory"
     },
     {
      "doc": "",
-     "end": 206,
+     "end": 226,
      "kind": "function",
-     "line": 205,
+     "line": 225,
      "name": "FeatureOutputs.well_directory"
     },
     {
      "doc": "",
-     "end": 209,
+     "end": 229,
      "kind": "function",
-     "line": 208,
+     "line": 228,
      "name": "FeatureOutputs.well_file"
     },
     {
      "doc": "",
-     "end": 212,
+     "end": 232,
      "kind": "function",
-     "line": 211,
+     "line": 231,
      "name": "FeatureOutputs.records_directory"
     },
     {
      "doc": "Record of a run; ``wells`` is given only when the run was limited to those wells.",
-     "end": 216,
+     "end": 236,
      "kind": "function",
-     "line": 214,
+     "line": 234,
      "name": "FeatureOutputs.run_record"
     },
     {
      "doc": "",
-     "end": 219,
+     "end": 239,
      "kind": "function",
-     "line": 218,
+     "line": 238,
      "name": "FeatureOutputs.fields_record"
     },
     {
      "doc": "",
-     "end": 222,
+     "end": 242,
      "kind": "function",
-     "line": 221,
+     "line": 241,
      "name": "FeatureOutputs.log"
     },
     {
      "doc": "Record of the comparison of ``well``, recomputed at ``commit``, with the published well.",
-     "end": 227,
+     "end": 247,
      "kind": "function",
-     "line": 224,
+     "line": 244,
      "name": "FeatureOutputs.acceptance_record"
     },
     {
      "doc": "What a key under the root is.",
-     "end": 253,
+     "end": 273,
      "kind": "class",
-     "line": 231,
+     "line": 251,
      "name": "ParsedOutput"
     },
     {
      "doc": "The meaning of ``key`` (a path relative to the root), or ``None`` when it is not in the layout.",
-     "end": 267,
+     "end": 288,
      "kind": "function",
-     "line": 256,
+     "line": 276,
      "name": "parse_output_key"
     },
     {
      "doc": "``path`` relative to ``root``; both are ``s3://`` URIs or both local.",
-     "end": 275,
+     "end": 296,
      "kind": "function",
-     "line": 270,
+     "line": 291,
      "name": "relative_key"
     }
    ],
@@ -20202,46 +20751,46 @@
    "imports": [
     {
      "lazy": false,
-     "line": 18,
+     "line": 20,
      "target": "__future__.annotations"
     },
     {
      "lazy": false,
-     "line": 20,
+     "line": 22,
      "target": "posixpath"
     },
     {
      "lazy": false,
-     "line": 21,
+     "line": 23,
      "target": "re"
     },
     {
      "lazy": false,
-     "line": 22,
+     "line": 24,
      "target": "dataclasses.dataclass"
     },
     {
      "lazy": false,
-     "line": 23,
+     "line": 25,
      "target": "typing.Optional"
     },
     {
      "lazy": false,
-     "line": 23,
+     "line": 25,
      "target": "typing.Sequence"
     },
     {
      "lazy": false,
-     "line": 23,
+     "line": 25,
      "target": "typing.Tuple"
     },
     {
      "lazy": false,
-     "line": 23,
+     "line": 25,
      "target": "typing.Union"
     }
    ],
-   "loc": 276,
+   "loc": 297,
    "path": "pyali/output_layout.py"
   },
   "pyali.params": {
@@ -24966,93 +25515,93 @@
    "defs": [
     {
      "doc": "",
-     "end": 54,
+     "end": 55,
      "kind": "function",
-     "line": 50,
+     "line": 51,
      "name": "sh"
     },
     {
      "doc": "The repository's commit, with ``-dirty`` appended when the working tree has changes.",
-     "end": 64,
+     "end": 65,
      "kind": "function",
-     "line": 57,
+     "line": 58,
      "name": "git_commit"
     },
     {
      "doc": "",
-     "end": 68,
+     "end": 69,
      "kind": "function",
-     "line": 67,
+     "line": 68,
      "name": "utc_now"
     },
     {
      "doc": "Inventory rows of the plate that have pyali outputs, in (well, fov) order.",
-     "end": 81,
+     "end": 82,
      "kind": "function",
-     "line": 71,
+     "line": 72,
      "name": "plate_rows"
     },
     {
      "doc": "",
-     "end": 85,
+     "end": 86,
      "kind": "function",
-     "line": 84,
+     "line": 85,
      "name": "field_scratch_folder"
     },
     {
      "doc": "Featurize one field into its scratch folder.",
-     "end": 119,
+     "end": 121,
      "kind": "function",
-     "line": 88,
+     "line": 89,
      "name": "run_field"
     },
     {
      "doc": "",
-     "end": 127,
+     "end": 129,
      "kind": "function",
-     "line": 122,
+     "line": 124,
      "name": "well_is_complete"
     },
     {
      "doc": "The text at ``path`` (local or ``s3://``), or ``None`` when it does not exist.",
-     "end": 139,
+     "end": 141,
      "kind": "function",
-     "line": 130,
+     "line": 132,
      "name": "read_text"
     },
     {
      "doc": "A complete well's counts, commit and profile, read from its own metadata file.",
-     "end": 147,
+     "end": 149,
      "kind": "function",
-     "line": 142,
+     "line": 144,
      "name": "published_well_summary"
     },
     {
      "doc": "The per-field table after a run: earlier rows of wells that were not rerun, then the new rows.",
-     "end": 162,
+     "end": 164,
      "kind": "function",
-     "line": 150,
+     "line": 152,
      "name": "merged_field_rows"
     },
     {
      "doc": "Copy a well's files to the published feature folder, the completion marker last.",
-     "end": 170,
+     "end": 172,
      "kind": "function",
-     "line": 165,
+     "line": 167,
      "name": "upload_well"
     },
     {
      "doc": "",
-     "end": 196,
+     "end": 198,
      "kind": "function",
-     "line": 173,
+     "line": 175,
      "name": "parse_arguments"
     },
     {
      "doc": "",
-     "end": 313,
+     "end": 323,
      "kind": "function",
-     "line": 199,
+     "line": 201,
      "name": "main"
     }
    ],
@@ -25061,131 +25610,131 @@
    "imports": [
     {
      "lazy": false,
-     "line": 21,
+     "line": 22,
      "target": "os"
     },
     {
      "lazy": false,
-     "line": 26,
+     "line": 27,
      "target": "argparse"
     },
     {
      "lazy": false,
-     "line": 27,
+     "line": 28,
      "target": "csv"
     },
     {
      "lazy": false,
-     "line": 28,
+     "line": 29,
      "target": "json"
     },
     {
      "lazy": false,
-     "line": 29,
+     "line": 30,
      "target": "subprocess"
     },
     {
      "lazy": false,
-     "line": 30,
+     "line": 31,
      "target": "sys"
     },
     {
      "lazy": false,
-     "line": 31,
+     "line": 32,
      "target": "time"
     },
     {
      "lazy": false,
-     "line": 32,
+     "line": 33,
      "target": "traceback"
     },
     {
      "lazy": false,
-     "line": 33,
+     "line": 34,
      "target": "concurrent.futures.ProcessPoolExecutor"
     },
     {
      "lazy": false,
-     "line": 33,
+     "line": 34,
      "target": "concurrent.futures.as_completed"
     },
     {
      "lazy": false,
-     "line": 38,
+     "line": 39,
      "target": "pyali.output_layout"
     },
     {
      "lazy": false,
-     "line": 39,
+     "line": 40,
      "target": "pyali.output_layout.FEATURE_COMPLETE_MARKER"
     },
     {
      "lazy": false,
-     "line": 39,
+     "line": 40,
      "target": "pyali.output_layout.FEATURE_METADATA"
     },
     {
      "lazy": false,
-     "line": 39,
+     "line": 40,
      "target": "pyali.output_layout.FEATURE_WELL_FILES"
     },
     {
      "lazy": false,
-     "line": 39,
+     "line": 40,
      "target": "pyali.output_layout.PACKAGE_PROFILE"
     },
     {
      "lazy": false,
-     "line": 39,
+     "line": 40,
      "target": "pyali.output_layout.PlateOutputs"
     },
     {
      "lazy": true,
-     "line": 94,
-     "target": "pyali.features.io"
-    },
-    {
-     "lazy": true,
      "line": 95,
-     "target": "pyali.features.config.get_config"
+     "target": "pyali.features.io"
     },
     {
      "lazy": true,
      "line": 96,
-     "target": "pyali.features.pipeline.featurize_fov"
+     "target": "pyali.features.config.get_config"
     },
     {
      "lazy": true,
      "line": 97,
+     "target": "pyali.features.pipeline.featurize_fov"
+    },
+    {
+     "lazy": true,
+     "line": 98,
      "target": "pyali.features.protocol.package_rule_baseline"
     },
     {
      "lazy": true,
-     "line": 193,
+     "line": 195,
      "target": "pyali.features.config.PROFILES"
     },
     {
      "lazy": true,
-     "line": 201,
+     "line": 203,
      "target": "pyali.features.io"
     },
     {
      "lazy": true,
-     "line": 202,
+     "line": 204,
      "target": "pyali.features.config.SOURCE"
     },
     {
      "lazy": true,
-     "line": 202,
+     "line": 204,
      "target": "pyali.features.config.VERSION"
     },
     {
      "lazy": true,
-     "line": 202,
+     "line": 204,
      "target": "pyali.features.config.get_config"
     }
    ],
-   "loc": 318,
+   "loc": 328,
    "path": "scripts/featurize_plate.py"
   },
   "scripts.find_video_dims": {
@@ -25283,65 +25832,65 @@
    "defs": [
     {
      "doc": "Column prefix of a feature folder: ``features`` for ``TraceAnalysis``, ``features_<name>``",
-     "end": 71,
+     "end": 70,
      "kind": "function",
      "line": 67,
      "name": "feature_prefix"
     },
     {
      "doc": "",
-     "end": 76,
+     "end": 75,
      "kind": "function",
-     "line": 74,
+     "line": 73,
      "name": "feature_cols"
     },
     {
      "doc": "Feature folders present in the listing: the package profile's folder first (always listed,",
-     "end": 84,
+     "end": 83,
      "kind": "function",
-     "line": 79,
+     "line": 78,
      "name": "feature_folders"
     },
     {
      "doc": "``{key: ParsedOutput}`` for the keys of ``outs`` that are in the output layout.",
-     "end": 90,
+     "end": 89,
      "kind": "function",
-     "line": 87,
+     "line": 86,
      "name": "parsed_outputs"
     },
     {
      "doc": "",
-     "end": 102,
+     "end": 101,
      "kind": "function",
-     "line": 98,
+     "line": 97,
      "name": "sh"
     },
     {
      "doc": "``{key: bytes}`` for every object under an ``s3://bucket/prefix/`` (keys without the bucket).",
-     "end": 112,
+     "end": 111,
      "kind": "function",
-     "line": 105,
+     "line": 104,
      "name": "s3_listing"
     },
     {
      "doc": "The inventory with ``NEW_COLS`` appended (and ``focus`` filled). All inputs are plain",
-     "end": 196,
+     "end": 195,
      "kind": "function",
-     "line": 115,
+     "line": 114,
      "name": "add_columns"
     },
     {
      "doc": "Print the summary; return the number of failed checks.",
-     "end": 275,
+     "end": 274,
      "kind": "function",
-     "line": 199,
+     "line": 198,
      "name": "check"
     },
     {
      "doc": "",
-     "end": 344,
+     "end": 343,
      "kind": "function",
-     "line": 278,
+     "line": 277,
      "name": "main"
     }
    ],
@@ -25420,11 +25969,11 @@
     },
     {
      "lazy": true,
-     "line": 287,
+     "line": 286,
      "target": "pandas"
     }
    ],
-   "loc": 349,
+   "loc": 348,
    "path": "scripts/inventory_outputs.py"
   },
   "scripts.qc_compare": {
@@ -26592,128 +27141,142 @@
    "defs": [
     {
      "doc": "",
-     "end": 46,
+     "end": 49,
      "kind": "function",
-     "line": 45,
+     "line": 48,
      "name": "log"
     },
     {
      "doc": "Mounts ``mount.bucket`` read-only at ``mount.path`` unless it is mounted.",
-     "end": 59,
+     "end": 62,
      "kind": "function",
-     "line": 49,
+     "line": 52,
      "name": "ensure_mount"
     },
     {
      "doc": "The ``featurize_plate.py`` arguments for one plate.",
-     "end": 72,
+     "end": 75,
      "kind": "function",
-     "line": 62,
+     "line": 65,
      "name": "featurize_arguments"
     },
     {
      "doc": "Runs ``cmd`` with this interpreter, copying its output to the terminal and to ``log_path``.",
-     "end": 91,
+     "end": 94,
      "kind": "function",
-     "line": 75,
+     "line": 78,
      "name": "run_logged"
     },
     {
      "doc": "",
-     "end": 95,
+     "end": 98,
      "kind": "function",
-     "line": 94,
+     "line": 97,
      "name": "s3_copy"
     },
     {
      "doc": "The JSON object at ``uri``, or ``None`` when it does not exist.",
-     "end": 102,
+     "end": 105,
      "kind": "function",
-     "line": 98,
+     "line": 101,
      "name": "s3_read_json"
     },
     {
      "doc": "",
-     "end": 108,
+     "end": 111,
      "kind": "function",
-     "line": 105,
+     "line": 108,
      "name": "s3_etag"
     },
     {
      "doc": "Uploads ``local_path`` to ``uri`` only when the object there still has ``etag``.",
-     "end": 121,
+     "end": 124,
      "kind": "function",
-     "line": 111,
+     "line": 114,
      "name": "s3_replace_if_unchanged"
     },
     {
      "doc": "",
-     "end": 125,
+     "end": 128,
      "kind": "function",
-     "line": 124,
+     "line": 127,
      "name": "run_scratch"
     },
     {
      "doc": "",
-     "end": 130,
+     "end": 133,
      "kind": "function",
-     "line": 128,
+     "line": 131,
      "name": "inventory_rows"
     },
     {
      "doc": "``(wells, n_fields, complete_wells)`` of a plate: what the inventory lists and what is published.",
-     "end": 139,
+     "end": 142,
      "kind": "function",
-     "line": 133,
+     "line": 136,
      "name": "plate_state"
     },
     {
      "doc": "Checks the code, the machine and the inputs.",
-     "end": 174,
+     "end": 177,
      "kind": "function",
-     "line": 142,
+     "line": 145,
      "name": "preflight"
     },
     {
      "doc": "",
-     "end": 180,
+     "end": 183,
      "kind": "function",
-     "line": 177,
+     "line": 180,
      "name": "print_checks"
     },
     {
      "doc": "Recomputes the acceptance well and compares it with the published one.",
-     "end": 224,
+     "end": 227,
      "kind": "function",
-     "line": 183,
+     "line": 186,
      "name": "run_acceptance"
     },
     {
      "doc": "Featurizes one plate and uploads its log.",
-     "end": 242,
+     "end": 245,
      "kind": "function",
-     "line": 227,
+     "line": 230,
      "name": "featurize_and_upload_log"
     },
     {
      "doc": "Recomputes the master inventory and replaces the one on S3 if it has not changed meanwhile.",
-     "end": 280,
+     "end": 283,
      "kind": "function",
-     "line": 245,
+     "line": 248,
      "name": "publish_inventory"
     },
     {
-     "doc": "",
-     "end": 299,
+     "doc": "Downloads and reads the feature records of ``plates`` for the config's profile.",
+     "end": 321,
      "kind": "function",
-     "line": 283,
+     "line": 286,
+     "name": "read_published_feature_records"
+    },
+    {
+     "doc": "Rebuilds the profile's report from what is published and uploads it.",
+     "end": 356,
+     "kind": "function",
+     "line": 324,
+     "name": "publish_report"
+    },
+    {
+     "doc": "",
+     "end": 375,
+     "kind": "function",
+     "line": 359,
      "name": "print_plan"
     },
     {
      "doc": "",
-     "end": 340,
+     "end": 419,
      "kind": "function",
-     "line": 302,
+     "line": 378,
      "name": "main"
     }
    ],
@@ -26722,71 +27285,86 @@
    "imports": [
     {
      "lazy": false,
-     "line": 23,
+     "line": 25,
      "target": "argparse"
     },
     {
      "lazy": false,
-     "line": 24,
-     "target": "json"
-    },
-    {
-     "lazy": false,
-     "line": 25,
-     "target": "os"
-    },
-    {
-     "lazy": false,
      "line": 26,
-     "target": "shutil"
+     "target": "csv"
     },
     {
      "lazy": false,
      "line": 27,
-     "target": "subprocess"
+     "target": "json"
     },
     {
      "lazy": false,
      "line": 28,
-     "target": "sys"
+     "target": "os"
     },
     {
      "lazy": false,
      "line": 29,
+     "target": "shutil"
+    },
+    {
+     "lazy": false,
+     "line": 30,
+     "target": "subprocess"
+    },
+    {
+     "lazy": false,
+     "line": 31,
+     "target": "sys"
+    },
+    {
+     "lazy": false,
+     "line": 32,
      "target": "time"
     },
     {
      "lazy": false,
-     "line": 35,
+     "line": 38,
      "target": "scripts.featurize_plate"
     },
     {
      "lazy": false,
-     "line": 36,
+     "line": 39,
      "target": "pyali.output_layout"
     },
     {
      "lazy": false,
-     "line": 37,
+     "line": 40,
      "target": "pyali.features.acceptance"
     },
     {
      "lazy": false,
-     "line": 38,
+     "line": 41,
      "target": "pyali.features.run_config"
     },
     {
      "lazy": false,
-     "line": 39,
+     "line": 41,
+     "target": "pyali.features.run_report"
+    },
+    {
+     "lazy": false,
+     "line": 42,
      "target": "pyali.output_layout.FEATURE_COMPLETE_MARKER"
     },
     {
      "lazy": false,
-     "line": 39,
+     "line": 42,
+     "target": "pyali.output_layout.FEATURE_METADATA"
+    },
+    {
+     "lazy": false,
+     "line": 42,
      "target": "pyali.output_layout.PlateOutputs"
     }
    ],
-   "loc": 345,
+   "loc": 424,
    "path": "scripts/run_features.py"
   },
   "scripts.run_plate": {

@@ -42,6 +42,10 @@ BUILT = [
     (FEATURES.acceptance_record("C3", "0123456789abcdef0123"),
      ParsedOutput("feature_acceptance_record", "acceptance_plate_3_C3_0123456789ab.json", plate="3", variant="raw",
                   well="C3", profile="443screen2_v1", commit="0123456789ab")),
+    (layout.features_report_path(ROOT, "443screen2_v1"),
+     ParsedOutput("features_report", "features_443screen2_v1.md", profile="443screen2_v1")),
+    (layout.features_report_wells_path(ROOT, "443screen2-2_v1"),
+     ParsedOutput("features_report_wells", "features_443screen2-2_v1.csv", profile="443screen2-2_v1")),
 ]
 
 
@@ -82,6 +86,11 @@ def test_feature_folder_and_profile_are_inverses():
         assert layout.feature_profile(layout.feature_folder(profile)) == profile
     with pytest.raises(ValueError):
         layout.feature_profile("Well_C3")
+
+
+def test_inventory_columns_of_a_feature_run_are_named_from_its_profile():
+    assert layout.inventory_feature_column_prefix("package") == "features"
+    assert layout.inventory_feature_column_prefix("443screen2_v1") == "features_443screen2_v1"
 
 
 def test_roots_can_be_local_or_s3_and_s3_paths_map_through_a_mount():

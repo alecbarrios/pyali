@@ -134,3 +134,58 @@ def test_inventory_is_replaced_only_when_changed_and_unchanged_on_s3(tmp_path, m
     assert rf.publish_inventory(config) is False and state["s3"] == "newer"
     state.update(check_status=1, conditional_fails=0)
     assert rf.publish_inventory(config) is False and state["s3"] == "newer"
+
+
+def test_report_is_built_from_the_published_records_and_uploaded(tmp_path, monkeypatch):
+    config = _config(tmp_path)
+    uploads = {}
+    inventory = tmp_path / "master.csv"
+    column = "features_443screen2_v1_status"
+    inventory.write_text(f"plate,well,fov_name,pyali_status,suspect_defocus,pyali_git,{column}\n"
+                         "3,C3,a,done,False,89212e0,done\n4,A1,b,done,False,89212e0,not run\n"
+                         "0,,stray,not run (excluded),,,not run\n")
+
+    def s3_copy(source, destination):
+        if source == config.inventory():
+            with open(destination, "w") as f:
+                f.write(inventory.read_text())
+        else:
+            with open(source) as f:
+                uploads[destination] = f.read()
+        return True
+
+    def records(config, plates, mirror_root):
+        assert plates == ["3", "4"]
+        metadata = dict(n_cells=10, n_spikes=50, n_qc_pass=9, n_distinct_stimulus_protocols=1, pyali_features_git=COMMIT,
+                        fields=[])
+        return {("3", "C3"): metadata}, {}, []
+    monkeypatch.setattr(rf, "s3_copy", s3_copy)
+    monkeypatch.setattr(rf, "read_published_feature_records", records)
+    assert rf.publish_report(config, COMMIT) is True
+    report = uploads[config.out_root + "/reports/features_443screen2_v1.md"]
+    table = uploads[config.out_root + "/reports/features_443screen2_v1.csv"]
+    assert "**1 of 2 wells are featurized**" in report and table.splitlines()[1].startswith("3,C3,featurized,1,1,0,0,10,50,9,0.9000")
+    monkeypatch.setattr(rf, "s3_copy", lambda source, destination: False)
+    assert rf.publish_report(config, COMMIT) is False
+
+
+def test_published_records_are_read_by_their_kind(tmp_path, monkeypatch):
+    config = _config(tmp_path)
+    mirror = str(tmp_path / "mirror")
+    features = PlateOutputs(mirror, 3, "raw").features("443screen2_v1")
+    files = {features.well_file("C3", "analysis_metadata.json"): dict(n_cells=1),
+             features.run_record(): dict(n_fields=84), features.run_record(["C3"]): dict(n_fields=1),
+             features.acceptance_record("C3", COMMIT): dict(passed=True),
+             features.fields_record(): None}
+    for path, content in files.items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(json.dumps(content) if content is not None else "well,fov\n")
+
+    class Listing:
+        returncode, stdout = 0, "PRE Well_C3/"
+    monkeypatch.setattr(rf.subprocess, "run", lambda *a, **k: Listing())
+    monkeypatch.setattr(rf.featurize_plate, "sh", lambda cmd: "")
+    metadata, runs, acceptance = rf.read_published_feature_records(config, ["3"], mirror)
+    assert metadata == {("3", "C3"): dict(n_cells=1)} and runs == {"3": dict(n_fields=84)}
+    assert acceptance == [dict(passed=True)]

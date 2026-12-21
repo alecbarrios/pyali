@@ -67,8 +67,7 @@ BASE_COLS = (["raw_s3_dir"] + [c for c, _ in RAW_FILES] + ["fov", "fov_index", "
 def feature_prefix(folder):
     """Column prefix of a feature folder: ``features`` for ``TraceAnalysis``, ``features_<name>``
     for ``TraceAnalysis_<name>``."""
-    profile = output_layout.feature_profile(folder)
-    return "features" if profile == PACKAGE_PROFILE else "features_" + profile
+    return output_layout.inventory_feature_column_prefix(output_layout.feature_profile(folder))
 
 
 def feature_cols(folder=FEATURE_DIR):

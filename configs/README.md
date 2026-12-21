@@ -183,7 +183,7 @@ to be higher at 4 σ.
 
 Read by `scripts/run_features.py` through `pyali/features/run_config.py`. Every key below is required, no other key is
 accepted, and a value of the wrong type or outside its allowed set stops the run before anything starts. The run does
-four steps in order and stops at the first that fails: preflight, acceptance, plates, inventory.
+five steps in order and stops at the first that fails: preflight, acceptance, plates, inventory, report.
 
 | Key | Value | Meaning |
 |---|---|---|
@@ -205,6 +205,11 @@ Outputs, per plate: `plate_<N>/raw/TraceAnalysis_443screen2_v1/Well_<well>/` and
 `featurize_run_plate_<N>.json`, `featurize_fields_plate_<N>.csv` and `featurize_plate_<N>.log`. The acceptance record is
 `plate_3/raw/TraceAnalysis_443screen2_v1/_runs/acceptance_plate_3_C3_<commit>.json`. The master inventory is replaced
 only if it did not change on S3 while it was recomputed; the previous copy goes to `inventory/_backup/`.
+
+The report of the profile is `reports/features_443screen2_v1.md` with its per-well table
+`reports/features_443screen2_v1.csv`. It is rebuilt on every run from the master inventory, the wells' metadata and
+the run records on S3 (`pyali/features/run_report.py`), and is the record of what is featurized; it is never edited by
+hand.
 
 Decisions behind the values: the 4.5 sigma detection threshold of `443screen2_v1` (Alec, 2026-11-30); plates 1, 2, 4
 and 5 get the settings plate 3 was featurized with (Alec, 2026-12-21).

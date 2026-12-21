@@ -14,6 +14,8 @@ Layout::
     plate_<plate>/<variant>/_runs/<run id>/logs/<name>.log
     plate_<plate>/<variant>/<feature folder>/Well_<well>/<feature file>
     plate_<plate>/<variant>/<feature folder>/_runs/<feature record>
+    reports/features_<profile>.md
+    reports/features_<profile>.csv
 """
 from __future__ import annotations
 
@@ -44,6 +46,7 @@ PACKAGE_PROFILE = "package"
 INVENTORY_DIRECTORY = "inventory"
 INVENTORY_BACKUP_DIRECTORY = "_backup"
 RUNS_DIRECTORY = "_runs"
+REPORTS_DIRECTORY = "reports"
 LOGS_DIRECTORY = "logs"
 
 _PLATE = r"plate_(?P<plate>\d+)"
@@ -76,6 +79,8 @@ _GRAMMAR = (
     ("feature_fields_record", _FEATURE_RUNS + r"(?P<file>featurize_fields_plate_\d+" + _WELLS_SUFFIX + r"\.csv)"),
     ("feature_log", _FEATURE_RUNS + r"(?P<file>featurize_plate_\d+" + _WELLS_SUFFIX + r"\.log)"),
     ("feature_acceptance_record", _FEATURE_RUNS + r"(?P<file>acceptance_plate_\d+_(?P<well>[A-Z]\d+)_" + _COMMIT + r"\.json)"),
+    ("features_report", REPORTS_DIRECTORY + r"/(?P<file>features_(?P<profile>" + _PROFILE + r")\.md)"),
+    ("features_report_wells", REPORTS_DIRECTORY + r"/(?P<file>features_(?P<profile>" + _PROFILE + r")\.csv)"),
 )
 _COMPILED = tuple((kind, re.compile(pattern + r"\Z")) for kind, pattern in _GRAMMAR)
 OUTPUT_KINDS = tuple(kind for kind, _ in _GRAMMAR)
@@ -93,6 +98,11 @@ def feature_profile(folder: str) -> str:
     if not folder.startswith(FEATURE_FOLDER_STEM + "_"):
         raise ValueError(f"{folder!r} is not a feature folder")
     return folder[len(FEATURE_FOLDER_STEM) + 1:]
+
+
+def inventory_feature_column_prefix(profile: str) -> str:
+    """Prefix of the master inventory's columns for a feature run of ``profile``."""
+    return "features" if profile == PACKAGE_PROFILE else f"features_{profile}"
 
 
 def join(root: str, *parts: str) -> str:
@@ -132,6 +142,16 @@ def inventory_backup_path(root: str, file_name: str, utc_stamp: str) -> str:
     """Path of the copy of an inventory taken at ``utc_stamp`` (``YYYYMMDDTHHMMSSZ``)."""
     stem = file_name[:-len(".csv")]
     return join(root, INVENTORY_DIRECTORY, INVENTORY_BACKUP_DIRECTORY, f"{stem}_{utc_stamp}.csv")
+
+
+def features_report_path(root: str, profile: str) -> str:
+    """Path of the report of an experiment's feature runs of ``profile``."""
+    return join(root, REPORTS_DIRECTORY, f"features_{profile}.md")
+
+
+def features_report_wells_path(root: str, profile: str) -> str:
+    """Path of the per-well table of the report of ``profile``."""
+    return join(root, REPORTS_DIRECTORY, f"features_{profile}.csv")
 
 
 def _wells_tag(plate: Union[int, str], wells: Sequence[str]) -> str:
@@ -262,7 +282,8 @@ def parse_output_key(key: str) -> Optional[ParsedOutput]:
         g = m.groupdict()
         folder = g.pop("feature_folder", None)
         wells = g.pop("wells", None)
-        return ParsedOutput(kind=kind, profile=feature_profile(folder) if folder else None,
+        profile = g.pop("profile", None)
+        return ParsedOutput(kind=kind, profile=feature_profile(folder) if folder else profile,
                             wells=tuple(wells.split("-")) if wells else (), **g)
     return None
 
