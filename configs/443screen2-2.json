@@ -67,7 +67,6 @@
   },
   "features": {
     "profile": "443screen2-2_v1",
-    "folder": "TraceAnalysis_443screen2-2_v1",
     "jobs": 56,
     "baseline": "pyali",
     "stimulus_channel": "Blue LED 488",

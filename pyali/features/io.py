@@ -28,10 +28,9 @@ import os
 
 import numpy as np
 
+from pyali.output_layout import FEATURE_COMPLETE_MARKER, FEATURE_METADATA
+
 FOV_TABLES = ("features", "cells_analysis", "spike_events", "pause_cell_epochs", "pause_events")
-WELL_FILES = ("features.parquet", "cells_analysis.parquet", "spike_events.parquet", "spike_waveforms.h5",
-              "pause_cell_epochs.parquet", "pause_events.parquet", "processed_signals.h5",
-              "stimulus_epochs.parquet", "analysis_metadata.json", "analysis_complete.txt")
 DONE = "fov_done.json"
 
 
@@ -78,7 +77,7 @@ def write_well(fov_folders, well_dir, metadata):
     import h5py
     import pandas as pd
     os.makedirs(well_dir, exist_ok=True)
-    marker = os.path.join(well_dir, "analysis_complete.txt")
+    marker = os.path.join(well_dir, FEATURE_COMPLETE_MARKER)
     if os.path.isfile(marker):
         os.remove(marker)
     dones = [json.load(open(os.path.join(f, DONE))) for f in fov_folders]
@@ -182,7 +181,7 @@ def write_well(fov_folders, well_dir, metadata):
     meta.update(n_cells=int(n_cells), n_fovs=len(fov_folders), n_spikes=int(n_ev), n_frames=int(n_frames),
                 n_qc_pass=int(ca["qc_pass"].sum()), n_distinct_stimulus_protocols=len(sigs),
                 fields=dones)
-    with open(os.path.join(well_dir, "analysis_metadata.json"), "w") as fh:
+    with open(os.path.join(well_dir, FEATURE_METADATA), "w") as fh:
         json.dump(meta, fh, indent=1)
     with open(marker, "w") as fh:
         fh.write(f"complete\nn_cells {n_cells}\nn_fovs {len(fov_folders)}\nn_spikes {n_ev}\n")

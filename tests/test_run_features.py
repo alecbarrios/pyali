@@ -1,0 +1,136 @@
+"""scripts/run_features.py: arguments, preflight, acceptance reuse and the inventory replacement."""
+import json
+import os
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "scripts"))
+import run_features as rf
+from pyali.features import run_config
+from pyali.output_layout import PlateOutputs
+
+CONFIG = os.path.join(REPO, "configs", "443screen2_features.json")
+COMMIT = "0123456789abcdef0123456789abcdef01234567"
+
+
+def _config(tmp_path):
+    with open(CONFIG) as f:
+        data = json.load(f)
+    data["scratch"] = str(tmp_path / "scratch")
+    data["min_free_scratch_gb"] = 1
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(data))
+    return run_config.load(str(path))
+
+
+def _inventory(tmp_path, plates=(1, 2, 3, 4, 5), mat="s3://b/raw/output_data.mat"):
+    path = tmp_path / "inventory.csv"
+    lines = ["plate,well,fov,burst,fov_name,pyali_status,raw_output_data_mat,out_s3_dir,fov_id"]
+    lines += [f"{p},C3,1,1,field{p},done,{mat},s3://b/out/{p}/,id{p}" for p in plates]
+    path.write_text("\n".join(lines) + "\n")
+    return str(path)
+
+
+def test_featurize_arguments_carry_values_not_paths(tmp_path):
+    config = _config(tmp_path)
+    args = rf.featurize_arguments(config.features, config.out_root, config.variant, 4, "/s/inv.csv", "/s/work",
+                                  config.mount.path, wells=("C3",))
+    pairs = dict(zip(args[::2], args[1::2]))
+    assert pairs["--out-root"] == config.out_root and pairs["--plate"] == "4" and pairs["--variant"] == "raw"
+    assert pairs["--profile"] == "443screen2_v1" and pairs["--jobs"] == "58" and pairs["--wells"] == "C3"
+    assert pairs["--stimulus-channel"] == "Red LED 615" and "--illumination-channel" not in args
+    assert "--out" not in args and "--set" not in args
+
+
+def test_preflight_refuses_a_dirty_commit_and_missing_inputs(tmp_path, monkeypatch):
+    config = _config(tmp_path)
+    monkeypatch.setattr(rf.featurize_plate, "well_is_complete", lambda features, well: True)
+    monkeypatch.setattr(rf.os.path, "ismount", lambda path: True)
+    monkeypatch.setattr(rf.shutil, "which", lambda name: "/usr/bin/" + name)
+    monkeypatch.setattr(rf.os, "cpu_count", lambda: 64)
+    checks = rf.preflight(config, COMMIT, _inventory(tmp_path), mount_expected=True)
+    assert all(passed for _, passed, _ in checks)
+
+    def failed(checks):
+        return [name for name, passed, _ in checks if not passed]
+    assert failed(rf.preflight(config, COMMIT + "-dirty", _inventory(tmp_path), True)) == ["code is a clean commit"]
+    assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path, plates=(1, 2, 3, 5)), True)) == ["plate 4 inputs"]
+    assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path, mat=""), True)) == \
+        [f"plate {p} inputs" for p in (1, 2, 4, 5)]
+    monkeypatch.setattr(rf.os.path, "ismount", lambda path: False)
+    assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path), mount_expected=True)) == ["bucket mount"]
+    assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path), mount_expected=False)) == []
+
+
+def test_acceptance_that_passed_for_this_commit_and_config_is_not_repeated(tmp_path, monkeypatch):
+    config = _config(tmp_path)
+    record = PlateOutputs(config.out_root, 3, "raw").features("443screen2_v1").acceptance_record("C3", COMMIT)
+    monkeypatch.setattr(rf, "run_logged", lambda cmd, log_path: 1 / 0)
+    monkeypatch.setattr(rf, "s3_read_json", lambda uri: dict(passed=True, config_sha256=config.sha256()) if uri == record else None)
+    assert rf.run_acceptance(config, COMMIT, _inventory(tmp_path)) is True
+
+
+def test_acceptance_compares_the_recomputed_well_and_uploads_its_record(tmp_path, monkeypatch):
+    config = _config(tmp_path)
+    uploads, equal = {}, [True]
+    published_metadata = tmp_path / "published_metadata.json"
+    published_metadata.write_text(json.dumps(dict(pyali_features_git="498e237")))
+    monkeypatch.setattr(rf, "s3_read_json", lambda uri: None)
+    monkeypatch.setattr(rf, "run_logged", lambda cmd, log_path: os.makedirs(os.path.dirname(log_path), exist_ok=True) or 0)
+    monkeypatch.setattr(rf.acceptance_comparison, "compare_wells",
+                        lambda recomputed, published: [dict(file="features.parquet", equal=equal[0], detail="x")])
+    monkeypatch.setattr(rf.output_layout, "through_mount",
+                        lambda path, mount: str(published_metadata) if path.endswith(".json") else path)
+
+    def s3_copy(source, destination):
+        with open(source) as f:
+            uploads[destination] = json.load(f)
+        return True
+    monkeypatch.setattr(rf, "s3_copy", s3_copy)
+    assert rf.run_acceptance(config, COMMIT, _inventory(tmp_path)) is True
+    (uri, record), = uploads.items()
+    assert uri.endswith("/plate_3/raw/TraceAnalysis_443screen2_v1/_runs/acceptance_plate_3_C3_0123456789ab.json")
+    assert record["passed"] and record["commit"] == COMMIT and record["published_commit"] == "498e237"
+    assert record["config_sha256"] == config.sha256()
+    equal[0] = False
+    assert rf.run_acceptance(config, COMMIT, _inventory(tmp_path)) is False
+
+
+def test_inventory_is_replaced_only_when_changed_and_unchanged_on_s3(tmp_path, monkeypatch):
+    config = _config(tmp_path)
+    state = dict(s3="old", recomputed="new", etag=1, conditional_fails=0, check_status=0, copies=[])
+
+    def s3_copy(source, destination):
+        if source == config.inventory():
+            with open(destination, "w") as f:
+                f.write(state["s3"])
+        else:
+            state["copies"].append(destination)
+        return True
+
+    def run_logged(cmd, log_path):
+        with open(cmd[cmd.index("--out") + 1], "w") as f:
+            f.write(state["recomputed"])
+        return state["check_status"]
+
+    def replace(local_path, uri, etag):
+        if state["conditional_fails"]:
+            state["conditional_fails"] -= 1
+            return False
+        with open(local_path) as f:
+            state["s3"] = f.read()
+        return True
+    monkeypatch.setattr(rf, "s3_copy", s3_copy)
+    monkeypatch.setattr(rf, "run_logged", run_logged)
+    monkeypatch.setattr(rf, "s3_etag", lambda uri: str(state["etag"]))
+    monkeypatch.setattr(rf, "s3_replace_if_unchanged", replace)
+    assert rf.publish_inventory(config) is True and state["s3"] == "new"
+    (backup,) = state["copies"]
+    assert "/inventory/_backup/inventory_443screen2_" in backup
+    assert rf.publish_inventory(config) is True and len(state["copies"]) == 1
+    state.update(recomputed="newer", conditional_fails=1)
+    assert rf.publish_inventory(config) is True and state["s3"] == "newer"
+    state.update(recomputed="newest", conditional_fails=2)
+    assert rf.publish_inventory(config) is False and state["s3"] == "newer"
+    state.update(check_status=1, conditional_fails=0)
+    assert rf.publish_inventory(config) is False and state["s3"] == "newer"

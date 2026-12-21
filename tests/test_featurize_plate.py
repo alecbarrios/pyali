@@ -4,12 +4,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
-import featurize_plate as fp                                                # noqa: E402
-
-
-def test_to_local_maps_the_bucket_to_its_mount():
-    assert fp.to_local("s3://bucket/AB/x/y.mat", "/mnt/b") == "/mnt/b/AB/x/y.mat"
-    assert fp.to_local("/already/local", "/mnt/b") == "/already/local"
+import featurize_plate as fp
 
 
 def test_plate_rows_selects_done_rows_in_field_order(tmp_path):

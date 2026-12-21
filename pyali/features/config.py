@@ -9,15 +9,12 @@ describes the stimulus or the recording: that is :mod:`pyali.features.protocol`.
 
 Profiles (:data:`PROFILES`, :func:`get_config`):
 
-``package``         the package's settings, nothing changed.
-``443screen2_v1``   detection threshold 4.5 sigma instead of 6 (user decision, 2026-11-30).
-                    Nothing else differs from the package. The field-median kernel
-                    (``kernel_fallback='field_median'``) was tried in the cycle G2 pilot on plate
-                    3 well C3 and not adopted: it found 27% more spikes at a similar noise share
-                    but missed 8% of the peaks of 6 sigma or more that the plain threshold finds
-                    in the cells it applies to. It remains available as a setting.
-``443screen2-2_v1`` detection threshold 4 sigma (user decision, 2026-12-08, for the 443screen2-2
-                    batch). Nothing else differs from the package.
+``package``          the package's settings, nothing changed.
+``443screen2_v1``    ``spike_snr_threshold`` 4.5; nothing else differs from the package.
+``443screen2-2_v1``  ``spike_snr_threshold`` 4.0; nothing else differs from the package.
+
+A profile names its output folder (:func:`pyali.output_layout.feature_folder`), so a new value of
+any setting is a new profile.
 """
 import dataclasses
 from dataclasses import dataclass, asdict

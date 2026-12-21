@@ -137,14 +137,13 @@ checked in all 30 test videos and two bursts of each of the 25 wells, read from 
 
 | key | controls | `443screen2-2.json` |
 | --- | --- | --- |
-| `profile` | settings profile of `pyali/features/config.py`: `package` (the MATLAB package's values, 6 σ detection), `443screen2_v1` (4.5 σ) or `443screen2-2_v1` (4 σ) | `443screen2-2_v1` |
-| `folder` | output folder under `plate_<N>/<variant>/`; one folder per profile, earlier runs are kept | `TraceAnalysis_443screen2-2_v1` |
+| `profile` | settings profile of `pyali/features/config.py`: `package` (the MATLAB package's values, 6 σ detection), `443screen2_v1` (4.5 σ) or `443screen2-2_v1` (4 σ). It names the output folder (`TraceAnalysis_<profile>`, built by `pyali/output_layout.py`), so earlier runs are kept | `443screen2-2_v1` |
 | `jobs` | fields featurized at once (one CPU each) | 56 |
-| `baseline` | `pyali` = the extraction's stimulus-off windows; `package-rule` is for comparisons only | `pyali` |
+| `baseline` | `pyali` = the extraction's stimulus-off windows; the only value a config accepts | `pyali` |
 | `stimulus_channel` | DAQ channel of the blue stimulus command in `output_data.mat` | `Blue LED 488` |
 | `illumination_channel` | DAQ channel of the imaging light of the red voltage channel; checked to be in every recording and its level recorded. `null` = not read | `White LED` |
 | `trigger_channel` | DAQ channel with one pulse per camera frame | `Cam Trigger` |
-| `settings` | every field of `FeatureConfig`; a value changed here is passed as `--set` and the outputs are then labelled `<profile>+custom` | the profile's values |
+| `settings` | every field of `FeatureConfig`; must equal the profile. A different value is a new profile in `pyali/features/config.py`, and with it a new folder | the profile's values |
 
 The 443screen2 recordings name the stimulus channel `Red LED 615`; a recording that lacks the
 configured channel fails with the list of channels it has. The stimulus epochs, their levels and
@@ -176,3 +175,36 @@ to be higher at 4 σ.
 - Per-field QC sheets (`scripts/qc_features.py`, `scripts/qc_footprints.py`) and the embedding
   and clustering of cycle G3 (`scripts/experiments/g3/`).
 - The cell-to-guide mapping (pyreg) and the population stage that depends on it.
+
+## Features of an extracted experiment: `443screen2_features.json`
+
+    python scripts/run_features.py configs/443screen2_features.json --plan    # check and print; changes nothing
+    python scripts/run_features.py configs/443screen2_features.json           # run; the same command resumes
+
+Read by `scripts/run_features.py` through `pyali/features/run_config.py`. Every key below is required, no other key is
+accepted, and a value of the wrong type or outside its allowed set stops the run before anything starts. The run does
+four steps in order and stops at the first that fails: preflight, acceptance, plates, inventory.
+
+| Key | Value | Meaning |
+|---|---|---|
+| `experiment_id` | `443screen2` | names the master inventory, `<out_root>/inventory/inventory_443screen2.csv` |
+| `out_root` | `s3://.../AB/pyali/443screen2/analysis_outputs` | every output path is built from it by `pyali/output_layout.py` |
+| `variant` | `raw` | the extraction the features are computed from |
+| `mount` | bucket at `/mnt/s3ab` | read-only mount the inputs are read through; the run mounts it when it is not |
+| `inventory_src_prefix` | `/home/jovyan/spatial-technology-platform/` | the prefix of the inventory's `src_dir` values that stands for `s3://<bucket>/` |
+| `scratch`, `min_free_scratch_gb` | `/home/jovyan/pyali_scratch`, 100 | local scratch (`<scratch>/443screen2_features/`) and the free space a run needs |
+| `plates` | `[1, 2, 4, 5]` | plates to featurize, in order; complete wells are skipped |
+| `acceptance` | plate 3 well C3 | a published well that is recomputed first; every data file must equal the published one |
+| `features.profile` | `443screen2_v1` | settings profile of `pyali/features/config.py`; it names the folder `TraceAnalysis_443screen2_v1` |
+| `features.jobs` | 58 | fields featurized at a time |
+| `features.baseline` | `pyali` | baseline windows from the extraction's own metadata |
+| `features.*_channel` | `Red LED 615`, none, `Cam Trigger` | DAQ channels of the stimulus, the illumination (not read) and the camera trigger |
+| `features.settings` | every setting of the profile | must equal the profile; a different value is a new profile, and with it a new folder |
+
+Outputs, per plate: `plate_<N>/raw/TraceAnalysis_443screen2_v1/Well_<well>/` and, in its `_runs/`,
+`featurize_run_plate_<N>.json`, `featurize_fields_plate_<N>.csv` and `featurize_plate_<N>.log`. The acceptance record is
+`plate_3/raw/TraceAnalysis_443screen2_v1/_runs/acceptance_plate_3_C3_<commit>.json`. The master inventory is replaced
+only if it did not change on S3 while it was recomputed; the previous copy goes to `inventory/_backup/`.
+
+Decisions behind the values: the 4.5 sigma detection threshold of `443screen2_v1` (Alec, 2026-11-30); plates 1, 2, 4
+and 5 get the settings plate 3 was featurized with (Alec, 2026-12-21).
