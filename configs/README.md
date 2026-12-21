@@ -206,6 +206,10 @@ Outputs, per plate: `plate_<N>/raw/TraceAnalysis_443screen2_v1/Well_<well>/` and
 `plate_3/raw/TraceAnalysis_443screen2_v1/_runs/acceptance_plate_3_C3_<commit>.json`. The master inventory is replaced
 only if it did not change on S3 while it was recomputed; the previous copy goes to `inventory/_backup/`.
 
+A well gets its completion marker only when its tables and arrays match the schema declared in
+`pyali/features/table_schema.py`: the same columns, types and order, and sizes that agree with the well's own
+metadata. A new column is one line in that module.
+
 The report of the profile is `reports/features_443screen2_v1.md` with its per-well table
 `reports/features_443screen2_v1.csv`. It is rebuilt on every run from the master inventory, the wells' metadata and
 the run records on S3 (`pyali/features/run_report.py`), and is the record of what is featurized; it is never edited by

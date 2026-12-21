@@ -1253,6 +1253,33 @@
   },
   {
    "defined": true,
+   "dst": "pyali.features.io.read_well_contents",
+   "dst_module": "pyali.features.io",
+   "lazy": false,
+   "line": 223,
+   "src": "pyali.features.io.write_well",
+   "src_module": "pyali.features.io"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.SchemaError",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 225,
+   "src": "pyali.features.io.write_well",
+   "src_module": "pyali.features.io"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.well_differences",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 223,
+   "src": "pyali.features.io.write_well",
+   "src_module": "pyali.features.io"
+  },
+  {
+   "defined": true,
    "dst": "pyali.utils.findpeaks",
    "dst_module": "pyali.utils",
    "lazy": false,
@@ -2024,6 +2051,96 @@
    "line": 85,
    "src": "pyali.features.table.nan_std",
    "src_module": "pyali.features.table"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.Column",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 32,
+   "src": "pyali.features.table_schema._columns",
+   "src_module": "pyali.features.table_schema"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.SchemaError",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 108,
+   "src": "pyali.features.table_schema.epoch_type",
+   "src_module": "pyali.features.table_schema"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.count_bins",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 147,
+   "src": "pyali.features.table_schema.expected_tables",
+   "src_module": "pyali.features.table_schema"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.features_columns",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 147,
+   "src": "pyali.features.table_schema.expected_tables",
+   "src_module": "pyali.features.table_schema"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.Column",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 142,
+   "src": "pyali.features.table_schema.features_columns",
+   "src_module": "pyali.features.table_schema"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.epoch_type",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 124,
+   "src": "pyali.features.table_schema.features_columns",
+   "src_module": "pyali.features.table_schema"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.column_differences",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 205,
+   "src": "pyali.features.table_schema.well_differences",
+   "src_module": "pyali.features.table_schema"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.expected_arrays",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 208,
+   "src": "pyali.features.table_schema.well_differences",
+   "src_module": "pyali.features.table_schema"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.expected_rows",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 197,
+   "src": "pyali.features.table_schema.well_differences",
+   "src_module": "pyali.features.table_schema"
+  },
+  {
+   "defined": true,
+   "dst": "pyali.features.table_schema.expected_tables",
+   "dst_module": "pyali.features.table_schema",
+   "lazy": false,
+   "line": 196,
+   "src": "pyali.features.table_schema.well_differences",
+   "src_module": "pyali.features.table_schema"
   },
   {
    "defined": true,
@@ -11456,17 +11573,31 @@
    "src": "pyali.features.acceptance"
   },
   {
-   "dst": "pyali.output_layout",
+   "dst": "pyali.features.table_schema",
    "lazy": false,
    "line": 31,
+   "name": "pyali.features.table_schema",
+   "src": "pyali.features.io"
+  },
+  {
+   "dst": "pyali.output_layout",
+   "lazy": false,
+   "line": 32,
    "name": "pyali.output_layout.FEATURE_COMPLETE_MARKER",
    "src": "pyali.features.io"
   },
   {
    "dst": "pyali.output_layout",
    "lazy": false,
-   "line": 31,
+   "line": 32,
    "name": "pyali.output_layout.FEATURE_METADATA",
+   "src": "pyali.features.io"
+  },
+  {
+   "dst": "pyali.output_layout",
+   "lazy": false,
+   "line": 32,
+   "name": "pyali.output_layout.FEATURE_WELL_FILES",
    "src": "pyali.features.io"
   },
   {
@@ -13675,7 +13806,7 @@
    "file": ".parquet",
    "func": "pyali.features.io.write_well",
    "kind": "read",
-   "line": 86,
+   "line": 127,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13683,7 +13814,7 @@
    "file": "fov_done.json",
    "func": "pyali.features.io.fov_is_done",
    "kind": "read",
-   "line": 68,
+   "line": 69,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13691,7 +13822,7 @@
    "file": "stimulus_epochs.parquet",
    "func": "pyali.features.io.write_well",
    "kind": "read",
-   "line": 123,
+   "line": 164,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13699,7 +13830,7 @@
    "file": ".parquet",
    "func": "pyali.features.io.save_fov",
    "kind": "write",
-   "line": 43,
+   "line": 44,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13707,7 +13838,7 @@
    "file": "analysis_complete.txt",
    "func": "pyali.features.io.write_well",
    "kind": "write",
-   "line": 182,
+   "line": 226,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13715,7 +13846,7 @@
    "file": "analysis_metadata.json",
    "func": "pyali.features.io.write_well",
    "kind": "write",
-   "line": 180,
+   "line": 221,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13723,7 +13854,7 @@
    "file": "cells_analysis.parquet",
    "func": "pyali.features.io.write_well",
    "kind": "write",
-   "line": 119,
+   "line": 160,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13731,7 +13862,7 @@
    "file": "features.parquet",
    "func": "pyali.features.io.write_well",
    "kind": "write",
-   "line": 118,
+   "line": 159,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13739,7 +13870,7 @@
    "file": "fov_done.json",
    "func": "pyali.features.io.save_fov",
    "kind": "write",
-   "line": 55,
+   "line": 56,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13747,7 +13878,7 @@
    "file": "pause_cell_epochs.parquet",
    "func": "pyali.features.io.write_well",
    "kind": "write",
-   "line": 121,
+   "line": 162,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13755,7 +13886,7 @@
    "file": "pause_events.parquet",
    "func": "pyali.features.io.write_well",
    "kind": "write",
-   "line": 122,
+   "line": 163,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13763,7 +13894,7 @@
    "file": "spike_events.parquet",
    "func": "pyali.features.io.write_well",
    "kind": "write",
-   "line": 120,
+   "line": 161,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -13771,7 +13902,7 @@
    "file": "stimulus_epochs.parquet",
    "func": "pyali.features.io.save_fov",
    "kind": "write",
-   "line": 49,
+   "line": 50,
    "loc": "summary",
    "module": "pyali.features.io"
   },
@@ -15152,6 +15283,13 @@
    "returns": [],
    "write": []
   },
+  "pyali.features.io.read_well_contents": {
+   "read": [
+    "well_dir"
+   ],
+   "returns": [],
+   "write": []
+  },
   "pyali.features.io.save_fov": {
    "read": [],
    "returns": [],
@@ -15160,7 +15298,9 @@
    ]
   },
   "pyali.features.io.write_well": {
-   "read": [],
+   "read": [
+    "well_dir"
+   ],
    "returns": [
     ".parquet"
    ],
@@ -15209,6 +15349,27 @@
     "mat_path"
    ],
    "returns": [],
+   "write": []
+  },
+  "pyali.features.table_schema.expected_rows": {
+   "read": [],
+   "returns": [
+    "cells_analysis.parquet",
+    "features.parquet",
+    "spike_events.parquet"
+   ],
+   "write": []
+  },
+  "pyali.features.table_schema.expected_tables": {
+   "read": [],
+   "returns": [
+    "cells_analysis.parquet",
+    "features.parquet",
+    "pause_cell_epochs.parquet",
+    "pause_events.parquet",
+    "spike_events.parquet",
+    "stimulus_epochs.parquet"
+   ],
    "write": []
   },
   "pyali.figures.fig_cell_explorer": {
@@ -18880,23 +19041,30 @@
    "defs": [
     {
      "doc": "Write one field's tables and arrays to ``folder`` (scratch); ``fov_done.json`` is written",
-     "end": 57,
+     "end": 58,
      "kind": "function",
-     "line": 37,
+     "line": 38,
      "name": "save_fov"
     },
     {
      "doc": "True when the field's scratch folder is complete and, if ``settings`` is given, was made",
-     "end": 69,
+     "end": 70,
      "kind": "function",
-     "line": 60,
+     "line": 61,
      "name": "fov_is_done"
     },
     {
-     "doc": "Assemble a well from its fields' scratch folders (in order) into ``well_dir``.",
-     "end": 184,
+     "doc": "What a well directory holds, as plain data for :func:`pyali.features.table_schema.well_differences`.",
+     "end": 98,
      "kind": "function",
-     "line": 72,
+     "line": 73,
+     "name": "read_well_contents"
+    },
+    {
+     "doc": "Assemble a well from its fields' scratch folders (in order) into ``well_dir``.",
+     "end": 228,
+     "kind": "function",
+     "line": 101,
      "name": "write_well"
     }
    ],
@@ -18921,30 +19089,50 @@
     {
      "lazy": false,
      "line": 31,
+     "target": "pyali.features.table_schema"
+    },
+    {
+     "lazy": false,
+     "line": 32,
      "target": "pyali.output_layout.FEATURE_COMPLETE_MARKER"
     },
     {
      "lazy": false,
-     "line": 31,
+     "line": 32,
      "target": "pyali.output_layout.FEATURE_METADATA"
     },
     {
+     "lazy": false,
+     "line": 32,
+     "target": "pyali.output_layout.FEATURE_WELL_FILES"
+    },
+    {
      "lazy": true,
-     "line": 40,
+     "line": 41,
      "target": "pandas"
     },
     {
      "lazy": true,
-     "line": 77,
+     "line": 80,
      "target": "h5py"
     },
     {
      "lazy": true,
-     "line": 78,
+     "line": 81,
+     "target": "pyarrow.parquet"
+    },
+    {
+     "lazy": true,
+     "line": 118,
+     "target": "h5py"
+    },
+    {
+     "lazy": true,
+     "line": 119,
      "target": "pandas"
     }
    ],
-   "loc": 185,
+   "loc": 229,
    "path": "pyali/features/io.py"
   },
   "pyali.features.matlab_compat": {
@@ -19946,6 +20134,138 @@
    ],
    "loc": 565,
    "path": "pyali/features/table.py"
+  },
+  "pyali.features.table_schema": {
+   "defs": [
+    {
+     "doc": "A feature well that does not match the schema.",
+     "end": 16,
+     "kind": "class",
+     "line": 15,
+     "name": "SchemaError"
+    },
+    {
+     "doc": "One column of a table.",
+     "end": 28,
+     "kind": "class",
+     "line": 20,
+     "name": "Column"
+    },
+    {
+     "doc": "",
+     "end": 32,
+     "kind": "function",
+     "line": 31,
+     "name": "_columns"
+    },
+    {
+     "doc": ":data:`STEP` or :data:`RAMP`, read from an epoch name such as ``step_3``.",
+     "end": 109,
+     "kind": "function",
+     "line": 104,
+     "name": "epoch_type"
+    },
+    {
+     "doc": "Number of spike-count bins of a recording of ``n_frames`` frames.",
+     "end": 114,
+     "kind": "function",
+     "line": 112,
+     "name": "count_bins"
+    },
+    {
+     "doc": "The columns of the feature table, in order.",
+     "end": 142,
+     "kind": "function",
+     "line": 117,
+     "name": "features_columns"
+    },
+    {
+     "doc": "``{table file: columns}`` of a well recorded with ``n_frames`` frames and ``epoch_names``.",
+     "end": 150,
+     "kind": "function",
+     "line": 145,
+     "name": "expected_tables"
+    },
+    {
+     "doc": "``{array file: {dataset: (shape, dtype)}}`` of a well.",
+     "end": 158,
+     "kind": "function",
+     "line": 153,
+     "name": "expected_arrays"
+    },
+    {
+     "doc": "``{table file: rows}`` for the tables whose size the well's counts fix.",
+     "end": 163,
+     "kind": "function",
+     "line": 161,
+     "name": "expected_rows"
+    },
+    {
+     "doc": "Every difference between a table's columns and its declared ones.",
+     "end": 176,
+     "kind": "function",
+     "line": 166,
+     "name": "column_differences"
+    },
+    {
+     "doc": "Every difference between a well's files and the schema its own metadata implies.",
+     "end": 213,
+     "kind": "function",
+     "line": 179,
+     "name": "well_differences"
+    }
+   ],
+   "doc": "The schema of a feature well: which tables and arrays it holds and what each contains.",
+   "group": "core",
+   "imports": [
+    {
+     "lazy": false,
+     "line": 8,
+     "target": "__future__.annotations"
+    },
+    {
+     "lazy": false,
+     "line": 10,
+     "target": "math"
+    },
+    {
+     "lazy": false,
+     "line": 11,
+     "target": "dataclasses.dataclass"
+    },
+    {
+     "lazy": false,
+     "line": 12,
+     "target": "typing.Any"
+    },
+    {
+     "lazy": false,
+     "line": 12,
+     "target": "typing.Dict"
+    },
+    {
+     "lazy": false,
+     "line": 12,
+     "target": "typing.List"
+    },
+    {
+     "lazy": false,
+     "line": 12,
+     "target": "typing.Mapping"
+    },
+    {
+     "lazy": false,
+     "line": 12,
+     "target": "typing.Sequence"
+    },
+    {
+     "lazy": false,
+     "line": 12,
+     "target": "typing.Tuple"
+    }
+   ],
+   "loc": 214,
+   "path": "pyali/features/table_schema.py"
   },
   "pyali.figures": {
    "defs": [

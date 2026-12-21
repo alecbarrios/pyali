@@ -60,6 +60,9 @@ The protocol each field was analysed with is written to `stimulus_epochs.parquet
 
 ## 3. `features.parquet`: 280 columns
 
+The columns of every table, with their types and order, are declared in `pyali/features/table_schema.py`; a well
+that deviates is not published. The count of 280 is for a recording of 8,389 frames with four steps and two ramps.
+
 `cell_id`, `VMAP_ratio`, `weighted_brightness`, the package's 273 features, and 4 added columns.
 `<e>` is one of `step_1`, `step_2`, `step_3`, `step_4`, `ramp_1`, `ramp_2`. "nm" = normalized units
 (−ΔF/F0). A value is missing when it cannot be computed; a count is missing only for a cell with

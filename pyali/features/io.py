@@ -28,7 +28,8 @@ import os
 
 import numpy as np
 
-from pyali.output_layout import FEATURE_COMPLETE_MARKER, FEATURE_METADATA
+from pyali.features import table_schema
+from pyali.output_layout import FEATURE_COMPLETE_MARKER, FEATURE_METADATA, FEATURE_WELL_FILES
 
 FOV_TABLES = ("features", "cells_analysis", "spike_events", "pause_cell_epochs", "pause_events")
 DONE = "fov_done.json"
@@ -69,10 +70,50 @@ def fov_is_done(folder, settings=None):
         return json.load(fh).get("settings") == json.loads(json.dumps(settings))
 
 
+def read_well_contents(well_dir):
+    """What a well directory holds, as plain data for :func:`pyali.features.table_schema.well_differences`.
+
+    Returns:
+        ``tables``: ``{file: {"columns": [(name, arrow type)], "rows": n}}`` for every parquet file;
+        ``arrays``: ``{file: {dataset: (shape, dtype)}}`` for every HDF5 file.
+    """
+    import h5py
+    import pyarrow.parquet as pq
+    tables, arrays = {}, {}
+    for file_name in FEATURE_WELL_FILES:
+        path = os.path.join(well_dir, file_name)
+        if not os.path.isfile(path):
+            continue
+        if file_name.endswith(".parquet"):
+            parquet = pq.ParquetFile(path)
+            schema = parquet.schema_arrow
+            tables[file_name] = dict(columns=[(name, str(kind)) for name, kind in zip(schema.names, schema.types)],
+                                     rows=parquet.metadata.num_rows)
+        elif file_name.endswith(".h5"):
+            datasets = {}
+            with h5py.File(path, "r") as f:
+                f.visititems(lambda name, item: datasets.update({name: (tuple(item.shape), str(item.dtype))})
+                             if isinstance(item, h5py.Dataset) else None)
+            arrays[file_name] = datasets
+    return dict(tables=tables, arrays=arrays)
+
+
 def write_well(fov_folders, well_dir, metadata):
     """Assemble a well from its fields' scratch folders (in order) into ``well_dir``.
 
-    ``metadata`` is merged into ``analysis_metadata.json``. Returns that metadata dict.
+    The completion marker is written only when the well matches the schema
+    (:mod:`pyali.features.table_schema`).
+
+    Args:
+        fov_folders: the fields' scratch folders, in the order their cells are stored.
+        well_dir: the well directory to write.
+        metadata: values merged into ``analysis_metadata.json``; must hold ``settings``.
+
+    Returns:
+        The metadata written.
+
+    Raises:
+        SchemaError: when the files written do not match the schema.
     """
     import h5py
     import pandas as pd
@@ -179,6 +220,9 @@ def write_well(fov_folders, well_dir, metadata):
                 fields=dones)
     with open(os.path.join(well_dir, FEATURE_METADATA), "w") as fh:
         json.dump(meta, fh, indent=1)
+    differences = table_schema.well_differences(meta, read_well_contents(well_dir))
+    if differences:
+        raise table_schema.SchemaError(f"{well_dir} does not match the feature table schema: " + "; ".join(differences))
     with open(marker, "w") as fh:
         fh.write(f"complete\nn_cells {n_cells}\nn_fovs {len(fov_folders)}\nn_spikes {n_ev}\n")
     return meta

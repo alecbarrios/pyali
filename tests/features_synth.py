@@ -105,9 +105,13 @@ def field():
     truth["F"] = None
     rows.append(np.zeros(N_FRAMES, np.float32))
     names = list(truth)
-    cells = pd.DataFrame(dict(cell_id=[f"T_C{i + 1:04d}" for i in range(len(names))],
-                              trace_row=np.arange(len(names), dtype=np.uint32),
-                              n_spikes=np.zeros(len(names), np.uint32),
-                              weighted_brightness=np.linspace(10, 60, len(names)).astype(np.float32),
-                              source="spiking"))
+    n = len(names)
+    cells = pd.DataFrame(dict(cell_id=[f"T_C{i + 1:04d}" for i in range(n)],
+                              experiment_id="synthetic", plate=np.full(n, 1, np.uint16), well="X",
+                              fov=np.full(n, 1, np.uint16), fov_id="synthetic_P1_X_F001",
+                              fov_index=np.full(n, 1, np.uint32), local_cell_id=np.arange(1, n + 1, dtype=np.uint16),
+                              trace_row=np.arange(n, dtype=np.uint32),
+                              x_px=np.linspace(5, 50, n).astype(np.float32), y_px=np.linspace(5, 50, n).astype(np.float32),
+                              region_id=np.arange(n, dtype=np.uint32), n_spikes=np.zeros(n, np.uint32),
+                              source="spiking", weighted_brightness=np.linspace(10, 60, n).astype(np.float32)))
     return cells, np.vstack(rows), truth, names
