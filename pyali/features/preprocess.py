@@ -39,18 +39,17 @@ def exp_correct(raw, baseline_frames, cfg):
                 relative_rmse=np.full(n_cells, np.nan), model_used=np.array([""] * n_cells, dtype=object),
                 used_fallback=np.zeros(n_cells, bool), fail_reason=np.array([""] * n_cells, dtype=object),
                 max_corrected_fold=np.full(n_cells, np.nan),
-                fit_params=np.full((n_cells, 4), np.nan))        # [a, b, c, d] of the accepted fit (exp1: c, d NaN)
+                fit_params=np.full((n_cells, 4), np.nan))
     corrected = np.full(raw.shape, np.nan, dtype=np.float32)
 
     raw64 = raw.astype(np.float64)
-    filtered = mc.movmedian(raw64, cfg.median_filter_size)                 # medfilt1 'omitnan','truncate'
+    filtered = mc.movmedian(raw64, cfg.median_filter_size)
     Yb = filtered[:, bi]
 
     def fail(i, reason):
         info["fail"][i] = True
         info["fail_reason"][i] = reason
 
-    # observed baseline (lines 279-305)
     with np.errstate(invalid="ignore"):
         import warnings
         with warnings.catch_warnings():
@@ -65,7 +64,7 @@ def exp_correct(raw, baseline_frames, cfg):
         elif not (np.isfinite(center[i]) and np.isfinite(scale[i])) or scale[i] <= 0 or center[i] == 0:
             fail(i, "observed baseline has invalid scale/sign")
         elif n_valid[i] < bi.size:
-            fail(i, "baseline contains non-finite values")                 # never the case for pyali traces
+            fail(i, "baseline contains non-finite values")
         else:
             usable[i] = True
     rows = np.flatnonzero(usable)
@@ -128,7 +127,7 @@ def exp_correct(raw, baseline_frames, cfg):
             continue
         corrected[i] = corr.astype(np.float32)
         dfe = max(bi.size - n_par_i, 1)
-        rmse = float(np.sqrt(s / dfe))                                     # gof.rmse = sqrt(SSE / dfe)
+        rmse = float(np.sqrt(s / dfe))
         info["rmse"][i] = rmse
         info["relative_rmse"][i] = rmse / scale[i]
         info["used_fallback"][i] = fallback
@@ -259,7 +258,7 @@ def snr_qc(traces_nm, lowpass, highpass, baseline_frames, cfg):
     bf = np.unique(np.asarray(baseline_frames, dtype=np.int64))
     bi = bf[(bf >= 1) & (bf <= n_frames)] - 1
     edge = int(np.floor(cfg.snr_edge_exclusion_frames))
-    s0, s1 = edge, n_frames - edge                                         # frames edge+1 .. n-edge (1-based)
+    s0, s1 = edge, n_frames - edge
     if s0 >= s1:
         raise ValueError(f"movie too short for a {edge}-frame edge exclusion at both ends")
     import warnings
@@ -268,7 +267,7 @@ def snr_qc(traces_nm, lowpass, highpass, baseline_frames, cfg):
         noise = np.asarray(mc.nanstd_sample(highpass[:, bi], axis=1), dtype=np.float64)
         step_sig = np.nanmax(np.where(np.isfinite(lowpass[:, s0:s1]), lowpass[:, s0:s1], -np.inf), axis=1).astype(np.float64)
         spike_sig = np.nanmax(np.where(np.isfinite(highpass[:, s0:s1]), highpass[:, s0:s1], -np.inf), axis=1).astype(np.float64)
-    step_sig[~np.isfinite(step_sig)] = np.nan                              # max over no finite value is NaN
+    step_sig[~np.isfinite(step_sig)] = np.nan
     spike_sig[~np.isfinite(spike_sig)] = np.nan
     with np.errstate(divide="ignore", invalid="ignore"):
         snr_step = step_sig / noise

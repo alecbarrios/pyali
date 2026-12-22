@@ -15,7 +15,7 @@ which runs one ``run_pyali.py`` per video, uploads its outputs and checks them. 
 
 Stage ``features`` (starts only when every plate is complete): ``scripts/inventory_outputs.py``
 writes the master inventory of the outputs, ``scripts/featurize_plate.py`` computes the per-cell
-features of each plate into ``<out_root>/plate_<N>/<variant>/<features.folder>/Well_<well>/``, and
+features of each plate into the profile's feature folder (:mod:`pyali.output_layout`), and
 the master inventory is written again with the feature files and uploaded to
 ``<out_root>/inventory/``.
 
@@ -30,11 +30,11 @@ that pyali calls ``batch`` is the inventory's ``condition`` (``443``, ``443-30k`
 ``fov`` is the burst number. A test video has no burst number, so the tests of a well are
 numbered from ``test_fov_start`` (901, 902, ...) in time order.
 
-Settings: ``params`` lists every ``pyali.params.Params`` field and ``features.settings`` every
-``pyali.features.config.FeatureConfig`` field. A scalar that differs from the profile is passed
-on as ``--set NAME=VALUE``; the frame ranges and ``patch_size`` cannot be passed that way and must
-equal the profile. A misspelled or missing name is an error, so the config cannot drift from the
-code.
+Settings: ``params`` lists every ``pyali.params.Params`` field. A scalar that differs from the
+profile is passed on as ``--set NAME=VALUE``; the frame ranges and ``patch_size`` cannot be passed
+that way and must equal the profile. The ``features`` block is read by
+:func:`pyali.features.run_config.read_feature_settings`: its ``settings`` must equal the features
+profile. A misspelled or missing name is an error.
 
 Memory: the run is refused unless ``workers x max_fov_rss_gb + min_avail_gb`` fits in the
 machine's RAM. While it runs, a video is not started below ``min_avail_gb`` of free RAM, a video
@@ -57,34 +57,33 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(_HERE))
 sys.path.insert(0, _HERE)
 
-import run_plate                                                          # noqa: E402
-import run_pyali                                                          # noqa: E402
+import run_features as features_driver
+import run_plate
+import run_pyali
+from pyali import output_layout
+from pyali.features import run_config
+from pyali.output_layout import PlateOutputs
 
 DATE_INVENTORY = "inventory.csv"
 RUN_COLUMNS = ["run_id", "fov_name", "day", "plate", "plate_token", "well", "batch", "burst",
                "src_dir", "bin_bytes", "include", "exclude_reason", "focus"]
-MANAGED_PARAMS = {"region_workers"}          # set per video from the config's `threads`
+MANAGED_PARAMS = {"region_workers"}
 REQUIRED = ["experiment_id", "date_root", "s3_date_root", "dates", "fov_types", "test_fov_start",
             "mount", "src_root", "out_root", "variant", "scratch", "profile", "workers", "threads",
             "max_fov_rss_gb", "min_avail_gb", "kill_below_avail_gb", "focus_abs", "focus_rel",
             "run_pyali_args", "params", "features"]
-REQUIRED_FEATURES = ["profile", "folder", "jobs", "baseline", "stimulus_channel",
-                     "illumination_channel", "trigger_channel", "settings"]
 
 
 def load_config(path):
     with open(path) as f:
         config = json.load(f)
     missing = [k for k in REQUIRED if k not in config]
-    missing += [f"features.{k}" for k in REQUIRED_FEATURES if k not in config.get("features", {})]
     if missing:
         raise ValueError(f"{path}: missing {missing}")
+    run_config.read_feature_settings(config["features"])
     return config
 
 
-# --------------------------------------------------------------------------- #
-# date inventories -> run inventory
-# --------------------------------------------------------------------------- #
 def read_date_inventory(config, date):
     """Rows of ``<date>/inventory.csv``; ``date`` is a folder name under ``date_root`` or a path."""
     date_dir = date if os.path.isabs(date) else os.path.join(config["date_root"], date)
@@ -105,7 +104,7 @@ def run_rows(config, dates):
             plate = int(re.sub(r"\D", "", r["plate"]) or 0)
             if kind == "burst":
                 fov = int(r["burst"])
-            else:                                    # tests of a well: 901, 902, ... in time order
+            else:
                 n_tests[(plate, r["well"])] = n_tests.get((plate, r["well"]), 0) + 1
                 fov = config["test_fov_start"] + n_tests[(plate, r["well"])] - 1
             if r["include"].strip().lower() != "true":
@@ -134,9 +133,6 @@ def run_rows(config, dates):
     return rows
 
 
-# --------------------------------------------------------------------------- #
-# settings
-# --------------------------------------------------------------------------- #
 def _as_arg(value):
     return "none" if value is None else str(value).lower() if isinstance(value, bool) else str(value)
 
@@ -159,28 +155,10 @@ def param_overrides(config):
                                  f"with --set; change the profile in pyali/params.py")
         elif value != current:
             overrides.append(f"{name}={_as_arg(value)}")
-    run_pyali.apply_overrides(profile, overrides)        # raises on a value of the wrong type
+    run_pyali.apply_overrides(profile, overrides)
     return overrides
 
 
-def feature_overrides(config):
-    """``["name=value", ...]`` for the ``features.settings`` that differ from the features profile."""
-    from pyali.features.config import get_config
-    feat = config["features"]
-    current = get_config(feat["profile"]).as_dict()
-    current.pop("profile")
-    given = set(feat["settings"])
-    if given != set(current):
-        raise ValueError(f"features.settings do not match pyali.features.config.FeatureConfig: unknown "
-                         f"{sorted(given - set(current))}, missing {sorted(set(current) - given)}")
-    overrides = [f"{name}={_as_arg(value)}" for name, value in feat["settings"].items() if value != current[name]]
-    get_config(feat["profile"], dict(o.split("=", 1) for o in overrides))      # raises on a bad value
-    return overrides
-
-
-# --------------------------------------------------------------------------- #
-# machine: memory budget and the mount
-# --------------------------------------------------------------------------- #
 def total_ram_gb():
     with open("/proc/meminfo") as f:
         for line in f:
@@ -198,17 +176,11 @@ def memory_budget(config, total_gb=None):
 
 def ensure_mount(config, run=subprocess.run):
     """Mount ``mount.bucket`` read-only at ``mount.path`` unless it is mounted. True when it is."""
-    mount = config["mount"]
-    if not mount or os.path.ismount(mount["path"]):
+    if not config["mount"]:
         return True
-    run(["sudo", "-n", "mkdir", "-p", mount["path"]])
-    run(["sudo", "-n", "mount-s3", "--read-only", "--allow-other", mount["bucket"], mount["path"]])
-    return os.path.ismount(mount["path"])
+    return features_driver.ensure_mount(run_config.BucketMount(**config["mount"]), run)
 
 
-# --------------------------------------------------------------------------- #
-# commands
-# --------------------------------------------------------------------------- #
 def plate_command(config, plate, inventory_csv, overrides, verify_only=False):
     """The ``run_plate.py`` arguments for one plate."""
     args = ["--inventory", inventory_csv, "--plate", str(plate), "--variant", config["variant"],
@@ -228,7 +200,7 @@ def plate_command(config, plate, inventory_csv, overrides, verify_only=False):
 
 
 def master_inventory_path(config, dates):
-    name = f"inventory_{config['experiment_id']}_{'_'.join(os.path.basename(d.rstrip('/')) for d in dates)}.csv"
+    name = output_layout.inventory_file(config["experiment_id"], [os.path.basename(d.rstrip("/")) for d in dates])
     return os.path.join(config["scratch"], name)
 
 
@@ -243,26 +215,21 @@ def inventory_outputs_command(config, inventory_csv, master_csv):
             "--mount-prefix", date_root[:-len(key)]]
 
 
-def featurize_command(config, plate, master_csv, overrides):
+def featurize_command(config, plate, master_csv):
     """``featurize_plate.py`` for one plate."""
-    feat = config["features"]
-    cmd = [os.path.join(_HERE, "featurize_plate.py"), "--inventory", master_csv, "--plate", str(plate),
-           "--out", f"{config['out_root'].rstrip('/')}/plate_{plate}/{config['variant']}/{feat['folder']}",
-           "--work", os.path.join(config["scratch"], "features", f"plate_{plate}"),
-           "--jobs", str(feat["jobs"]), "--baseline", feat["baseline"], "--profile", feat["profile"],
-           "--stimulus-channel", feat["stimulus_channel"], "--trigger-channel", feat["trigger_channel"]]
-    if feat["illumination_channel"]:
-        cmd += ["--illumination-channel", feat["illumination_channel"]]
-    if config["mount"]:
-        cmd += ["--s3-mount", config["mount"]["path"]]
-    return cmd + [x for o in overrides for x in ("--set", o)]
+    features = run_config.read_feature_settings(config["features"])
+    mount_path = config["mount"]["path"] if config["mount"] else "/mnt/s3ab"
+    return [os.path.join(_HERE, "featurize_plate.py")] + features_driver.featurize_arguments(
+        features, config["out_root"], config["variant"], plate, master_csv,
+        os.path.join(config["scratch"], "features", str(plate)), mount_path)
 
 
-def print_plan(config, rows, overrides, f_overrides, stages):
+def print_plan(config, rows, overrides, stages):
     feat = config["features"]
     print(f"experiment {config['experiment_id']}, stages {stages}")
     print(f"extract: profile {config['profile']}, overrides {overrides or 'none (config params equal the profile)'}")
-    print(f"  outputs -> {config['out_root']}/plate_<N>/{config['variant']}/Well_<well>/<folder>/")
+    any_plate = PlateOutputs(config["out_root"], "<N>", config["variant"])
+    print(f"  outputs -> {any_plate.field_directory('<well>', '<folder>')}/")
     needed, total, ok = memory_budget(config)
     print(f"  memory: {config['workers']} videos x {config['max_fov_rss_gb']:g} GB limit + {config['min_avail_gb']:g} GB "
           f"reserve = {needed:g} GB of {total:.0f} GB" + ("" if ok else "  -> TOO MUCH, the run would be refused"))
@@ -272,9 +239,9 @@ def print_plan(config, rows, overrides, f_overrides, stages):
     if config["mount"]:
         state = "mounted" if os.path.ismount(config["mount"]["path"]) else "not mounted; the run mounts it"
         print(f"  mount: {config['mount']['bucket']} at {config['mount']['path']} ({state})")
-    print(f"features: profile {feat['profile']}, overrides {f_overrides or 'none'}, stimulus channel "
+    print(f"features: profile {feat['profile']}, stimulus channel "
           f"{feat['stimulus_channel']!r}, illumination channel {feat['illumination_channel']!r}, trigger channel "
-          f"{feat['trigger_channel']!r} -> plate_<N>/{config['variant']}/{feat['folder']}/")
+          f"{feat['trigger_channel']!r} -> {any_plate.features(feat['profile']).directory()}/")
     wells = {}
     for r in rows:
         wells.setdefault((r["day"], r["plate"], r["well"]), []).append(r)
@@ -289,9 +256,6 @@ def print_plan(config, rows, overrides, f_overrides, stages):
     print(f"total: {sum(r['include'] for r in rows)} videos to run, {sum(not r['include'] for r in rows)} not run")
 
 
-# --------------------------------------------------------------------------- #
-# the run
-# --------------------------------------------------------------------------- #
 def run_script(cmd):
     """Run one of the stage scripts with this interpreter; returns its exit code."""
     print("$ " + " ".join(cmd), flush=True)
@@ -302,17 +266,17 @@ def upload(path, dest):
     return subprocess.run(["aws", "s3", "cp", path, dest, "--only-show-errors"]).returncode
 
 
-def run_features(config, plates, inventory_csv, master_csv, f_overrides):
+def run_features(config, plates, inventory_csv, master_csv):
     """Master inventory -> features of each plate -> master inventory with the feature files."""
     if config["variant"] != "raw":
-        print("the features stage reads plate_<N>/raw/ only (scripts/inventory_outputs.py)")
+        print("the features stage reads the raw variant only (scripts/inventory_outputs.py)")
         return 2
     if run_script(inventory_outputs_command(config, inventory_csv, master_csv)) != 0:
         print("the extraction outputs are not complete; the features stage did not start")
         return 1
-    failed = [p for p in plates if run_script(featurize_command(config, p, master_csv, f_overrides)) != 0]
+    failed = [p for p in plates if run_script(featurize_command(config, p, master_csv)) != 0]
     rc = run_script(inventory_outputs_command(config, inventory_csv, master_csv))
-    dest = f"{config['out_root'].rstrip('/')}/inventory/{os.path.basename(master_csv)}"
+    dest = output_layout.inventory_path(config["out_root"], os.path.basename(master_csv))
     if upload(master_csv, dest) != 0:
         print(f"could not upload {master_csv} to {dest}")
         return 1
@@ -338,16 +302,15 @@ def main(argv=None):
     stages = ["extract", "features"] if a.stage == "all" else [a.stage]
     rows = run_rows(config, dates)
     overrides = param_overrides(config)
-    f_overrides = feature_overrides(config)
     plates = sorted({r["plate"] for r in rows if r["include"]})
     inventory_csv = os.path.join(config["scratch"], f"run_inventory_{config['experiment_id']}.csv")
     master_csv = master_inventory_path(config, dates)
-    print_plan(config, rows, overrides, f_overrides, stages)
+    print_plan(config, rows, overrides, stages)
     for plate in plates:
         if "extract" in stages:
             print(f"plate {plate}: run_plate.py {' '.join(plate_command(config, plate, inventory_csv, overrides, a.verify_only))}")
         if "features" in stages:
-            print(f"plate {plate}: {' '.join(featurize_command(config, plate, master_csv, f_overrides))}")
+            print(f"plate {plate}: {' '.join(featurize_command(config, plate, master_csv))}")
     if a.plan:
         return 0
 
@@ -371,13 +334,13 @@ def main(argv=None):
         w.writeheader()
         w.writerows(rows)
     if "extract" in stages:
-        for plate in plates:                          # one plate at a time; stop at the first incomplete one
+        for plate in plates:
             rc = run_plate.main(plate_command(config, plate, inventory_csv, overrides, a.verify_only))
             if rc != 0:
                 print(f"plate {plate} is not complete (exit {rc}); run the same command again to resume")
                 return rc
     if "features" in stages and not a.verify_only:
-        return run_features(config, plates, inventory_csv, master_csv, f_overrides)
+        return run_features(config, plates, inventory_csv, master_csv)
     return 0
 
 

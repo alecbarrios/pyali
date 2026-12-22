@@ -13,6 +13,7 @@ import pandas as pd
 import pytest
 
 from tests import features_synth as fs
+from pyali import output_layout
 from pyali.features import io as fio
 from pyali.features import table as tb
 from pyali.features.config import FeatureConfig
@@ -187,8 +188,8 @@ def test_well_files(result, tmp_path):
         assert fio.fov_is_done(folder) and done["baseline_windows"] == fs.STD_RANGES
         folders.append(folder)
     well = str(tmp_path / "Well_X")
-    meta = fio.write_well(folders, well, dict(analysis_version="v", well="X"))
-    assert sorted(os.listdir(well)) == sorted(fio.WELL_FILES)
+    meta = fio.write_well(folders, well, dict(analysis_version="v", well="X", settings=FeatureConfig().as_dict()))
+    assert sorted(os.listdir(well)) == sorted(output_layout.FEATURE_WELL_FILES)
     n = len(cells)
     ca = pd.read_parquet(os.path.join(well, "cells_analysis.parquet"))
     f = pd.read_parquet(os.path.join(well, "features.parquet"))

@@ -1,0 +1,5 @@
+{
+  "records": "s3://spatial-technology-platform/AB/pyali/releases",
+  "copies": "/home/jovyan/pyali_release",
+  "python": "/home/jovyan/.venvs/pyali/bin/python"
+}

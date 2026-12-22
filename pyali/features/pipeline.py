@@ -53,11 +53,9 @@ def featurize_traces(cells, traces, protocol, cfg=None, keep_intermediates=False
     ``drift_slope_per_sec``, ``drift_intercept``). The tables and arrays are the same either way.
     """
     cfg = cfg or FeatureConfig()
-    # One BLAS thread: the exponential fit's matrix products round differently with the thread
-    # count, which moves a few cells' fits by ~1e-6. Pinned, a field gives the same bytes everywhere.
     try:
         from threadpoolctl import threadpool_limits
-    except ImportError:                                                           # pragma: no cover
+    except ImportError:
         return _featurize_traces(cells, traces, protocol, cfg, keep_intermediates)
     with threadpool_limits(limits=1):
         return _featurize_traces(cells, traces, protocol, cfg, keep_intermediates)
@@ -71,21 +69,20 @@ def _featurize_traces(cells, traces, protocol, cfg, keep_intermediates=False):
     cell_id = cells["cell_id"].astype(str).to_numpy()
     bf = protocol.baseline_frames
 
-    corrected, exp_info = pp.exp_correct(traces, bf, cfg)                         # E:580
-    nm_pre, norm_info = pp.flip_norm(corrected, bf)                               # E:592
+    corrected, exp_info = pp.exp_correct(traces, bf, cfg)
+    nm_pre, norm_info = pp.flip_norm(corrected, bf)
     del corrected
-    nm, drift_info = pp.residual_drift(nm_pre, protocol, cfg)                     # E:604
+    nm, drift_info = pp.residual_drift(nm_pre, protocol, cfg)
     del nm_pre
     low, high = pp.split_bands(nm, cfg)
-    snr = pp.snr_qc(nm, low, high, bf, cfg)                                       # E:625
-    valid_pre = ~exp_info["fail"] & ~norm_info["fail"] & ~drift_info["fail"] & ~snr["abnormal"]   # E:661
-    kernel, sta = sta_kernel(high, bf, valid_pre, cfg)                            # E:673
-    fx = extract_features(nm, low, high, kernel, protocol, cfg, keep_conv=keep_intermediates)   # E:693
+    snr = pp.snr_qc(nm, low, high, bf, cfg)
+    valid_pre = ~exp_info["fail"] & ~norm_info["fail"] & ~drift_info["fail"] & ~snr["abnormal"]
+    kernel, sta = sta_kernel(high, bf, valid_pre, cfg)
+    fx = extract_features(nm, low, high, kernel, protocol, cfg, keep_conv=keep_intermediates)
     fq = fx["qc"]
 
-    # ---- cells_analysis (E:731-869, save_spike_tables_v26.m:53-55) ---- #
     ca = cells.copy()
-    if "n_spikes" in ca.columns:                                                  # the package overwrites it
+    if "n_spikes" in ca.columns:
         ca = ca.rename(columns={"n_spikes": "n_spikes_pyali"})
     f32 = np.float32
     ca["SNR_step"] = snr["step"].astype(f32)
@@ -104,14 +101,14 @@ def _featurize_traces(cells, traces, protocol, cfg, keep_intermediates=False):
     ca["STA_valid_spike_count"] = sta["valid_spike_count"].astype(np.uint16)
     ca["STA_onset_available"] = sta["onset_available"]
     ca["STA_onset_used_fallback"] = sta["onset_used_fallback"]
-    ca["kernel_source"] = np.asarray(sta["kernel_source"], dtype=object)         # not in the package
+    ca["kernel_source"] = np.asarray(sta["kernel_source"], dtype=object)
     ca["individual_onset_fail_count"] = fq["individual_onset_fail_count"].astype(np.uint16)
     ca["AHP_truncated_by_next_spike_count"] = fq["AHP_truncated_by_next_spike_count"].astype(np.uint16)
     ca["AHP_unavailable_close_spike_count"] = fq["AHP_unavailable_close_spike_count"].astype(np.uint16)
     qcols = dict(
         qc_exp_fit_fail=exp_info["fail"], qc_normalization_fail=norm_info["fail"],
         qc_residual_drift_fail=drift_info["fail"],
-        qc_VMAP_ratio_fail=np.ones(n_cells, bool),              # no VMAP reference frames in these movies
+        qc_VMAP_ratio_fail=np.ones(n_cells, bool),
         qc_low_step_SNR=snr["fail_low_step"], qc_low_spike_SNR=snr["fail_low_spike"],
         qc_extreme_step_SNR=snr["fail_extreme_step"], qc_extreme_spike_SNR=snr["fail_extreme_spike"],
         qc_extreme_noise_std=snr["fail_extreme_noise"], qc_abnormal_SNR=snr["abnormal"],
@@ -121,17 +118,16 @@ def _featurize_traces(cells, traces, protocol, cfg, keep_intermediates=False):
     for k, v in qcols.items():
         ca[k] = np.asarray(v, bool)
     ca["qc_pass"] = (~ca["qc_exp_fit_fail"] & ~ca["qc_normalization_fail"] & ~ca["qc_residual_drift_fail"]
-                     & ~ca["qc_abnormal_SNR"] & ~ca["qc_analysis_fail"])              # E:824
+                     & ~ca["qc_abnormal_SNR"] & ~ca["qc_analysis_fail"])
     counts = np.bincount(fx["spikes"]["cell"], minlength=n_cells).astype(np.uint32)
     ca["n_spikes"] = counts
 
-    # ---- features (E:875-919) ---- #
     feat = {"cell_id": cell_id, "VMAP_ratio": np.full(n_cells, np.nan, f32),
             "weighted_brightness": (cells["weighted_brightness"].to_numpy().astype(f32)
                                     if "weighted_brightness" in cells.columns else np.full(n_cells, np.nan, f32))}
     valid_cell = fx["valid_cell"]
     for name, col in fx["columns"].items():
-        if name in fx["count_columns"]:                     # missing, not zero, for invalid cells
+        if name in fx["count_columns"]:
             feat[name] = pd.array(np.where(valid_cell, col, 0), dtype="UInt16")
             feat[name][~valid_cell] = pd.NA
         else:
@@ -140,7 +136,6 @@ def _featurize_traces(cells, traces, protocol, cfg, keep_intermediates=False):
         feat[name] = np.asarray(col, np.float64)
     features = pd.DataFrame(feat)
 
-    # ---- spike events (save_spike_tables_v26.m:84-107) ---- #
     sp = fx["spikes"]
     ev = {"cell_id": cell_id[sp["cell"]] if len(sp["cell"]) else np.zeros(0, dtype=object)}
     idx_in_cell = np.zeros(len(sp["cell"]), np.uint32)
@@ -189,13 +184,17 @@ def featurize_fov(results_dir, output_data_mat, cfg=None, protocol_hook=None, ke
                   channels=None):
     """Featurize one pyali output folder with the stimulus recorded in ``output_data_mat``.
 
-    ``channels`` names the DAQ channels of the recording: a dict with any of ``stim_channel``,
-    ``trigger_channel`` and ``illumination_channel`` (:func:`pyali.features.stimulus.frame_stimulus`;
-    default: the 443screen2 names).
+    Args:
+        results_dir: the field's pyali output folder.
+        output_data_mat: the field's ``output_data.mat``.
+        cfg: a :class:`pyali.features.config.FeatureConfig`; default: the package profile.
+        protocol_hook: optional function mapping the field's protocol to the one to analyse with.
+        keep_intermediates: passed to :func:`featurize_traces`.
+        channels: DAQ channel names, a dict with any of ``stim_channel``, ``trigger_channel`` and
+            ``illumination_channel`` (:func:`pyali.features.stimulus.frame_stimulus`).
 
-    ``protocol_hook`` (optional) maps the field's protocol to the one to analyse with; it exists
-    for the baseline-window comparison and is not used in production. Returns the
-    :func:`featurize_traces` dict plus ``protocol`` and ``fov_metadata``.
+    Returns:
+        The :func:`featurize_traces` dict plus ``protocol`` and ``fov_metadata``.
     """
     t0 = time.time()
     cells, traces, meta = read_fov(results_dir)

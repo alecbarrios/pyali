@@ -20,11 +20,12 @@ existing column and row as it is and appends, per row:
 * ``pyali_git, profile, ws_percentile, n_frames_analyzed, n_cells`` from ``fov_metadata.json``;
 * ``focus_well_median, suspect_defocus`` from ``_runs/focus_report.csv``, which also fills the
   inventory's own ``focus`` column;
-* ``features_status`` (``done`` / ``not run``), ``features_s3_dir`` and one column per feature
+* ``features_status`` (``done`` / ``left out`` / ``not run``), ``features_s3_dir`` and one column per feature
   file (``features_parquet`` ...), for the per-cell features of ``scripts/featurize_plate.py`` in
   ``<out-root>/plate_<N>/raw/TraceAnalysis/Well_<well>/``. These files hold a whole well, so a
   well's rows share the same paths; a row is ``done`` when its well is complete and the well's
-  ``analysis_metadata.json`` lists the field. ``features_git`` is the commit that made them and
+  ``analysis_metadata.json`` lists the field, and ``left out`` (its other feature columns blank)
+  when that file names the field in ``fields_left_out``. ``features_git`` is the commit that made them and
   ``features_profile`` the settings profile (``package`` = the MATLAB package's settings).
   A second feature run kept next to the first, in ``TraceAnalysis_<name>/``, gets the same set
   of columns under the prefix ``features_<name>_`` (e.g. ``features_443screen2_v1_parquet``).
@@ -42,6 +43,16 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from pyali import output_layout
+from pyali.output_layout import (EXTRACTION_METADATA, FEATURE_COMPLETE_MARKER, FEATURE_METADATA, FOV_INDEX,
+                                 PACKAGE_PROFILE, PlateOutputs)
+from pyali.output_layout import INVENTORY_FEATURES_DONE as FEATURES_DONE
+from pyali.output_layout import INVENTORY_FEATURES_INCOMPLETE as FEATURES_INCOMPLETE
+from pyali.output_layout import INVENTORY_FEATURES_LEFT_OUT as FEATURES_LEFT_OUT
+from pyali.output_layout import INVENTORY_FEATURES_NOT_RUN as FEATURES_NOT_RUN
+
 RAW_FILES = (("raw_frames_bin", "frames1.bin"), ("raw_dropped_frames_txt", "frames1_dropped_frames.txt"),
              ("raw_output_data_mat", "output_data.mat"))
 OUT_FILES = (("out_cells_parquet", "cells.parquet"), ("out_cells_csv", "cells.csv"),
@@ -53,7 +64,7 @@ FEATURE_FILES = (("parquet", "features.parquet"), ("cells_analysis_parquet", "ce
                  ("pause_cell_epochs_parquet", "pause_cell_epochs.parquet"),
                  ("pause_events_parquet", "pause_events.parquet"), ("processed_signals_h5", "processed_signals.h5"),
                  ("stimulus_epochs_parquet", "stimulus_epochs.parquet"), ("metadata_json", "analysis_metadata.json"))
-FEATURE_DIR, FEATURE_MARKER = "TraceAnalysis", "analysis_complete.txt"
+FEATURE_DIR = output_layout.feature_folder(PACKAGE_PROFILE)
 BASE_COLS = (["raw_s3_dir"] + [c for c, _ in RAW_FILES] + ["fov", "fov_index", "fov_id", "pyali_status", "out_s3_dir"]
              + [c for c, _ in OUT_FILES] + list(META_COLS) + ["focus_well_median", "suspect_defocus"])
 
@@ -61,7 +72,7 @@ BASE_COLS = (["raw_s3_dir"] + [c for c, _ in RAW_FILES] + ["fov", "fov_index", "
 def feature_prefix(folder):
     """Column prefix of a feature folder: ``features`` for ``TraceAnalysis``, ``features_<name>``
     for ``TraceAnalysis_<name>``."""
-    return "features" if folder == FEATURE_DIR else "features_" + folder[len(FEATURE_DIR) + 1:]
+    return output_layout.inventory_feature_column_prefix(output_layout.feature_profile(folder))
 
 
 def feature_cols(folder=FEATURE_DIR):
@@ -70,12 +81,17 @@ def feature_cols(folder=FEATURE_DIR):
 
 
 def feature_folders(outs, out_key):
-    """Feature folders present under ``<out_key>plate_*/raw/``: ``TraceAnalysis`` first (always
-    listed, so its columns exist even before any feature run), then ``TraceAnalysis_<name>``."""
-    import re
-    pat = re.compile(re.escape(out_key) + r"plate_[^/]+/" + VARIANT + r"/(" + FEATURE_DIR + r"(?:_[^/]+)?)/Well_")
-    found = {m.group(1) for m in (pat.match(k) for k in outs) if m}
+    """Feature folders present in the listing: the package profile's folder first (always listed,
+    so its columns exist even before any feature run), then the other profiles' folders."""
+    found = {output_layout.feature_folder(o.profile) for o in parsed_outputs(outs, out_key).values()
+             if o.kind == "feature_file" and o.variant == VARIANT}
     return [FEATURE_DIR] + sorted(found - {FEATURE_DIR})
+
+
+def parsed_outputs(outs, out_key):
+    """``{key: ParsedOutput}`` for the keys of ``outs`` that are in the output layout."""
+    parsed = {k: output_layout.parse_output_key(k[len(out_key):]) for k in outs if k.startswith(out_key)}
+    return {k: o for k, o in parsed.items() if o is not None}
 
 
 FEATURE_COLS = feature_cols()
@@ -102,7 +118,8 @@ def s3_listing(prefix):
 
 def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, out_key, feature_meta=None):
     """The inventory with ``NEW_COLS`` appended (and ``focus`` filled). All inputs are plain
-    data, so this is testable without S3.
+    data, so this is testable without S3. Rows of a well that share a folder name are matched to
+    ``fov_index`` by ``include`` and then by their order within the well.
 
     ``inv``: the inventory, every column a string. ``raw`` / ``outs``: ``{key: bytes}`` listings.
     ``fov_index``: the wells' ``fov_index.csv`` rows with a ``run_id`` column. ``meta``:
@@ -120,9 +137,6 @@ def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, ou
     for col, f in RAW_FILES:
         m[col] = [bk + k + "/" + f if (k + "/" + f) in raw else "" for k in key]
 
-    # Identity. A well can hold two rows with the same folder name (a nested duplicate copy of
-    # an acquisition); they are told apart by ``include`` and then by order, since ``fov_index``
-    # follows the inventory's row order within the well.
     keys = ["run_id", "fov_name", "include"]
     fi = fov_index[keys + ["fov", "fov_index", "fov_id"]].copy()
     fi = fi.assign(_i=fi.fov_index.astype(int)).sort_values(["run_id", "_i"]).drop(columns=["_i"]).reset_index(drop=True)
@@ -139,7 +153,7 @@ def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, ou
         if md is None:
             d["pyali_status"] = "not run (excluded)" if r.include != "True" else "MISSING"
         else:
-            od = f"{out_key}plate_{r.plate}/{VARIANT}/Well_{r.well}/{r.fov_name}/"
+            od = PlateOutputs(out_key, r.plate, VARIANT).field_directory(r.well, r.fov_name) + "/"
             complete = all(outs.get(od + f, 0) > 0 for _, f in OUT_FILES)
             d["pyali_status"] = "done" if complete else "INCOMPLETE"
             d["out_s3_dir"] = bk + od
@@ -160,26 +174,29 @@ def add_columns(inv, raw, outs, fov_index, meta, focus, bucket, mount_prefix, ou
         m.loc[m.include != "True", c] = ""
     m["focus"] = m["_focus"]
 
-    # per-cell features: one folder per well and feature run (scripts/featurize_plate.py)
     feature_meta = feature_meta or {}
     folders = feature_folders(outs, out_key)
     for folder in folders:
         p = feature_prefix(folder)
+        profile = output_layout.feature_profile(folder)
         cols = feature_cols(folder)
         frows = []
         for r in m.itertuples():
             d = {c: "" for c in cols}
-            d[f"{p}_status"] = "not run"
+            d[f"{p}_status"] = FEATURES_NOT_RUN
             fm = feature_meta.get((folder, r.plate, r.well))
-            wd = f"{out_key}plate_{r.plate}/{VARIANT}/{folder}/Well_{r.well}/"
-            if (fm is not None and r.include == "True" and outs.get(wd + FEATURE_MARKER, 0) > 0
-                    and r.fov_name in {f["fov_name"] for f in fm.get("fields", [])}):
-                d[f"{p}_status"] = "done" if all(outs.get(wd + f, 0) > 0 for _, f in FEATURE_FILES) else "INCOMPLETE"
+            wd = PlateOutputs(out_key, r.plate, VARIANT).features(profile).well_directory(r.well) + "/"
+            well_complete = fm is not None and r.include == "True" and outs.get(wd + FEATURE_COMPLETE_MARKER, 0) > 0
+            if well_complete and r.fov_name in {f["fov_name"] for f in fm.get("fields_left_out", [])}:
+                d[f"{p}_status"] = FEATURES_LEFT_OUT
+            elif well_complete and r.fov_name in {f["fov_name"] for f in fm.get("fields", [])}:
+                d[f"{p}_status"] = (FEATURES_DONE if all(outs.get(wd + f, 0) > 0 for _, f in FEATURE_FILES)
+                                    else FEATURES_INCOMPLETE)
                 d[f"{p}_s3_dir"] = bk + wd
                 for c, f in FEATURE_FILES:
                     d[f"{p}_{c}"] = bk + wd + f if (wd + f) in outs else ""
                 d[f"{p}_git"] = fm.get("pyali_features_git", "")
-                d[f"{p}_profile"] = fm.get("profile", "package")          # runs before profiles existed
+                d[f"{p}_profile"] = fm.get("profile", PACKAGE_PROFILE)
             frows.append(d)
         for c in cols:
             m[c] = [d[c] for d in frows]
@@ -214,9 +231,10 @@ def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key, feature_m
     vals = [v for c in cols for v in master[c] if v]
     missing = sum(v not in known for v in vals)
     line(f"file paths written: {len(vals)}; not on S3: {missing}", missing == 0)
-    well_objs = {bk + k for k in outs if f"/{VARIANT}/Well_" in k}
+    parsed = parsed_outputs(outs, out_key)
+    well_objs = {bk + k for k, o in parsed.items() if o.kind == "extraction_file" and o.variant == VARIANT}
     listed = set(master[[c for c, _ in OUT_FILES]].values.ravel())
-    line(f"output objects under plate_*/{VARIANT}/Well_*: {len(well_objs)}; in the inventory: {len(well_objs & listed)}",
+    line(f"extraction objects of variant {VARIANT}: {len(well_objs)}; in the inventory: {len(well_objs & listed)}",
          well_objs <= listed)
     frames = {bk + k for k in raw if k.endswith("/frames1.bin")}
     line(f"frames1.bin objects in the listed day folders: {len(frames)}; in the inventory: "
@@ -244,28 +262,33 @@ def check(inv, master, raw, outs, meta, bucket, mount_prefix, out_key, feature_m
         fst = master[f"{p}_status"].value_counts().to_dict()
         prof = sorted(set(master[f"{p}_profile"]) - {""})
         line(f"{folder}: status {fst}; profile {prof}; commit {sorted({g[:7] for g in master[f'{p}_git'] if g})}",
-             "INCOMPLETE" not in fst)
+             FEATURES_INCOMPLETE not in fst)
     for (folder, plate, well), fm in sorted((feature_meta or {}).items()):
         p = feature_prefix(folder)
         rows = master[(master.plate == plate) & (master.well == well)]
-        fdone = rows[rows[f"{p}_status"] == "done"]
+        fdone = rows[rows[f"{p}_status"] == FEATURES_DONE]
+        n_left_out = int((rows[f"{p}_status"] == FEATURES_LEFT_OUT).sum())
         n_cells = int(fdone.n_cells.astype(int).sum()) if len(fdone) else 0
-        ok = (len(fdone) == int((rows.pyali_status == "done").sum()) == int(fm.get("n_fovs", -1))
+        ok = (len(fdone) + n_left_out == int((rows.pyali_status == "done").sum())
+              and len(fdone) == int(fm.get("n_fovs", -1)) and n_left_out == len(fm.get("fields_left_out", []))
               and n_cells == int(fm.get("n_cells", -1)))
-        line(f"{folder} plate {plate} well {well}: {len(fdone)} fields, {n_cells} cells "
-             f"(metadata: {fm.get('n_fovs')} fields, {fm.get('n_cells')} cells)", ok)
-    feat_objs = {bk + k for k in outs if any(f"/{VARIANT}/{fd}/Well_" in k for fd in folders)
-                 and not k.endswith("/" + FEATURE_MARKER)}
+        line(f"{folder} plate {plate} well {well}: {len(fdone)} fields, {n_left_out} left out, {n_cells} cells "
+             f"(metadata: {fm.get('n_fovs')} fields, {len(fm.get('fields_left_out', []))} left out, "
+             f"{fm.get('n_cells')} cells)", ok)
+    feat_objs = {bk + k for k, o in parsed.items() if o.kind == "feature_file" and o.variant == VARIANT
+                 and o.file != FEATURE_COMPLETE_MARKER}
     flisted = set(master[fcols].values.ravel())
-    line(f"feature objects under plate_*/{VARIANT}/TraceAnalysis*/Well_*: {len(feat_objs)}; in the inventory: "
+    line(f"feature objects of variant {VARIANT}: {len(feat_objs)}; in the inventory: "
          f"{len(feat_objs & flisted)}", feat_objs <= flisted)
+    outside = sorted(k for k in outs if k not in parsed)
+    line(f"objects outside the output layout (pyali.output_layout): {len(outside)} {outside[:5]}", not outside)
     return bad
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--inventory", required=True, help="the inventory CSV (local path or s3:// URI)")
-    ap.add_argument("--out-root", required=True, help="s3:// URI of analysis_outputs (holds plate_<N>/raw/)")
+    ap.add_argument("--out-root", required=True, help="s3:// URI of the analysis_outputs root")
     ap.add_argument("--out", required=True, help="local path of the CSV to write")
     ap.add_argument("--mount-prefix", default="/home/jovyan/spatial-technology-platform/",
                     help="the local mount prefix that src_dir values start with; it stands for s3://<bucket>/")
@@ -286,30 +309,38 @@ def main(argv=None):
     inv = pd.read_csv(inv_path, dtype=str, keep_default_na=False)
 
     key = inv.src_dir.str.replace(a.mount_prefix, "", regex=False)
-    day_prefixes = sorted({"/".join(k.split("/")[:2]) for k in key})          # e.g. AB/20260715
+    day_prefixes = sorted({"/".join(k.split("/")[:2]) for k in key})
     raw = {}
     for p in day_prefixes:
         raw.update(s3_listing(f"s3://{bucket}/{p}"))
     plates = sorted(p for p in inv.plate.unique() if p not in ("", "0"))
     outs, fi, fr, meta, feature_meta = {}, [], [], {}, {}
     for p in plates:
-        src = f"{a.out_root.rstrip('/')}/plate_{p}/{VARIANT}"
-        outs.update(s3_listing(src))
-        dest = os.path.join(work, f"plate_{p}")
-        sh(["aws", "s3", "cp", src + "/", dest, "--recursive", "--only-show-errors", "--exclude", "*",
-            "--include", "Well_*/*/fov_metadata.json", "--include", "_runs/focus_report.csv",
-            "--include", "_runs/*/fov_index.csv", "--include", f"{FEATURE_DIR}*/Well_*/analysis_metadata.json"])
-        for f in glob.glob(os.path.join(dest, FEATURE_DIR + "*", "Well_*", "analysis_metadata.json")):
-            parts = f.split(os.sep)
-            with open(f) as fh:
-                feature_meta[(parts[-3], p, parts[-2][5:])] = json.load(fh)
-        for f in glob.glob(os.path.join(dest, "_runs", "*", "fov_index.csv")):
-            fi.append(pd.read_csv(f, dtype=str, keep_default_na=False).assign(run_id=os.path.basename(os.path.dirname(f))))
-        fr.append(pd.read_csv(os.path.join(dest, "_runs", "focus_report.csv"), dtype=str, keep_default_na=False).assign(plate=p))
-        for f in glob.glob(os.path.join(dest, "Well_*", "*", "fov_metadata.json")):
-            well, name = f.split(os.sep)[-3][5:], f.split(os.sep)[-2]
-            with open(f) as fh:
-                meta[(p, well, name)] = json.load(fh)
+        published = PlateOutputs(a.out_root, p, VARIANT)
+        mirror = PlateOutputs(work, p, VARIANT)
+        outs.update(s3_listing(published.directory()))
+        any_value = PlateOutputs("", p, VARIANT)
+        records = [any_value.extraction_file("*", "*", EXTRACTION_METADATA), any_value.focus_report(),
+                   any_value.well_run_record("*", FOV_INDEX)]
+        includes = [output_layout.relative_key(any_value.directory(), r) for r in records]
+        includes.append(output_layout.feature_folder(PACKAGE_PROFILE) + "*/" + output_layout.relative_key(
+            any_value.features(PACKAGE_PROFILE).directory(),
+            any_value.features(PACKAGE_PROFILE).well_file("*", FEATURE_METADATA)))
+        sh(["aws", "s3", "cp", published.directory() + "/", mirror.directory(), "--recursive", "--only-show-errors",
+            "--exclude", "*"] + [x for pattern in includes for x in ("--include", pattern)])
+        fr.append(pd.read_csv(mirror.focus_report(), dtype=str, keep_default_na=False).assign(plate=p))
+        for f in sorted(glob.glob(os.path.join(mirror.directory(), "**", "*"), recursive=True)):
+            o = output_layout.parse_output_key(output_layout.relative_key(work, f)) if os.path.isfile(f) else None
+            if o is None:
+                continue
+            if o.kind == "feature_file" and o.file == FEATURE_METADATA:
+                with open(f) as fh:
+                    feature_meta[(output_layout.feature_folder(o.profile), p, o.well)] = json.load(fh)
+            elif o.kind == "well_run_record" and o.file == FOV_INDEX:
+                fi.append(pd.read_csv(f, dtype=str, keep_default_na=False).assign(run_id=o.run_id))
+            elif o.kind == "extraction_file" and o.file == EXTRACTION_METADATA:
+                with open(f) as fh:
+                    meta[(p, o.well, o.field)] = json.load(fh)
     print(f"[inventory] {len(inv)} rows, plates {plates}; {len(raw)} raw objects, {len(outs)} output objects, "
           f"{len(meta)} metadata files, {len(feature_meta)} wells with features")
 

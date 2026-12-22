@@ -11,8 +11,7 @@ waveforms the DAQ played at ``global_props.rate`` (100 kHz) in ``buffered_tasks(
 * ``'Cam Trigger'`` (digital out) -- one pulse per camera frame (external trigger).
 
 The channel names are arguments (``stim_channel``, ``trigger_channel``,
-``illumination_channel``), set per experiment by ``scripts/featurize_plate.py``; the defaults
-are the 443screen2 names.
+``illumination_channel``), set per experiment by ``scripts/featurize_plate.py``.
 
 Frame k starts at the k-th rising edge of ``'Cam Trigger'`` and integrates for the camera's
 ``exposuretime``. For each frame this gives the fraction of the exposure during which the
@@ -20,7 +19,6 @@ stimulus command is > 0 and the mean command voltage; a frame is *stimulus-on* w
 fraction is >= 0.5. Epochs are the runs of stimulus-on frames.
 
 This is the recorded protocol of each field: nothing about the stimulus is assumed in code.
-(First written as ``tune/shared/burst45_A2_C3_stimulus_metadata/stimulus_from_output_data.py``.)
 """
 import numpy as np
 
@@ -42,9 +40,9 @@ def read_daq(mat_path):
         rate = float(daq["global_props"]["rate"][()].ravel()[0])
         exposure_s = float(cam["exposuretime"][()].ravel()[0])
         channels = {}
-        for ref in daq["buffered_tasks"]["channels"][()].ravel():           # one entry per task
+        for ref in daq["buffered_tasks"]["channels"][()].ravel():
             g = f[ref]
-            if g["name"].dtype == object:                                   # several channels in a task
+            if g["name"].dtype == object:
                 names = [_str(f[r]) for r in g["name"][()].ravel()]
                 data = [f[r][()].ravel() for r in g["data"][()].ravel()]
             else:
@@ -73,7 +71,7 @@ def frames_from_channels(channels, rate, exposure_s, stim_channel=STIM_CHANNEL,
     stim = np.asarray(channels[stim_channel], dtype=np.float64)
     n = int(round(exposure_s * rate))
     idx = starts[:, None] + np.arange(n)[None, :]
-    win = stim[np.minimum(idx, stim.size - 1)]                              # (frames, exposure samples)
+    win = stim[np.minimum(idx, stim.size - 1)]
     on_fraction = (win > 0).mean(axis=1)
     fps = rate / float(np.median(np.diff(starts))) if starts.size > 1 else float("nan")
     out = dict(on=on_fraction >= 0.5, on_fraction=on_fraction, command_v=win.mean(axis=1),

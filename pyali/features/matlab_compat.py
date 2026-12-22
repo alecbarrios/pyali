@@ -1,19 +1,15 @@
 """Equivalents of the MATLAB functions the package relies on, with MATLAB's edge rules.
 
-Each function states the MATLAB behaviour it reproduces. None of this could be compared with
-MATLAB itself (no licence on the machine that ran the port); the rules are those of MATLAB's
-documentation and of its shipped ``findpeaks.m``, and each is unit-tested on hand-computed cases.
-The one behaviour taken from documentation alone with no independent check is the width of the
-``smoothdata(...,'gaussian')`` window (:func:`smoothdata_gaussian`).
+Each function states the MATLAB behaviour it reproduces. The rules are those of MATLAB's
+documentation and of its shipped ``findpeaks.m``; each is unit-tested on hand-computed cases.
+The width of the ``smoothdata(...,'gaussian')`` window (:func:`smoothdata_gaussian`) follows the
+documentation alone.
 """
 import numpy as np
 
 from ..utils import findpeaks as _local_maxima
 
 
-# --------------------------------------------------------------------------- #
-# moving median
-# --------------------------------------------------------------------------- #
 def movmedian(x, k, chunk_rows=32):
     """``movmedian(x, k, 2, 'omitnan')`` along the last axis.
 
@@ -35,7 +31,7 @@ def movmedian(x, k, chunk_rows=32):
     n, T = a.shape
     out = np.full((n, T), np.nan, dtype=out_dtype)
     k = int(k)
-    back, fwd = k // 2, (k + 1) // 2 - 1                # samples before / after the current one
+    back, fwd = k // 2, (k + 1) // 2 - 1
     if k <= 1 or T == 0:
         out[:] = a
         return out[0] if one_d else out
@@ -43,20 +39,20 @@ def movmedian(x, k, chunk_rows=32):
     rows = np.flatnonzero(finite)
     if T >= k:
         from numpy.lib.stride_tricks import sliding_window_view
-        lo, hi = back, T - fwd                           # samples whose window is complete: [lo, hi)
+        lo, hi = back, T - fwd
         for c0 in range(0, rows.size, chunk_rows):
             r = rows[c0:c0 + chunk_rows]
             block = a[r]
-            w = sliding_window_view(block, k, axis=1)    # w[:, j] = block[:, j : j+k]
+            w = sliding_window_view(block, k, axis=1)
             out[r, lo:hi] = np.median(w, axis=2)
-            for i in range(0, lo):                       # left end: window 0 .. i+fwd
+            for i in range(0, lo):
                 out[r, i] = np.median(block[:, :i + fwd + 1], axis=1)
-            for i in range(hi, T):                       # right end: window i-back .. T-1
+            for i in range(hi, T):
                 out[r, i] = np.median(block[:, i - back:], axis=1)
     else:
         for r in rows:
             out[r] = [np.median(a[r, max(0, i - back):i + fwd + 1]) for i in range(T)]
-    for r in np.flatnonzero(~finite):                    # NaN-aware slow path
+    for r in np.flatnonzero(~finite):
         row = a[r].astype(np.float64)
         if not np.isfinite(row).any():
             continue
@@ -70,9 +66,6 @@ def movmedian(x, k, chunk_rows=32):
     return out[0] if one_d else out
 
 
-# --------------------------------------------------------------------------- #
-# peaks
-# --------------------------------------------------------------------------- #
 def findpeaks(x, min_height=None, min_distance=None):
     """``[~, locs] = findpeaks(x, 'MinPeakHeight', h, 'MinPeakDistance', d)``; 0-based indices.
 
@@ -103,9 +96,6 @@ def findpeaks(x, min_height=None, min_distance=None):
     return idx
 
 
-# --------------------------------------------------------------------------- #
-# filtering
-# --------------------------------------------------------------------------- #
 def imfilter_row(x, kernel):
     """``imfilter(x, kernel)`` for a row vector and an odd-length row kernel: correlation (the
     kernel is not flipped), zero padding, output the size of ``x``."""
@@ -142,16 +132,12 @@ def gradient(x):
     return np.gradient(np.asarray(x, dtype=np.float64))
 
 
-# --------------------------------------------------------------------------- #
-# exponential fits (Curve Fitting Toolbox ``fit(x, y, 'exp1' | 'exp2')``)
-# --------------------------------------------------------------------------- #
-# Rates searched for a starting point, per unit of normalised time (x runs 0..1 over the trace).
 _RATE_GRID = np.array([-80.0, -40.0, -20.0, -10.0, -5.0, -2.5, -1.2, -0.6, -0.3, -0.12, -0.04,
                        0.04, 0.12, 0.3, 0.6, 1.2, 2.5])
 
 
 def _exp_design(x, rates):
-    return np.exp(np.outer(np.asarray(x, np.float64), rates))            # (n, G)
+    return np.exp(np.outer(np.asarray(x, np.float64), rates))
 
 
 def fit_exp1_batch(x, Y):
@@ -159,9 +145,9 @@ def fit_exp1_batch(x, Y):
     with :func:`_refine`). Returns ``(params (n, 2) [a, b], sse (n,))``."""
     x = np.asarray(x, np.float64)
     Y = np.atleast_2d(np.asarray(Y, np.float64))
-    E = _exp_design(x, _RATE_GRID)                                         # (n_pts, G)
+    E = _exp_design(x, _RATE_GRID)
     ee = (E * E).sum(axis=0)
-    ey = Y @ E                                                             # (rows, G)
+    ey = Y @ E
     a = ey / ee
     sse = (Y * Y).sum(axis=1)[:, None] - a * ey
     g = np.argmin(sse, axis=1)
@@ -182,13 +168,13 @@ def fit_exp2_batch(x, Y):
     x = np.asarray(x, np.float64)
     Y = np.atleast_2d(np.asarray(Y, np.float64))
     E = _exp_design(x, _RATE_GRID)
-    G = E.T @ E                                                            # (G, G)
-    EY = Y @ E                                                             # (rows, G)
+    G = E.T @ E
+    EY = Y @ E
     i, j = np.triu_indices(_RATE_GRID.size, k=1)
     det = G[i, i] * G[j, j] - G[i, j] ** 2
     ok = det > 1e-12 * G[i, i] * G[j, j]
     i, j, det = i[ok], j[ok], det[ok]
-    a = (EY[:, i] * G[j, j] - EY[:, j] * G[i, j]) / det                    # (rows, pairs)
+    a = (EY[:, i] * G[j, j] - EY[:, j] * G[i, j]) / det
     c = (EY[:, j] * G[i, i] - EY[:, i] * G[i, j]) / det
     sse = (Y * Y).sum(axis=1)[:, None] - a * EY[:, i] - c * EY[:, j]
     g = np.argmin(sse, axis=1)
@@ -224,12 +210,12 @@ def _refine(x, Y, p0):
         best, best_sse = P[r], start_sse
         if np.all(np.isfinite(y)):
             try:
-                with np.errstate(over="ignore", invalid="ignore"):         # a trial step may overflow; it is rejected
+                with np.errstate(over="ignore", invalid="ignore"):
                     sol = least_squares(res, P[r], jac=jac, method="lm", x_scale="jac", max_nfev=200)
                 s = float(np.sum(sol.fun ** 2))
                 if np.all(np.isfinite(sol.x)) and s <= start_sse:
                     best, best_sse = sol.x, s
-            except Exception:                                              # keep the grid solution
+            except Exception:
                 pass
         P[r], sse[r] = best, best_sse
     return P, sse
@@ -255,6 +241,5 @@ def nanstd_sample(a, axis=None):
             warnings.simplefilter("ignore", RuntimeWarning)
             n = np.sum(np.isfinite(a) | np.isinf(a), axis=axis)
             s = np.nanstd(a, axis=axis, ddof=1)
-    # MATLAB: std of a single value is 0, of none is NaN
     s = np.where(n == 1, 0.0, s)
     return s if np.ndim(s) else float(s)

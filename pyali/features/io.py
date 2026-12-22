@@ -28,10 +28,10 @@ import os
 
 import numpy as np
 
+from pyali.features import table_schema
+from pyali.output_layout import FEATURE_COMPLETE_MARKER, FEATURE_METADATA, FEATURE_WELL_FILES
+
 FOV_TABLES = ("features", "cells_analysis", "spike_events", "pause_cell_epochs", "pause_events")
-WELL_FILES = ("features.parquet", "cells_analysis.parquet", "spike_events.parquet", "spike_waveforms.h5",
-              "pause_cell_epochs.parquet", "pause_events.parquet", "processed_signals.h5",
-              "stimulus_epochs.parquet", "analysis_metadata.json", "analysis_complete.txt")
 DONE = "fov_done.json"
 
 
@@ -70,15 +70,55 @@ def fov_is_done(folder, settings=None):
         return json.load(fh).get("settings") == json.loads(json.dumps(settings))
 
 
+def read_well_contents(well_dir):
+    """What a well directory holds, as plain data for :func:`pyali.features.table_schema.well_differences`.
+
+    Returns:
+        ``tables``: ``{file: {"columns": [(name, arrow type)], "rows": n}}`` for every parquet file;
+        ``arrays``: ``{file: {dataset: (shape, dtype)}}`` for every HDF5 file.
+    """
+    import h5py
+    import pyarrow.parquet as pq
+    tables, arrays = {}, {}
+    for file_name in FEATURE_WELL_FILES:
+        path = os.path.join(well_dir, file_name)
+        if not os.path.isfile(path):
+            continue
+        if file_name.endswith(".parquet"):
+            parquet = pq.ParquetFile(path)
+            schema = parquet.schema_arrow
+            tables[file_name] = dict(columns=[(name, str(kind)) for name, kind in zip(schema.names, schema.types)],
+                                     rows=parquet.metadata.num_rows)
+        elif file_name.endswith(".h5"):
+            datasets = {}
+            with h5py.File(path, "r") as f:
+                f.visititems(lambda name, item: datasets.update({name: (tuple(item.shape), str(item.dtype))})
+                             if isinstance(item, h5py.Dataset) else None)
+            arrays[file_name] = datasets
+    return dict(tables=tables, arrays=arrays)
+
+
 def write_well(fov_folders, well_dir, metadata):
     """Assemble a well from its fields' scratch folders (in order) into ``well_dir``.
 
-    ``metadata`` is merged into ``analysis_metadata.json``. Returns that metadata dict.
+    The completion marker is written only when the well matches the schema
+    (:mod:`pyali.features.table_schema`).
+
+    Args:
+        fov_folders: the fields' scratch folders, in the order their cells are stored.
+        well_dir: the well directory to write.
+        metadata: values merged into ``analysis_metadata.json``; must hold ``settings``.
+
+    Returns:
+        The metadata written.
+
+    Raises:
+        SchemaError: when the files written do not match the schema.
     """
     import h5py
     import pandas as pd
     os.makedirs(well_dir, exist_ok=True)
-    marker = os.path.join(well_dir, "analysis_complete.txt")
+    marker = os.path.join(well_dir, FEATURE_COMPLETE_MARKER)
     if os.path.isfile(marker):
         os.remove(marker)
     dones = [json.load(open(os.path.join(f, DONE))) for f in fov_folders]
@@ -97,7 +137,6 @@ def write_well(fov_folders, well_dir, metadata):
     if ca["cell_id"].duplicated().any():
         raise ValueError("duplicate cell_id within the well")
 
-    # analysis_row and the spike index range (E:415-420, save_spike_tables_v26.m:43-55)
     pos = ca.columns.get_loc("SNR_step")
     ca.insert(pos, "analysis_row", np.arange(1, n_cells + 1, dtype=np.uint32))
     ca.insert(pos + 1, "well_analysis_row", np.arange(1, n_cells + 1, dtype=np.uint32))
@@ -113,7 +152,6 @@ def write_well(fov_folders, well_dir, metadata):
         if not np.array_equal(expected, ev["cell_id"].to_numpy()):
             raise ValueError("spike events are not in cell order")
     ev["event_row"] = np.arange(1, len(ev) + 1, dtype=np.uint64)
-    # qc_* columns after the others, then the spike index columns (E:848-866, SST:53-55)
     qc_cols = [c for c in ca.columns if c.startswith("qc_")]
     tail = ["n_spikes", "spike_start_idx", "spike_end_idx"]
     ca = ca[[c for c in ca.columns if c not in qc_cols and c not in tail] + qc_cols + tail]
@@ -126,7 +164,6 @@ def write_well(fov_folders, well_dir, metadata):
     pd.concat([pd.read_parquet(os.path.join(f, "stimulus_epochs.parquet")) for f in fov_folders],
               ignore_index=True).to_parquet(os.path.join(well_dir, "stimulus_epochs.parquet"), index=False)
 
-    # spike_waveforms.h5 (SST:112-130)
     n_ev = len(ev)
     wf = os.path.join(well_dir, "spike_waveforms.h5")
     with h5py.File(wf, "w") as f:
@@ -151,7 +188,6 @@ def write_well(fov_folders, well_dir, metadata):
         f.attrs["n_spikes"] = np.uint64(n_ev)
         f.attrs["waveform_width"] = np.uint32(width)
 
-    # processed_signals.h5 (E:1048-1105)
     n_frames = {d["n_frames"] for d in dones}
     if len(n_frames) != 1:
         raise ValueError(f"fields of one well have different frame counts: {sorted(n_frames)}")
@@ -182,8 +218,11 @@ def write_well(fov_folders, well_dir, metadata):
     meta.update(n_cells=int(n_cells), n_fovs=len(fov_folders), n_spikes=int(n_ev), n_frames=int(n_frames),
                 n_qc_pass=int(ca["qc_pass"].sum()), n_distinct_stimulus_protocols=len(sigs),
                 fields=dones)
-    with open(os.path.join(well_dir, "analysis_metadata.json"), "w") as fh:
+    with open(os.path.join(well_dir, FEATURE_METADATA), "w") as fh:
         json.dump(meta, fh, indent=1)
+    differences = table_schema.well_differences(meta, read_well_contents(well_dir))
+    if differences:
+        raise table_schema.SchemaError(f"{well_dir} does not match the feature table schema: " + "; ".join(differences))
     with open(marker, "w") as fh:
         fh.write(f"complete\nn_cells {n_cells}\nn_fovs {len(fov_folders)}\nn_spikes {n_ev}\n")
     return meta

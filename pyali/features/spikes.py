@@ -31,7 +31,7 @@ def detect_ap_onset(trace, peak_idx, cfg):
     end = min(peak_idx - 1, n - 1)
     if start >= end:
         return np.nan, True, False
-    idx = np.arange(start, end + 1)                                        # 1-based
+    idx = np.arange(start, end + 1)
     seg = d1[idx - 1]
     max_d1 = np.nanmax(seg) if np.isfinite(seg).any() else np.nan
     if not np.isfinite(max_d1) or max_d1 <= 0:
@@ -138,7 +138,7 @@ def sta_kernel(highpass, baseline_frames, valid_preprocessing, cfg):
             continue
         det = np.where(np.isfinite(tr), tr, 0.0)
         det[det < cfg.sta_spike_snr_threshold * noise] = 0.0
-        spikes = mc.findpeaks(det, min_distance=cfg.sta_min_peak_distance_frames) + 1    # 1-based frames
+        spikes = mc.findpeaks(det, min_distance=cfg.sta_min_peak_distance_frames) + 1
         info["initial_spike_count"][i] = spikes.size
         if spikes.size == 0:
             info["no_spike"][i] = True

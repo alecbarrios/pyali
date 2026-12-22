@@ -137,14 +137,14 @@ checked in all 30 test videos and two bursts of each of the 25 wells, read from 
 
 | key | controls | `443screen2-2.json` |
 | --- | --- | --- |
-| `profile` | settings profile of `pyali/features/config.py`: `package` (the MATLAB package's values, 6 σ detection), `443screen2_v1` (4.5 σ) or `443screen2-2_v1` (4 σ) | `443screen2-2_v1` |
-| `folder` | output folder under `plate_<N>/<variant>/`; one folder per profile, earlier runs are kept | `TraceAnalysis_443screen2-2_v1` |
+| `profile` | settings profile of `pyali/features/config.py`: `package` (the MATLAB package's values, 6 σ detection), `443screen2_v1` (4.5 σ) or `443screen2-2_v1` (4 σ). It names the output folder (`TraceAnalysis_<profile>`, built by `pyali/output_layout.py`), so earlier runs are kept | `443screen2-2_v1` |
 | `jobs` | fields featurized at once (one CPU each) | 56 |
-| `baseline` | `pyali` = the extraction's stimulus-off windows; `package-rule` is for comparisons only | `pyali` |
+| `baseline` | `pyali` = the extraction's stimulus-off windows; the only value a config accepts | `pyali` |
 | `stimulus_channel` | DAQ channel of the blue stimulus command in `output_data.mat` | `Blue LED 488` |
 | `illumination_channel` | DAQ channel of the imaging light of the red voltage channel; checked to be in every recording and its level recorded. `null` = not read | `White LED` |
 | `trigger_channel` | DAQ channel with one pulse per camera frame | `Cam Trigger` |
-| `settings` | every field of `FeatureConfig`; a value changed here is passed as `--set` and the outputs are then labelled `<profile>+custom` | the profile's values |
+| `frames_per_recording` | frames a field must have been analysed with (the inventory's `n_frames_analyzed`). A field with another count is left out of its well: no features are computed for it, its well's `analysis_metadata.json` names it in `fields_left_out`, the master inventory lists it as `left out` and the report lists it under "Fields left out" | 8389 |
+| `settings` | every field of `FeatureConfig`; must equal the profile. A different value is a new profile in `pyali/features/config.py`, and with it a new folder | the profile's values |
 
 The 443screen2 recordings name the stimulus channel `Red LED 615`; a recording that lacks the
 configured channel fails with the list of channels it has. The stimulus epochs, their levels and
@@ -176,3 +176,80 @@ to be higher at 4 σ.
 - Per-field QC sheets (`scripts/qc_features.py`, `scripts/qc_footprints.py`) and the embedding
   and clustering of cycle G3 (`scripts/experiments/g3/`).
 - The cell-to-guide mapping (pyreg) and the population stage that depends on it.
+
+## Features of an extracted experiment: `443screen2_features.json`
+
+    python3 scripts/run_release.py features configs/443screen2_features.json --plan    # check and print; changes nothing
+    python3 scripts/run_release.py features configs/443screen2_features.json           # run; the same command resumes
+
+The driver runs only from a copy of a release (section "Releases" below), with a config of that release; started any
+other way, its preflight fails and nothing starts.
+
+Read by `scripts/run_features.py` through `pyali/features/run_config.py`. Every key below is required, no other key is
+accepted, and a value of the wrong type or outside its allowed set stops the run before anything starts. The run does
+five steps in order and stops at the first that fails: preflight, acceptance, plates, inventory, report.
+
+| Key | Value | Meaning |
+|---|---|---|
+| `experiment_id` | `443screen2` | names the master inventory, `<out_root>/inventory/inventory_443screen2.csv` |
+| `out_root` | `s3://.../AB/pyali/443screen2/analysis_outputs` | every output path is built from it by `pyali/output_layout.py` |
+| `variant` | `raw` | the extraction the features are computed from |
+| `mount` | bucket at `/mnt/s3ab` | read-only mount the inputs are read through; the run mounts it when it is not |
+| `inventory_src_prefix` | `/home/jovyan/spatial-technology-platform/` | the prefix of the inventory's `src_dir` values that stands for `s3://<bucket>/` |
+| `scratch`, `min_free_scratch_gb` | `/home/jovyan/pyali_scratch`, 100 | local scratch (`<scratch>/443screen2_features/`) and the free space a run needs |
+| `plates` | `[1, 2, 4, 5]` | plates to featurize, in order; complete wells are skipped |
+| `acceptance` | plate 3 well C3 | a published well that is recomputed first; every data file must equal the published one |
+| `features.profile` | `443screen2_v1` | settings profile of `pyali/features/config.py`; it names the folder `TraceAnalysis_443screen2_v1` |
+| `features.jobs` | 58 | fields featurized at a time |
+| `features.baseline` | `pyali` | baseline windows from the extraction's own metadata |
+| `features.*_channel` | `Red LED 615`, none, `Cam Trigger` | DAQ channels of the stimulus, the illumination (not read) and the camera trigger |
+| `features.frames_per_recording` | 8389 | frames a field must have been analysed with; a field with another count is left out of its well and recorded as such (section 4) |
+| `features.settings` | every setting of the profile | must equal the profile; a different value is a new profile, and with it a new folder |
+
+Outputs, per plate: `plate_<N>/raw/TraceAnalysis_443screen2_v1/Well_<well>/` and, in its `_runs/`,
+`featurize_run_plate_<N>.json`, `featurize_fields_plate_<N>.csv` and `featurize_plate_<N>.log`. The acceptance record is
+`plate_3/raw/TraceAnalysis_443screen2_v1/_runs/acceptance_plate_3_C3_<commit>.json`. The master inventory is replaced
+only if it did not change on S3 while it was recomputed; the previous copy goes to `inventory/_backup/`.
+
+A well gets its completion marker only when its tables and arrays match the schema declared in
+`pyali/features/table_schema.py`: the same columns, types and order, and sizes that agree with the well's own
+metadata. A new column is one line in that module.
+
+The report of the profile is `reports/features_443screen2_v1.md` with its per-well table
+`reports/features_443screen2_v1.csv`. It is rebuilt on every run from the master inventory, the wells' metadata and
+the run records on S3 (`pyali/features/run_report.py`), and is the record of what is featurized; it is never edited by
+hand.
+
+Decisions behind the values: the 4.5 sigma detection threshold of `443screen2_v1` (Alec, 2026-11-30); plates 1, 2, 4
+and 5 get the settings plate 3 was featurized with (Alec, 2026-12-21); recordings shorter than 8,389 analysed frames
+are left out (Alec, 2026-12-21; two fields: plate 2 well C3 burst 26 with 7,849 frames, plate 5 well C4 burst 22 with
+8,285).
+
+## Releases: `release.json`
+
+    python3 scripts/make_release.py "what this release changes"                         # make a release
+    python3 scripts/run_release.py features configs/443screen2_features.json [--plan]   # run the newest release
+
+A release is a commit that passed the release gate. `scripts/make_release.py`, run in a clone with nothing uncommitted,
+runs the test suite and the check of the generated architecture docs, gives the commit the next tag `release-v<N>`,
+pushes the branch and the tag to every remote, and records the release on the bucket. `scripts/run_release.py` takes
+the newest release tag of the clone it is in, requires its record on the bucket, clones that commit once to
+`<copies>/release-v<N>/pyali` with `release.json` beside it, and starts the driver there. The files of the working
+clone are never run, so every machine runs the same code and a later commit cannot change a run that has started.
+A config path given to the driver is read from the release copy, so a config change is a release too.
+
+| Key | Value | Meaning |
+|---|---|---|
+| `records` | `s3://spatial-technology-platform/AB/pyali/releases` | one record per release, `release-v<N>.json`: tag, commit, branch, message, time |
+| `copies` | `/home/jovyan/pyali_release` | local directory of the release copies |
+| `python` | `/home/jovyan/.venvs/pyali/bin/python` | interpreter that runs the release gate and the drivers |
+
+The settings a run uses are those of the release it runs. Each rule is checked at one place:
+
+| Gate | Where | What it checks |
+|---|---|---|
+| release | `scripts/make_release.py` | tests (path grammar, repository rules, schemas, configs), generated docs |
+| machine | preflight of `scripts/run_features.py` | unchanged release copy, config from the release, mount, CPUs, scratch, inputs; then the acceptance well |
+| data | `pyali/features/io.py:write_well`, `scripts/inventory_outputs.py` | a well's tables against the schema before its completion marker; the inventory checks before it replaces the one on S3 |
+
+Both scripts need the standard library only and run with any Python 3. `features` is the only driver started this way so far; `scripts/run_dates.py` is not yet.
