@@ -179,8 +179,11 @@ to be higher at 4 σ.
 
 ## Features of an extracted experiment: `443screen2_features.json`
 
-    python scripts/run_features.py configs/443screen2_features.json --plan    # check and print; changes nothing
-    python scripts/run_features.py configs/443screen2_features.json           # run; the same command resumes
+    python3 scripts/run_release.py features configs/443screen2_features.json --plan    # check and print; changes nothing
+    python3 scripts/run_release.py features configs/443screen2_features.json           # run; the same command resumes
+
+The driver runs only from a copy of a release (section "Releases" below), with a config of that release; started any
+other way, its preflight fails and nothing starts.
 
 Read by `scripts/run_features.py` through `pyali/features/run_config.py`. Every key below is required, no other key is
 accepted, and a value of the wrong type or outside its allowed set stops the run before anything starts. The run does
@@ -221,3 +224,32 @@ Decisions behind the values: the 4.5 sigma detection threshold of `443screen2_v1
 and 5 get the settings plate 3 was featurized with (Alec, 2026-12-21); recordings shorter than 8,389 analysed frames
 are left out (Alec, 2026-12-21; two fields: plate 2 well C3 burst 26 with 7,849 frames, plate 5 well C4 burst 22 with
 8,285).
+
+## Releases: `release.json`
+
+    python3 scripts/make_release.py "what this release changes"                         # make a release
+    python3 scripts/run_release.py features configs/443screen2_features.json [--plan]   # run the newest release
+
+A release is a commit that passed the release gate. `scripts/make_release.py`, run in a clone with nothing uncommitted,
+runs the test suite and the check of the generated architecture docs, gives the commit the next tag `release-v<N>`,
+pushes the branch and the tag to every remote, and records the release on the bucket. `scripts/run_release.py` takes
+the newest release tag of the clone it is in, requires its record on the bucket, clones that commit once to
+`<copies>/release-v<N>/pyali` with `release.json` beside it, and starts the driver there. The files of the working
+clone are never run, so every machine runs the same code and a later commit cannot change a run that has started.
+A config path given to the driver is read from the release copy, so a config change is a release too.
+
+| Key | Value | Meaning |
+|---|---|---|
+| `records` | `s3://spatial-technology-platform/AB/pyali/releases` | one record per release, `release-v<N>.json`: tag, commit, branch, message, time |
+| `copies` | `/home/jovyan/pyali_release` | local directory of the release copies |
+| `python` | `/home/jovyan/.venvs/pyali/bin/python` | interpreter that runs the release gate and the drivers |
+
+The settings a run uses are those of the release it runs. Each rule is checked at one place:
+
+| Gate | Where | What it checks |
+|---|---|---|
+| release | `scripts/make_release.py` | tests (path grammar, repository rules, schemas, configs), generated docs |
+| machine | preflight of `scripts/run_features.py` | unchanged release copy, config from the release, mount, CPUs, scratch, inputs; then the acceptance well |
+| data | `pyali/features/io.py:write_well`, `scripts/inventory_outputs.py` | a well's tables against the schema before its completion marker; the inventory checks before it replaces the one on S3 |
+
+Both scripts need the standard library only and run with any Python 3. `features` is the only driver started this way so far; `scripts/run_dates.py` is not yet.

@@ -6,6 +6,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 import run_features as rf
+import releases
 from pyali.features import run_config
 from pyali.output_layout import PlateOutputs
 
@@ -44,29 +45,28 @@ def test_featurize_arguments_carry_values_not_paths(tmp_path):
     assert "--out" not in args and "--set" not in args
 
 
-def test_preflight_refuses_a_dirty_commit_and_missing_inputs(tmp_path, monkeypatch):
+def test_preflight_refuses_missing_inputs_and_a_missing_mount(tmp_path, monkeypatch):
     config = _config(tmp_path)
     monkeypatch.setattr(rf.featurize_plate, "well_is_complete", lambda features, well: True)
     monkeypatch.setattr(rf.os.path, "ismount", lambda path: True)
     monkeypatch.setattr(rf.shutil, "which", lambda name: "/usr/bin/" + name)
     monkeypatch.setattr(rf.os, "cpu_count", lambda: 64)
-    checks = rf.preflight(config, COMMIT, _inventory(tmp_path), mount_expected=True)
+    checks = rf.preflight(config, _inventory(tmp_path), mount_expected=True)
     assert all(passed for _, passed, _ in checks)
 
     def failed(checks):
         return [name for name, passed, _ in checks if not passed]
-    assert failed(rf.preflight(config, COMMIT + "-dirty", _inventory(tmp_path), True)) == ["code is a clean commit"]
-    assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path, plates=(1, 2, 3, 5)), True)) == ["plate 4 inputs"]
-    assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path, mat=""), True)) == \
+    assert failed(rf.preflight(config, _inventory(tmp_path, plates=(1, 2, 3, 5)), True)) == ["plate 4 inputs"]
+    assert failed(rf.preflight(config, _inventory(tmp_path, mat=""), True)) == \
         [f"plate {p} inputs" for p in (1, 2, 4, 5)]
-    with_short = rf.preflight(config, COMMIT, _inventory(tmp_path, short_plates=(2,)), True)
+    with_short = rf.preflight(config, _inventory(tmp_path, short_plates=(2,)), True)
     assert failed(with_short) == []
     assert [detail for name, _, detail in with_short if name == "plate 2 inputs"] == \
         ["1 fields of 8389 frames, 0 without output_data.mat; 1 left out for their frame count"]
     assert rf.plate_state(config, _inventory(tmp_path, short_plates=(2,)), 2) == (["C3"], 1, 1, ["C3"])
     monkeypatch.setattr(rf.os.path, "ismount", lambda path: False)
-    assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path), mount_expected=True)) == ["bucket mount"]
-    assert failed(rf.preflight(config, COMMIT, _inventory(tmp_path), mount_expected=False)) == []
+    assert failed(rf.preflight(config, _inventory(tmp_path), mount_expected=True)) == ["bucket mount"]
+    assert failed(rf.preflight(config, _inventory(tmp_path), mount_expected=False)) == []
 
 
 def test_acceptance_that_passed_for_this_commit_and_config_is_not_repeated(tmp_path, monkeypatch):
@@ -168,12 +168,12 @@ def test_report_is_built_from_the_published_records_and_uploaded(tmp_path, monke
         return {("3", "C3"): metadata}, {}, []
     monkeypatch.setattr(rf, "s3_copy", s3_copy)
     monkeypatch.setattr(rf, "read_published_feature_records", records)
-    assert rf.publish_report(config, COMMIT) is True
+    assert rf.publish_report(config, releases.Release("release-v7", COMMIT)) is True
     report = uploads[config.out_root + "/reports/features_443screen2_v1.md"]
     table = uploads[config.out_root + "/reports/features_443screen2_v1.csv"]
     assert "**1 of 2 wells are featurized**" in report and table.splitlines()[1].startswith("3,C3,featurized,1,1,0,0,0,10,50,9,0.9000")
     monkeypatch.setattr(rf, "s3_copy", lambda source, destination: False)
-    assert rf.publish_report(config, COMMIT) is False
+    assert rf.publish_report(config, releases.Release("release-v7", COMMIT)) is False
 
 
 def test_published_records_are_read_by_their_kind(tmp_path, monkeypatch):
@@ -196,3 +196,20 @@ def test_published_records_are_read_by_their_kind(tmp_path, monkeypatch):
     metadata, runs, acceptance = rf.read_published_feature_records(config, ["3"], mirror)
     assert metadata == {("3", "C3"): dict(n_cells=1)} and runs == {"3": dict(n_fields=84)}
     assert acceptance == [dict(passed=True)]
+
+
+def test_only_an_unchanged_release_copy_with_its_own_config_passes_the_release_checks(tmp_path):
+    def failed(checks):
+        return [name for name, passed, _ in checks if not passed]
+    released = releases.Release("release-v7", COMMIT)
+    assert failed(rf.release_checks(CONFIG, COMMIT, released)) == []
+    code, config_check = "code is an unchanged release copy", "config is part of the code"
+    assert failed(rf.release_checks(CONFIG, COMMIT, None)) == [code]
+    assert failed(rf.release_checks(CONFIG, COMMIT + "-dirty", released)) == [code]
+    assert failed(rf.release_checks(CONFIG, "f" * 40, released)) == [code]
+    assert failed(rf.release_checks(CONFIG, "", None)) == [code]
+    outside = tmp_path / "443screen2_features.json"
+    outside.write_text("{}")
+    assert failed(rf.release_checks(str(outside), COMMIT, released)) == [config_check]
+    (detail,) = [d for name, _, d in rf.release_checks(CONFIG, COMMIT, None) if name == code]
+    assert "start with: python3 scripts/run_release.py features <config>" in detail

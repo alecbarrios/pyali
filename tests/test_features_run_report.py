@@ -35,7 +35,7 @@ def _wells():
 
 
 def _render(wells=None, runs=RUNS, acceptance=ACCEPTANCE):
-    return run_report.render_report("443screen2", ROOT, "raw", PROFILE, "2939e7042d43" + "0" * 52, "7c097e66b38f",
+    return run_report.render_report("443screen2", ROOT, "raw", PROFILE, "2939e7042d43" + "0" * 52, "release-v7", "7c097e66b38f",
                                     _wells() if wells is None else wells, runs, acceptance)
 
 
@@ -112,3 +112,9 @@ def test_a_well_with_a_left_out_field_is_featurized_and_the_field_is_listed():
     assert "| 3 | C3 | `short` | 7,849 | 8,389 |" in text
     unlisted = run_report.well_reports([_row("3", "C3", "a"), _row("3", "C3", "short", features="not run")], metadata, PROFILE)
     assert not unlisted[0].complete()
+
+
+def test_report_names_its_release_and_says_the_run_table_is_the_last_run():
+    text = _render()
+    assert "of release `release-v7` (commit `7c097e6`, config `2939e7042d43`)" in text
+    assert "## Last run of each plate" in text and "| Fields in that run |" in text and "| Last run minutes |" in text

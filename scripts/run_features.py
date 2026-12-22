@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Featurize the extracted plates of one experiment, driven by one config file.
 
-    python scripts/run_features.py configs/443screen2_features.json --plan    # check and print; change nothing
-    python scripts/run_features.py configs/443screen2_features.json           # run
+    python3 scripts/run_release.py features configs/443screen2_features.json --plan    # check and print; change nothing
+    python3 scripts/run_release.py features configs/443screen2_features.json           # run
 
-The run does these steps in order and stops at the first that fails:
+It is started by ``scripts/run_release.py``, from a copy of the newest release, with a config of
+that release. The run does these steps in order and stops at the first that fails:
 
-1. preflight: the code is a clean commit, the machine and the inputs are ready;
+1. preflight: the code is an unchanged release copy, the config is part of it, the machine and
+   the inputs are ready;
 2. acceptance: the config's published well is recomputed and must equal the published files;
 3. plates: ``scripts/featurize_plate.py`` for each plate of the config; its log is uploaded
    beside its records;
@@ -32,10 +34,12 @@ import sys
 import time
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(_HERE))
+_REPO = os.path.dirname(_HERE)
+sys.path.insert(0, _REPO)
 sys.path.insert(0, _HERE)
 
 import featurize_plate
+import releases
 from pyali import output_layout
 from pyali.features import acceptance as acceptance_comparison
 from pyali.features import run_config, run_report
@@ -148,8 +152,28 @@ def plate_state(config, inventory_csv, plate):
     return wells, len(rows), len(left_out), complete
 
 
-def preflight(config, commit, inventory_csv, mount_expected):
-    """Checks the code, the machine and the inputs.
+def release_checks(config_path, commit, released):
+    """Checks that the code is an unchanged copy of a release and that the config belongs to it.
+
+    Args:
+        config_path: path of the config file the run was given.
+        commit: the repository's commit (:func:`featurize_plate.git_commit`).
+        released: the release the repository is a copy of (:func:`releases.read_copy_record`), or ``None``.
+
+    Returns:
+        ``[(check, passed, detail)]``.
+    """
+    is_release = released is not None and released.commit == commit
+    config_file = os.path.realpath(config_path)
+    return [("code is an unchanged release copy", is_release,
+             f"{released.tag} = {commit}" if is_release else
+             f"commit {commit or 'unknown'}, copy of {released.tag + ' = ' + released.commit if released else 'no release'}; "
+             f"start with: python3 scripts/run_release.py features <config>"),
+            ("config is part of the code", config_file.startswith(os.path.realpath(_REPO) + os.sep), config_file)]
+
+
+def preflight(config, inventory_csv, mount_expected):
+    """Checks the machine and the inputs.
 
     Args:
         mount_expected: True when the bucket must already be mounted; False when it is enough
@@ -159,8 +183,7 @@ def preflight(config, commit, inventory_csv, mount_expected):
         ``[(check, passed, detail)]``.
     """
     mounted = os.path.ismount(config.mount.path)
-    checks = [("code is a clean commit", bool(commit) and not commit.endswith("-dirty"), commit or "not a git repository"),
-              ("aws command", shutil.which("aws") is not None, shutil.which("aws") or "not on PATH"),
+    checks = [("aws command", shutil.which("aws") is not None, shutil.which("aws") or "not on PATH"),
               ("bucket mount", mounted or (not mount_expected and shutil.which("mount-s3") is not None),
                config.mount.path + ("" if mounted else " (not mounted; the run mounts it)")),
               ("cpus", (os.cpu_count() or 0) >= config.features.jobs,
@@ -329,8 +352,11 @@ def read_published_feature_records(config, plates, mirror_root):
     return well_metadata, plate_runs, acceptance_records
 
 
-def publish_report(config, commit):
+def publish_report(config, released):
     """Rebuilds the profile's report from what is published and uploads it.
+
+    Args:
+        released: the release that builds the report.
 
     Returns:
         True when the report and its per-well table are on S3.
@@ -351,7 +377,8 @@ def publish_report(config, commit):
     report_path, table_path = os.path.join(work, "report.md"), os.path.join(work, "wells.csv")
     with open(report_path, "w") as f:
         f.write(run_report.render_report(config.experiment_id, config.out_root, config.variant, profile,
-                                         config.sha256(), commit, wells, plate_runs, acceptance_records))
+                                         config.sha256(), released.tag, released.commit, wells, plate_runs,
+                                         acceptance_records))
     with open(table_path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=run_report.WELL_TABLE_COLUMNS)
         writer.writeheader()
@@ -364,9 +391,10 @@ def publish_report(config, commit):
     return uploaded
 
 
-def print_plan(config, commit, inventory_csv):
+def print_plan(config, commit, released, inventory_csv):
     features = config.features
-    print(f"experiment {config.experiment_id}; config sha256 {config.sha256()[:12]}; commit {commit}")
+    print(f"experiment {config.experiment_id}; config sha256 {config.sha256()[:12]}; commit {commit}; "
+          f"release {released.tag if released else 'none'}")
     print(f"inventory {config.inventory()}")
     print(f"features: profile {features.profile}, {features.jobs} fields at a time, baseline {features.baseline}, "
           f"stimulus {features.stimulus_channel!r}, illumination {features.illumination_channel!r}, "
@@ -394,6 +422,7 @@ def main(argv=None):
         print(f"{a.config}: {e}")
         return EXIT_PREFLIGHT
     commit = featurize_plate.git_commit()
+    released = releases.read_copy_record(_REPO)
     if not a.plan and not ensure_mount(config.mount):
         print(f"could not mount {config.mount.bucket} at {config.mount.path} (sudo mount-s3)")
         return EXIT_PREFLIGHT
@@ -402,8 +431,9 @@ def main(argv=None):
     if not s3_copy(config.inventory(), inventory_csv):
         print(f"could not read {config.inventory()}")
         return EXIT_PREFLIGHT
-    print_plan(config, commit, inventory_csv)
-    ready = print_checks(preflight(config, commit, inventory_csv, mount_expected=not a.plan))
+    print_plan(config, commit, released, inventory_csv)
+    ready = print_checks(release_checks(a.config, commit, released)
+                         + preflight(config, inventory_csv, mount_expected=not a.plan))
     if a.plan:
         return EXIT_OK if ready else EXIT_PREFLIGHT
     if not ready:
@@ -414,7 +444,7 @@ def main(argv=None):
         return EXIT_ACCEPTANCE
     failed_plates = [plate for plate in config.plates if not featurize_and_upload_log(config, plate, inventory_csv)]
     inventory_ok = publish_inventory(config)
-    report_ok = inventory_ok and publish_report(config, commit)
+    report_ok = inventory_ok and publish_report(config, released)
     for plate in config.plates:
         wells, n_fields, n_left_out, complete = plate_state(config, inventory_csv, plate)
         log(f"plate {plate}: {len(complete)} of {len(wells)} wells complete ({n_fields} fields, {n_left_out} left out)")

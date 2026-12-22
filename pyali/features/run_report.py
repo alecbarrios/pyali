@@ -165,7 +165,8 @@ def _sum(values: Sequence[Optional[int]]) -> Optional[int]:
     return sum(present) if present else None
 
 
-def render_report(experiment_id: str, out_root: str, variant: str, profile: str, config_sha256: str, generator_commit: str,
+def render_report(experiment_id: str, out_root: str, variant: str, profile: str, config_sha256: str,
+                  generator_release: str, generator_commit: str,
                   wells: Sequence[WellReport], plate_runs: Mapping[str, Mapping[str, Any]],
                   acceptance_records: Sequence[Mapping[str, Any]]) -> str:
     """The report as Markdown.
@@ -176,7 +177,8 @@ def render_report(experiment_id: str, out_root: str, variant: str, profile: str,
         variant: extraction variant the features were computed from.
         profile: the feature settings profile.
         config_sha256: hash of the features run config that asked for the report.
-        generator_commit: commit of the code that built the report.
+        generator_release: tag of the release that built the report.
+        generator_commit: commit of that release.
         wells: the per-well state (:func:`well_reports`).
         plate_runs: ``{plate: run record}`` of the plates that have a whole-plate run record.
         acceptance_records: the acceptance records published for ``profile``.
@@ -188,7 +190,8 @@ def render_report(experiment_id: str, out_root: str, variant: str, profile: str,
     featurized = [w for w in wells if w.complete()]
     complete_wells = len(featurized)
     lines = [f"# Features of {experiment_id}, profile `{profile}`", "",
-             f"Built by `scripts/run_features.py` at commit `{_short(generator_commit)}` (config `{config_sha256[:12]}`) "
+             f"Built by `scripts/run_features.py` of release `{generator_release}` (commit `{_short(generator_commit)}`, "
+             f"config `{config_sha256[:12]}`) "
              "from the master inventory, the wells' metadata files and the run records on S3. "
              "It is rebuilt on every run and is never edited by hand.", "",
              f"**{complete_wells} of {len(wells)} wells are featurized**: "
@@ -210,7 +213,7 @@ def render_report(experiment_id: str, out_root: str, variant: str, profile: str,
                            " ".join(sorted({_short(w.features_commit) for w in done})),
                            run.get("finished", ""), run.get("minutes", "")])
     lines += _table(["Plate", "Wells featurized", "Fields featurized", "Fields left out", "Cells", "Spikes", "Pass QC",
-                     "Focus suspects", "Features commit", "Last run finished (UTC)", "Minutes"], plate_rows)
+                     "Focus suspects", "Features commit", "Last run finished (UTC)", "Last run minutes"], plate_rows)
     lines += ["", "## Wells", ""]
     lines += _table(["Plate", "Well", "State", "Fields featurized", "Fields left out", "Cells", "Spikes", "Pass QC",
                      "Focus suspects", "Stimulus protocols", "Features commit"],
@@ -253,9 +256,11 @@ def render_report(experiment_id: str, out_root: str, variant: str, profile: str,
                          for r in sorted(acceptance_records, key=lambda r: r["compared_utc"])])
     else:
         lines.append("No acceptance record is published for this profile.")
-    lines += ["", "## Runs", ""]
-    lines += _table(["Plate", "Started (UTC)", "Finished (UTC)", "Minutes", "Fields at a time", "Fields run", "Fields failed",
-                     "Commit"],
+    lines += ["", "## Last run of each plate", "",
+              "A run computes only the wells that are not complete yet, so a plate finished over several runs shows "
+              "the fields of its last run here. The fields a plate has in total are in the Plates table.", ""]
+    lines += _table(["Plate", "Started (UTC)", "Finished (UTC)", "Minutes", "Fields at a time", "Fields in that run",
+                     "Fields failed in that run", "Commit"],
                     [[plate, run["started"], run["finished"], run["minutes"], run["jobs"], run["n_fields"], run["n_failed"],
                       _short(run["pyali_features_git"])] for plate, run in sorted(plate_runs.items(), key=lambda i: int(i[0]))])
     failed = [(plate, f["fov_name"], f["error"]) for plate, run in sorted(plate_runs.items(), key=lambda i: int(i[0]))
